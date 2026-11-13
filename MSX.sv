@@ -34,7 +34,7 @@ assign AUDIO_MIX = 0;
 assign LED_POWER = 0;
 assign BUTTONS   = 0;
 
-localparam VDNUM = 1 + 2*MSX::N_FDC;      // SD card + 2 drives per FDC position
+localparam VDNUM = 4 + 2*MSX::N_FDC;      // SD card, 2 drives per FDC position, 3 SRAM save images
 
 /////////////////   CLOCKS   /////////////////
 wire clk_core, clk_sdram, locked_sdram;
@@ -228,13 +228,14 @@ wire             img_readonly;
 wire      [15:0] sdram_sz;
 wire      [64:0] rtc;
 wire      [31:0] uart_speed;
+wire      [35:0] EXT_BUS;                  // SRAM save commands (msx_system, rtl/nvram_hps.sv)
 wire       [7:0] uart_mode;
 
 hps_io #(.CONF_STR(CONF_STR),.VDNUM(VDNUM)) hps_io
 (
    .clk_sys(clock_bus.clk),
    .HPS_BUS(HPS_BUS),
-   .EXT_BUS(),
+   .EXT_BUS(EXT_BUS),
    .gamma_bus(gamma_bus),
    .forced_scandoubler(forced_scandoubler),
    .buttons(buttons),
@@ -269,18 +270,20 @@ hps_io #(.CONF_STR(CONF_STR),.VDNUM(VDNUM)) hps_io
    .uart_speed(uart_speed)
 );
 
-// HPS image slots: 1..6 floppy drives, 0 virtual SD card
+// HPS image slots: 0 virtual SD card, 1..2*N_FDC floppy drives, then the SRAM save images
 block_device_if block_device_FDD[2*MSX::N_FDC]();
 block_device_if block_device_SD();
+block_device_if block_device_NV[3]();
 MSX::msx_config_t msx_config;
 
-blockDevMux #(.VDNUM(VDNUM)) blockDevMux
+blockDevMux #(.VDNUM(VDNUM), .NVNUM(3)) blockDevMux
 (
    .clk(clock_bus.clk),
    .reset(reset),
    .msx_config(msx_config),
    .block_device_FDD(block_device_FDD),
    .block_device_SD(block_device_SD),
+   .block_device_NV(block_device_NV),
    .sd_rd(sd_rd),
    .sd_wr(sd_wr),
    .sd_ack(sd_ack),
@@ -343,6 +346,12 @@ msx_system msx_system
    .sd_img_mounted(block_device_SD.img_mounted),
    .osd_status(OSD_STATUS),
    .block_device_FDD(block_device_FDD),
+   .block_device_NV(block_device_NV),
+   .hps_ext_din(EXT_BUS[31:16]),
+   .hps_ext_strobe(EXT_BUS[33]),
+   .hps_ext_enable(|EXT_BUS[35:34]),
+   .hps_ext_dout(EXT_BUS[15:0]),
+   .hps_ext_dout_en(EXT_BUS[32]),
    .msx_config(msx_config),
    .video_bus(video_core),
    .audio_L(core_audio_l),

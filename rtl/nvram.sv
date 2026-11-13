@@ -20,7 +20,8 @@
 // Machine image: header sector, SRAM of lookup_SRAM[3], RTC memory (1 sector), Matsushita
 // SRAM (4 sectors), each part only when present. Cartridge image: the raw SRAM.
 // Every upload bumps gen. The HPS mounts the images of that gen and writes it back (ack); only
-// then the images are loaded and saving is allowed (valid) until the next upload.
+// then the images are loaded and saving is allowed (valid) until the next upload. The machine
+// waits for the ack only after the HPS said hello (a HPS without support: no wait, no save).
 module nvram #(parameter int CLK_HZ = 21_477_270)
 (
     input                       clk,
@@ -48,6 +49,7 @@ module nvram #(parameter int CLK_HZ = 21_477_270)
     output               [15:0] sectors[3],
     input                       ack_wr,
     input                 [7:0] ack_gen,
+    input                       hello,
 
     block_device_if.device_mp   nv_dev[3],
 
@@ -67,8 +69,8 @@ module nvram #(parameter int CLK_HZ = 21_477_270)
     input                 [7:0] dev_q
 );
 
-    localparam logic [26:0] T_FIRST = CLK_HZ * 3;   // first upload: is there a HPS that answers?
-    localparam logic [26:0] T_MAIN  = CLK_HZ * 2;
+    localparam int          T_ACK_I = CLK_HZ * 2;  // the HPS mounts within this, or no load
+    localparam logic [26:0] T_ACK   = T_ACK_I[26:0];
 
     // ---------------- owners ----------------
     wire [15:0] kb[3];
@@ -144,7 +146,7 @@ module nvram #(parameter int CLK_HZ = 21_477_270)
     logic        hdr_bad;
     logic  [2:0] dirty = '0;
     logic        valid = 1'b0;     // the images of gen are mounted and loaded
-    logic        main_seen = 1'b0, main_absent = 1'b0;
+    logic        main_seen = 1'b0;
     logic  [7:0] last_ack = 8'hFF;
     logic [26:0] timer;
     logic  [2:0] img_ok = '0;
@@ -187,10 +189,8 @@ module nvram #(parameter int CLK_HZ = 21_477_270)
         if (save_all && !all_q)     req_all   <= 1'b1;
         if (save_dirty && !dirty_q) req_dirty <= 1'b1;
 
-        if (ack_wr) begin
-            last_ack  <= ack_gen;
-            main_seen <= 1'b1;
-        end
+        if (ack_wr) last_ack <= ack_gen;
+        if (hello || ack_wr) main_seen <= 1'b1;
 
         for (int k = 0; k < 3; k++)
             if (mnt[k]) begin
@@ -214,8 +214,8 @@ module nvram #(parameter int CLK_HZ = 21_477_270)
                     gen   <= gen + 8'd1;
                     valid <= 1'b0;
                     dirty <= '0;
-                    timer <= main_seen ? T_MAIN : T_FIRST;
-                    if (|present && !main_absent) st <= S_WAIT_ACK;
+                    timer <= T_ACK;
+                    if (|present && main_seen) st <= S_WAIT_ACK;
                 end else if (upload_pending && |flush) begin
                     job_save <= 1'b1; todo <= flush; st <= S_OWNER;
                 end else if (req_all) begin
@@ -235,10 +235,7 @@ module nvram #(parameter int CLK_HZ = 21_477_270)
                     for (int k = 0; k < 3; k++)
                         todo[k] <= present[k] && img_bytes[k] != 32'd0;
                     st <= S_OWNER;
-                end else if (timer == 27'd0) begin
-                    if (!main_seen) main_absent <= 1'b1;    // no HPS support: never wait again
-                    st <= S_IDLE;
-                end
+                end else if (timer == 27'd0) st <= S_IDLE;
             end
 
             S_OWNER: begin

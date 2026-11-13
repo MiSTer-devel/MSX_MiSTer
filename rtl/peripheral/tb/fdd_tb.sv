@@ -99,13 +99,15 @@ logic        img_readonly = 0;
 
 block_device_if block_device_FDD[6]();
 block_device_if block_device_SD();
+block_device_if block_device_NV[1]();                  // no SRAM save images (NVNUM 0)
 
 blockDevMux #(.VDNUM(VDNUM)) mux (
     .clk(clk), .reset(reset), .msx_config(msx_config),
     .sd_lba(sd_lba), .sd_blk_cnt(sd_blk_cnt), .sd_rd(sd_rd), .sd_wr(sd_wr), .sd_ack(sd_ack),
     .sd_buff_addr(sd_buff_addr), .sd_buff_dout(sd_buff_dout), .sd_buff_din(sd_buff_din),
     .sd_buff_wr(sd_buff_wr), .img_mounted(img_mounted), .img_size(img_size),
-    .img_readonly(img_readonly), .block_device_FDD(block_device_FDD), .block_device_SD(block_device_SD)
+    .img_readonly(img_readonly), .block_device_FDD(block_device_FDD), .block_device_SD(block_device_SD),
+    .block_device_NV(block_device_NV)
 );
 
 assign block_device_SD.rd = 1'b0;  assign block_device_SD.wr = 1'b0;  assign block_device_SD.lba = '0;

@@ -16,8 +16,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 
-// block_device_FDD[i] = hps_io VD i+1, VDNUM = 1 + 2*MSX::N_FDC
-module blockDevMux #(parameter VDNUM) (
+// hps_io VD 0 = SD card, VD 1 + i = block_device_FDD[i] (VDNUM - 1 - NVNUM drives), the last
+// NVNUM = block_device_NV (SRAM save images; size and read-only are latched by nvram itself)
+module blockDevMux #(parameter VDNUM, parameter NVNUM = 0) (
     input                     clk,
     input                     reset,
 
@@ -39,16 +40,19 @@ module blockDevMux #(parameter VDNUM) (
     input              [63:0] img_size,
     input                     img_readonly,
     
-    block_device_if.hps_mp    block_device_FDD[VDNUM-1],
-    block_device_if.hps_mp    block_device_SD
+    block_device_if.hps_mp    block_device_FDD[VDNUM-1-NVNUM],
+    block_device_if.hps_mp    block_device_SD,
+    block_device_if.hps_mp    block_device_NV[NVNUM > 0 ? NVNUM : 1]
 );
+
+    localparam FDNUM = VDNUM - 1 - NVNUM;
 
     // FDD images: size and read-only latched per drive (img_size / img_readonly of hps_io are
     // valid only with img_mounted); img_mounted itself goes on as the event "image (re)mounted",
     // as for the SD card. It is a level of several clk (rest of the HPS transaction), every user
     // only sets state. A mounted image survives a core reset.
-    logic [23:0] FDD_image_size[VDNUM-1];
-    logic [VDNUM-2:0] FDD_image_ro;
+    logic [23:0] FDD_image_size[FDNUM];
+    logic [FDNUM-1:0] FDD_image_ro;
 
     initial begin
         FDD_image_size     = '{default: 24'd0};
@@ -56,7 +60,7 @@ module blockDevMux #(parameter VDNUM) (
     end
 
     always_ff @(posedge clk) begin
-        for (int i = 0; i < VDNUM-1; i++) begin
+        for (int i = 0; i < FDNUM; i++) begin
             if (img_mounted[i+1]) begin
                 FDD_image_size[i] <= img_size[23:0];
                 FDD_image_ro[i]   <= img_readonly;
@@ -66,7 +70,7 @@ module blockDevMux #(parameter VDNUM) (
 
     genvar i;
     generate
-        for (i = 0; i < VDNUM-1; i++) begin : BLOCK_DEVICE_FDD_MAPS
+        for (i = 0; i < FDNUM; i++) begin : BLOCK_DEVICE_FDD_MAPS
             assign sd_lba[i+1]                        = block_device_FDD[i].lba;
             assign sd_blk_cnt[i+1]                    = block_device_FDD[i].blk_cnt;
             assign sd_rd[i+1]                         = block_device_FDD[i].rd;
@@ -82,6 +86,21 @@ module blockDevMux #(parameter VDNUM) (
             assign block_device_FDD[i].img_size     = msx_config.fdd[i] ? 64'(FDD_image_size[i]) : 'd0; 
             assign block_device_FDD[i].img_readonly = FDD_image_ro[i];
             
+        end
+        for (i = 0; i < NVNUM; i++) begin : BLOCK_DEVICE_NV_MAPS
+            assign sd_lba[1+FDNUM+i]                 = block_device_NV[i].lba;
+            assign sd_blk_cnt[1+FDNUM+i]             = block_device_NV[i].blk_cnt;
+            assign sd_rd[1+FDNUM+i]                  = block_device_NV[i].rd;
+            assign sd_wr[1+FDNUM+i]                  = block_device_NV[i].wr;
+            assign sd_buff_din[1+FDNUM+i]            = block_device_NV[i].buff_din;
+
+            assign block_device_NV[i].ack          = sd_ack[1+FDNUM+i];
+            assign block_device_NV[i].buff_addr    = sd_buff_addr;
+            assign block_device_NV[i].buff_dout    = sd_buff_dout;
+            assign block_device_NV[i].buff_wr      = sd_buff_wr;
+            assign block_device_NV[i].img_mounted  = img_mounted[1+FDNUM+i];
+            assign block_device_NV[i].img_size     = img_size;
+            assign block_device_NV[i].img_readonly = img_readonly;
         end
     endgenerate
     

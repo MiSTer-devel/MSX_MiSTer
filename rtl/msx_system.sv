@@ -42,6 +42,12 @@ module msx_system (
     input                       sd_img_mounted,         // virtual SD card image (block_device_SD)
     input                       osd_status,             // OSD open (emu OSD_STATUS)
     block_device_if.device_mp   block_device_FDD[2*MSX::N_FDC],
+    block_device_if.device_mp   block_device_NV[3],     // SRAM save images: machine, slot A, slot B
+    input              [15:0]   hps_ext_din,            // EXT_BUS of hps_io: SRAM save commands
+    input                       hps_ext_strobe,
+    input                       hps_ext_enable,
+    output             [15:0]   hps_ext_dout,
+    output                      hps_ext_dout_en,
     output MSX::msx_config_t    msx_config,
 
     // Peripherals
@@ -118,7 +124,22 @@ wire         backup_ram_req, backup_ram_rnw, backup_ram_ready;
 MSX::nvram_dev_t nvram_dev;
 wire   [7:0] nvram_q;
 wire         nvram_wr;
-assign nvram_dev = '0;      // not wired to nvram yet
+// SRAM save (nvram)
+wire   [2:0] nv_present;
+wire  [15:0] nv_sectors[3];
+wire   [7:0] nv_gen, nv_ack_gen;
+wire         nv_ack_wr, nv_hello, nv_upload_ok, nv_hold, nv_pause;
+wire  [10:0] nv_dev_addr;
+wire         nv_dev_sel, nv_dev_we;
+wire   [7:0] nv_dev_din;
+wire   [1:0] nv_kind[3];
+wire  [31:0] nv_key[3];
+wire [255:0] nv_id[3];
+wire   [3:0] sram_wr;
+wire [255:0] machine_id;
+wire  [31:0] rom_crc[2];
+wire         upload_pending, upload_busy;
+assign nvram_dev = {nv_dev_addr, nv_dev_sel, nv_dev_we, nv_dev_din};
 
 /////////////////   OSD   /////////////////
 assign status_menumask[0]     = io_device[DEV_OCM_BOOT][0].enable || cart_conf[0].typ == CART_TYP_MFRSD;
@@ -126,7 +147,7 @@ assign status_menumask[1]     = ROM_A_load_hide || io_device[DEV_OCM_BOOT][0].en
 assign status_menumask[2]     = ROM_B_load_hide || io_device[DEV_OCM_BOOT][0].enable;
 assign status_menumask[3]     = io_device[DEV_OCM_BOOT][0].enable;
 assign status_menumask[9:4]   = msx_config.fdd[5:0];
-assign status_menumask[10]    = lookup_SRAM[0].size + lookup_SRAM[1].size + lookup_SRAM[2].size + lookup_SRAM[3].size == 0;
+assign status_menumask[10]    = nv_present == 3'd0;                       // no SRAM to save
 assign status_menumask[11]    = msx_user_config.cas_audio_src == CAS_AUDIO_ADC || io_device[DEV_OCM_BOOT][0].enable;   // no CAS file (OCM: no tape)
 assign status_menumask[12]    = io_device[DEV_S1990][0].enable || io_device[DEV_MATSUSHITA][0].enable;    // firmware switch
 assign status_menumask[15:13] = '0;
@@ -154,7 +175,7 @@ initial reset = 1'b1;
 always_ff @(posedge clock_bus.clk) begin
    hard_reset <= rst_core_async || status[0] || upload_reset;
    sram_init  <= upload_reset;
-   reset      <= rst_core_async || status[0] || upload_reset || status[10] || status[21]
+   reset      <= rst_core_async || status[0] || upload_reset || status[10] || status[21] || nv_hold
               || (status[12] && sd_img_mounted && io_device[DEV_OCM_BOOT][0].enable);   // OCM: reset after VHD mount
 end
 
@@ -187,8 +208,8 @@ msx #(.sysCLK(sysCLK)) MSX
    .tape_in(msx_user_config.cas_audio_src == CAS_AUDIO_FILE ? CAS_dout : tape_adc),
    .rtc_time(rtc),
    .msx_user_config(msx_user_config),
-   .sram_save(status[38]),
-   .sram_load(status[39]),
+   .nv_pause(nv_pause),
+   .sram_wr(sram_wr),
    .led_turbo(led_turbo),
    .led_pause(led_pause),
    .led_caps(leds.caps),
@@ -252,6 +273,11 @@ memory_upload memory_upload(
    .cart_conf(cart_conf),
    .sdram_sz(sdram_sz),
    .load_sram(load_sram),
+   .nv_wait(!nv_upload_ok),
+   .upload_pending(upload_pending),
+   .upload_busy(upload_busy),
+   .machine_id(machine_id),
+   .rom_crc(rom_crc),
    .io_device(io_device),
    .io_memory(io_memory),
    .msx_config(msx_config),
@@ -354,32 +380,91 @@ spram #(.addr_width(16),.mem_name("VRA3")) vram_hi
    .q(vram_bus.q_hi)
 );
 
-/////////////////   NVRAM BACKUP   /////////////////
-nvram_backup nvram_backup
+/////////////////   SRAM SAVE   /////////////////
+// Images mounted by the HPS per owner (doc/ukladani-sram.md): 0 machine, 1 slot A, 2 slot B
+
+// image name of a cartridge chosen in the OSD (character i in [8*i +: 8])
+function automatic logic [255:0] cart_id(input cart_typ_t t);
+    logic [255:0] r;
+    r = '0;
+    case (t)
+        CART_TYP_FM_PAC: r[47:0] = {"C", "A", "P", "_", "M", "F"};
+        CART_TYP_GM2:    r[23:0] = {"2", "M", "G"};
+        default: begin
+            r[39:0]  = {"_", "T", "R", "A", "C"};
+            r[47:40] = {4'h3, t};
+        end
+    endcase
+    return r;
+endfunction
+
+// generation 0: no upload finished yet, nothing to mount
+wire   [2:0] nv_own = nv_gen == 8'd0 ? 3'd0 : nv_present;
+assign nv_kind[0] = nv_own[0] ? 2'd1 : 2'd0;
+assign nv_kind[1] = !nv_own[1] ? 2'd0 : cart_conf[0].typ == CART_TYP_ROM ? 2'd2 : 2'd3;
+assign nv_kind[2] = !nv_own[2] ? 2'd0 : cart_conf[1].typ == CART_TYP_ROM ? 2'd2 : 2'd3;
+assign nv_key[0]  = 32'd0;
+assign nv_key[1]  = rom_crc[0];
+assign nv_key[2]  = rom_crc[1];
+assign nv_id[0]   = machine_id;
+assign nv_id[1]   = nv_kind[1] == 2'd3 ? cart_id(cart_conf[0].typ) : 256'd0;
+assign nv_id[2]   = nv_kind[2] == 2'd3 ? cart_id(cart_conf[1].typ) : 256'd0;
+
+logic [1:0] osd_q = '0;
+always_ff @(posedge clock_bus.clk) osd_q <= {osd_q[0], osd_status};
+
+nvram #(.CLK_HZ(sysCLK)) nvram
 (
    .clk(clock_bus.clk),
    .lookup_SRAM(lookup_SRAM),
-   .load_req(status[39] | load_sram),
-   .save_req(status[38]),
-   .img_mounted(4'b0000 /*img_mounted[3:0]*/), //TODO
-   .img_readonly(img_readonly),
-   .img_size(img_size[31:0]),
-   /*
-   .sd_lba(sd_lba[0:3]),
-   .sd_rd(sd_rd[3:0]),
-   .sd_wr(sd_wr[3:0]),
-   .sd_ack(sd_ack[3:0]),
-   .sd_buff_wr(sd_buff_wr),
-   .sd_buff_addr(sd_buff_addr),
-   .sd_buff_din(sd_buff_din[0:3]),
-   .sd_buff_dout(sd_buff_dout),
-   */
+   .rtc_en(io_device[DEV_RTC][0].enable),
+   .matsu_en(io_device[DEV_MATSUSHITA][0].enable && io_device[DEV_MATSUSHITA][0].param[1]),
+   .upload_busy(upload_busy),
+   .upload_pending(upload_pending),
+   .upload_ok(nv_upload_ok),
+   .load_sram(load_sram),
+   .hold(nv_hold),
+   .pause(nv_pause),
+   .save_all(status[38]),
+   .save_dirty(!status[28] && osd_q[1]),          // autosave (status[28] 0 = on) when the OSD opens
+   .sram_wr(sram_wr),
+   .dev_wr(nvram_wr),
+   .gen(nv_gen),
+   .present(nv_present),
+   .sectors(nv_sectors),
+   .ack_wr(nv_ack_wr),
+   .ack_gen(nv_ack_gen),
+   .hello(nv_hello),
+   .nv_dev(block_device_NV),
    .ram_addr(backup_ram_addr),
-   .ram_dout(backup_ram_dout),
-   .ram_din(backup_ram_din),
    .ram_req(backup_ram_req),
    .ram_rnw(backup_ram_rnw),
-   .ram_ready(backup_ram_ready)
+   .ram_ready(backup_ram_ready),
+   .ram_dout(backup_ram_dout),
+   .ram_din(backup_ram_din),
+   .dev_addr(nv_dev_addr),
+   .dev_sel(nv_dev_sel),
+   .dev_we(nv_dev_we),
+   .dev_din(nv_dev_din),
+   .dev_q(nvram_q)
+);
+
+nvram_hps #(.VD_BASE(1 + 2*MSX::N_FDC)) nvram_hps
+(
+   .clk(clock_bus.clk),
+   .io_din(hps_ext_din),
+   .io_strobe(hps_ext_strobe),
+   .io_enable(hps_ext_enable),
+   .io_dout(hps_ext_dout),
+   .dout_en(hps_ext_dout_en),
+   .gen(nv_gen),
+   .kind(nv_kind),
+   .sectors(nv_sectors),
+   .key(nv_key),
+   .id(nv_id),
+   .ack_wr(nv_ack_wr),
+   .ack_gen(nv_ack_gen),
+   .hello(nv_hello)
 );
 
 /////////////////   CASSETTE   /////////////////

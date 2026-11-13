@@ -45,6 +45,9 @@ module memory_upload
     output MSX::msx_config_t    msx_config,
 
     output logic                load_sram,
+    input                       nv_wait,            // nvram saves first: do not start yet
+    output                      upload_pending,     // a load request waits in STATE_IDLE
+    output                      upload_busy,        // the machine is being rebuilt
     output logic        [255:0] machine_id = '0,    // ID records of the machine pack, character i in [8*i +: 8]
     output logic         [31:0] rom_crc[2],         // CRC32 of the ROM in slot A / B
     output error_t              error,
@@ -63,6 +66,8 @@ module memory_upload
     // Stavový signál, který indikuje, že jsem v režimu upload. Resetujeme core a RAM přístup pro UPLOAD
     assign upload = state != STATE_IDLE || restart;
     assign done   = (state == STATE_IDLE && !restart) || state == STATE_STOP;
+    assign upload_pending = restart && state == STATE_IDLE;
+    assign upload_busy    = state != STATE_IDLE;
 
     // Řízení načítání dat
     logic [26:0] ioctl_size[5] = '{default: 27'd0};
@@ -372,7 +377,7 @@ module memory_upload
                     set_offset          <= '0;
                     fix_offset          <= '0;
                     load_sram           <= '0;
-                    if (restart) begin                      // start the upload; the core stays in reset
+                    if (restart && !nv_wait) begin          // start the upload; the core stays in reset
                         restart         <= 1'b0;
                         machine_id      <= '0;
                         state           <= STATE_CLEAN;

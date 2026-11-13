@@ -51,8 +51,8 @@ module msx #(parameter sysCLK)
    //MSX config
    input             [64:0] rtc_time,
    input MSX::user_config_t msx_user_config,
-   input                    sram_save,
-   input                    sram_load,
+   input                    nv_pause,             // SRAM save in progress: hold the CPU
+   output             [3:0] sram_wr,              // CPU writes per lookup_SRAM entry
    output                   led_turbo,            // turbo R: R800 LED (pause device bit 7)
    output                   led_pause,            // machine paused, or turbo R pause LED (A7h)
    output                   led_caps,             // CAPS and KANA LEDs (PPI, PSG)
@@ -183,7 +183,7 @@ msx_cpu cpu (
    .m1_wait   (msx_config.wait_count),
    .mem_wait  (cpu_speed.mem_wait),
    .io_wait   (cpu_speed.io_wait),
-   .ext_wait  (sd_wait || opll_wait || opl4_wait || pause),
+   .ext_wait  (sd_wait || opll_wait || opl4_wait || pause || nv_pause),
    .r800      (msx_config.cpu == R800 || msx_user_config.ocm_r800),
    .r800_sel  (turbor_r800),
    .r800_fast (msx_user_config.r800_fast),
@@ -328,7 +328,8 @@ msx_slots msx_slots
    .ocm_slot0_mode(ocm_slot0_mode),
    .ocm_mmc_on(ocm_mmc_on),
    .psg_echo(psg_echo),
-   .sd_wait(sd_wait)
+   .sd_wait(sd_wait),
+   .sram_wr(sram_wr)
 );
 
 endmodule

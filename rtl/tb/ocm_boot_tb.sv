@@ -43,6 +43,7 @@ wire          ddr3_rd, ddr3_ready;
 wire    [7:0] ddr3_dout;
 
 block_device_if block_device_FDD[2*MSX::N_FDC]();
+block_device_if block_device_NV[3]();                   // SRAM save: no HPS
 ext_sd_card_if  ext_SD_card_bus();
 memory_bus_if   sd_ch1(), sd_ch2(), sd_ch3();
 wave_bus_if     sd_ch4();
@@ -68,6 +69,8 @@ msx_system sys (
     .ioctl_addr(ioctl_addr), .rtc(65'd0), .sdram_sz(16'h8002), .uart_speed(32'd115200),
     .img_readonly(1'b0), .img_size(64'd0), .sd_img_mounted(1'b0),
     .block_device_FDD(block_device_FDD), .msx_config(msx_config),
+    .block_device_NV(block_device_NV), .hps_ext_din(16'd0), .hps_ext_strobe(1'b0), .hps_ext_enable(1'b0),
+    .hps_ext_dout(), .hps_ext_dout_en(),
     .video_bus(video_bus), .audio_L(audio_L), .audio_R(audio_R), .uart_rxd(1'b1), .tape_adc(1'b0),
     .ext_SD_card_bus(ext_SD_card_bus),
     .memory_bus_sdram_ch1(sd_ch1), .memory_bus_sdram_ch2(sd_ch2), .memory_bus_sdram_ch3(sd_ch3),

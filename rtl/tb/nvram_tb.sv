@@ -2,10 +2,11 @@
 // Models: system memory (+sdram: random latency like SDRAM ch3, else BRAM port B), RTC and
 // Matsushita memories, hps_io block devices with the image rules of Main_MiSTer (a missing
 // file is created by a write of sector 0 and grows), Main (+nomain: none) that mounts the
-// images of a new gen and acks it.
+// images of a new gen and acks it (after a hello).
+// Timeout for the ack: 40000 clk.
 `timescale 1ns/1ps
 module nvram_tb;
-    localparam int CLK_HZ = 20000;                  // timeouts: 60000 / 40000 clk
+    localparam int CLK_HZ = 20000;
     logic clk = 0;
     always #23 clk = ~clk;
 
@@ -18,7 +19,7 @@ module nvram_tb;
     wire   [7:0] gen;
     wire   [2:0] present;
     wire  [15:0] sectors[3];
-    logic        ack_wr = 0;
+    logic        ack_wr = 0, hello = 0;
     logic  [7:0] ack_gen = 0;
     wire  [26:0] ram_addr;
     wire         ram_req, ram_rnw;
@@ -35,7 +36,7 @@ module nvram_tb;
     nvram #(.CLK_HZ(CLK_HZ)) dut (
         .clk, .lookup_SRAM, .rtc_en, .matsu_en, .upload_busy, .upload_pending, .upload_ok,
         .load_sram, .hold, .pause, .save_all, .save_dirty, .sram_wr, .dev_wr, .gen, .present,
-        .sectors, .ack_wr, .ack_gen, .nv_dev(nv), .ram_addr, .ram_req, .ram_rnw, .ram_ready,
+        .sectors, .ack_wr, .ack_gen, .hello, .nv_dev(nv), .ram_addr, .ram_req, .ram_rnw, .ram_ready,
         .ram_dout, .ram_din, .dev_addr, .dev_sel, .dev_we, .dev_din, .dev_q);
 
     // ---------------- memory ----------------
@@ -135,7 +136,7 @@ module nvram_tb;
         end
     end
 
-    bit main_on;
+    bit main_on, main_arg;
     int main_delay = 300;
     logic [7:0] main_gen = 0;
     always begin
@@ -210,6 +211,7 @@ module nvram_tb;
         bit saw_pause;
         sdram   = $test$plusargs("sdram");
         main_on = !$test$plusargs("nomain");
+        main_arg = main_on;
         for (int k = 0; k < 4; k++) begin lookup_SRAM[k].addr = '0; lookup_SRAM[k].size = '0; end
         lookup_SRAM[3].addr = MBASE; lookup_SRAM[3].size = 16;
         lookup_SRAM[1].addr = ABASE; lookup_SRAM[1].size = 8;
@@ -225,15 +227,16 @@ module nvram_tb;
               present == 3'b111 && sectors[0] == 16'd38 && sectors[1] == 16'd16 && sectors[2] == 16'd4);
 
         if (!main_on) begin
-            // HPS without support: the first upload waits once, then never again
+            // HPS without support: no wait, nothing saved
             pulse_load(); wait_hold_low(200000, clks);
-            check($sformatf("no HPS: first upload held %0d clk", clks), clks > 59000 && clks < 61000);
+            check($sformatf("no HPS: upload held %0d clk", clks), clks < 5);
             pulse_load(); wait_hold_low(200000, clks);
             check($sformatf("no HPS: second upload held %0d clk", clks), clks < 5);
             fill_mem(MBASE, 16384, 9); pulse(3); pulse(5); repeat (2000) @(posedge clk);
             check("no HPS: nothing saved", wr_cnt[0] == 0 && wr_cnt[1] == 0 && wr_cnt[2] == 0);
         end else begin
-            // 1: power-up, image A exists
+            // 1: power-up, the HPS says hello before the first upload; image A exists
+            hello <= 1; @(posedge clk); hello <= 0;
             pulse_load(); wait_hold_low(2000000, clks);
             check($sformatf("upload 1: held %0d clk, gen %0d, A loaded (%0d bad), machine untouched", clks, gen, mem_bad(ABASE, 8192, 1)),
                   gen == 8'd1 && mem_bad(ABASE, 8192, 1) == 0 && mem_bad(MBASE, 16384, -1) == 0 && rd_cnt[0] == 0 && rd_cnt[2] == 0);
@@ -311,9 +314,17 @@ module nvram_tb;
             upload_pending <= 0;
             main_delay = 300;
             repeat (60000) @(posedge clk);
+
+            // 8: the HPS does not ack: the machine starts after the timeout, nothing is saved
+            main_on = 0;
+            wa = wr_cnt[0] + wr_cnt[1] + wr_cnt[2];
+            pulse_load(); wait_hold_low(200000, clks);
+            check($sformatf("no ack: held %0d clk", clks), clks > 39000 && clks < 41000);
+            pulse(6); repeat (3000) @(posedge clk);
+            check("no ack: nothing saved", wr_cnt[0] + wr_cnt[1] + wr_cnt[2] == wa);
         end
 
-        if (errors == 0) $display("PASS nvram_tb%s%s", sdram ? " sdram" : "", main_on ? "" : " nomain");
+        if (errors == 0) $display("PASS nvram_tb%s%s", sdram ? " sdram" : "", main_arg ? "" : " nomain");
         else $display("FAILED nvram_tb: %0d errors", errors);
         $finish;
     end
