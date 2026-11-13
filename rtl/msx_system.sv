@@ -115,6 +115,10 @@ wire         flash_req, flash_ready, flash_done;
 wire  [26:0] backup_ram_addr;
 wire   [7:0] backup_ram_din, backup_ram_dout;
 wire         backup_ram_req, backup_ram_rnw, backup_ram_ready;
+MSX::nvram_dev_t nvram_dev;
+wire   [7:0] nvram_q;
+wire         nvram_wr;
+assign nvram_dev = '0;      // not wired to nvram yet
 
 /////////////////   OSD   /////////////////
 assign status_menumask[0]     = io_device[DEV_OCM_BOOT][0].enable || cart_conf[0].typ == CART_TYP_MFRSD;
@@ -204,6 +208,9 @@ msx #(.sysCLK(sysCLK)) MSX
    .io_device(io_device),
    .io_memory(io_memory),
    .msx_config(msx_config),
+   .nvram_dev(nvram_dev),
+   .nvram_q(nvram_q),
+   .nvram_wr(nvram_wr),
    .kb_upload_memory(kb_upload_memory),
    .FDD_bus(FDD_bus)
 );

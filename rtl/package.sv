@@ -498,6 +498,13 @@ package MSX;
     } lookup_SRAM_t;
 
     typedef struct packed {
+        logic [10:0] addr;
+        logic        sel;       // 0 RTC, 1 Matsushita
+        logic        we;
+        logic  [7:0] din;
+    } nvram_dev_t;              // nvram -> devices: memories of the machine devices (SRAM save)
+
+    typedef struct packed {
         logic        en;
         logic  [3:0] ref_ram;   // lookup_RAM entry of the main RAM
     } main_ram_t;              // memory_upload -> msx_slots (turbo R: mapper PANASONIC_RAM)

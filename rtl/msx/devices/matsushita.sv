@@ -26,7 +26,8 @@
 //   47h, 48h  write: SRAM address low / high (13 bits)
 //   49h  SRAM data (2 kB, address below 800h), the address increments
 // param[0] = turbo available, param[1] = SRAM present. The turbo flag is cleared only by
-// a cold reset. The SRAM is not saved; it is FFh after a pack load (sram_init).
+// a cold reset. The SRAM is FFh after a pack load (sram_init) and has a second port for the
+// SRAM save (nvram).
 module dev_matsushita (
     cpu_bus_if.device_mp    cpu_bus,
     input  MSX::io_device_t io_device[3],       // single instance: [0]
@@ -34,7 +35,12 @@ module dev_matsushita (
     input                   sram_init,          // SRAM to FFh (pack load)
     input                   firmware_sw,        // firmware switch (OSD)
     output            [7:0] data,
-    output MSX::cpu_speed_t cpu_speed
+    output MSX::cpu_speed_t cpu_speed,
+    input            [10:0] nv_addr,        // SRAM save (nvram)
+    input                   nv_we,
+    input             [7:0] nv_din,
+    output logic      [7:0] nv_q,
+    output                  nv_wr           // CPU wrote the SRAM
 );
 
     localparam logic [7:0] ID = 8'h08;
@@ -103,11 +109,15 @@ module dev_matsushita (
     wire sram_sel = has_sram && address[12:11] == 2'b00;
     logic [10:0] init_cnt = '0;
     always_ff @(posedge cpu_bus.clk) init_cnt <= sram_init ? init_cnt + 1'd1 : '0;
+    assign nv_wr = wr && active && cpu_bus.addr[3:0] == 4'd9 && sram_sel;
     wire [10:0] sram_a  = sram_init ? init_cnt : address[10:0];
-    wire        sram_we = sram_init || (wr && active && cpu_bus.addr[3:0] == 4'd9 && sram_sel);
-    always_ff @(posedge cpu_bus.clk) begin
-        if (sram_we) sram[sram_a] <= sram_init ? 8'hFF : cpu_bus.data;
+    always @(posedge cpu_bus.clk) begin
+        if (sram_init || nv_wr) sram[sram_a] <= sram_init ? 8'hFF : cpu_bus.data;
         sram_q <= sram[sram_a];
+    end
+    always @(posedge cpu_bus.clk) begin
+        if (nv_we) sram[nv_addr] <= nv_din;
+        nv_q <= sram[nv_addr];
     end
 
     logic [7:0] reg_data;

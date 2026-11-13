@@ -74,6 +74,9 @@ module msx #(parameter sysCLK)
    input MSX::io_device_t   io_device[32][3],
    input MSX::io_device_mem_ref_t io_memory[8],
    input MSX::msx_config_t  msx_config,
+   input MSX::nvram_dev_t   nvram_dev,            // SRAM save: memories of the machine devices
+   output             [7:0] nvram_q,
+   output                   nvram_wr,
    //KBD
    input MSX::kb_memory_t   kb_upload_memory,
    //SD FDC
@@ -291,7 +294,10 @@ devices #(.sysCLK(sysCLK)) devices
    .ocm_slot1_mode(ocm_slot1_mode),
    .ocm_slot2_mode(ocm_slot2_mode),
    .ocm_ipl_en(ocm_ipl_en),
-   .ocm_slot0_mode(ocm_slot0_mode)
+   .ocm_slot0_mode(ocm_slot0_mode),
+   .nvram_dev(nvram_dev),
+   .nvram_q(nvram_q),
+   .nvram_wr(nvram_wr)
 );
 
 msx_slots msx_slots
