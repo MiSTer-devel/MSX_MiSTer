@@ -21,7 +21,7 @@ OUT=$(mktemp -d)
 if [ -n "$TOP" ]; then git -C .. show "$TOP:MSX.sv" > "$OUT/MSX.sv" 2>/dev/null || git -C .. show "$TOP:MSX1.sv" > "$OUT/MSX.sv"
 else cp ../../MSX.sv "$OUT/MSX.sv"; fi
 osd_addr() { sed -n "s/.*$1,3\([0-9A-Fa-f]\{7\}\);.*/\1/p" "$OUT/MSX.sv" | head -1; }
-ADDRS="+fwaddr=$(osd_addr 'FC2,MSX,Load FW  PACK') +rom_a=$(osd_addr 'FS3,ROM,Load') +rom_b=$(osd_addr 'F4,ROM,Load') +db=$(osd_addr 'FC6,DB,Load DB MAPPERS')"
+ADDRS="+fwaddr=$(osd_addr 'FC2,MSX,Load FW  PACK') +rom_a=$(osd_addr 'F3,ROM,Load') +rom_b=$(osd_addr 'F4,ROM,Load') +db=$(osd_addr 'FC6,DB,Load DB MAPPERS')"
 echo "$ADDRS" | grep -qE 'fwaddr=[0-9A-Fa-f]{7} .*rom_a=[0-9A-Fa-f]{7} .*rom_b=[0-9A-Fa-f]{7} .*db=[0-9A-Fa-f]{7}' || { echo "OSD addresses not found: $ADDRS"; exit 1; }
 MU=${ALT:-../memory_upload.sv}
 if [ -f "$OLD" ]; then MU="$OLD"

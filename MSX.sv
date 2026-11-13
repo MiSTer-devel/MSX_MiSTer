@@ -116,7 +116,7 @@ localparam CONF_STR = {
    "h5S2,DSK,Mount Drive 2;",
    "H3-;",
    CONF_STR_SLOT_A,
-   "H1FS3,ROM,Load,32000000;",
+   "H1F3,ROM,Load,32000000;",
    "H3-;",
    CONF_STR_SLOT_B,
    "H2F4,ROM,Load,33000000;",
