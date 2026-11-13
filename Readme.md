@@ -113,7 +113,8 @@ With SDRAM, a 32 MB module is enough. The largest machine (1chipMSX) needs about
 | Reset | Reset of the machine. |
 | Reset & Detach ROM Cartridge | Clears the ROM cartridges in both slots and reloads. Not shown on the 1chipMSX. |
 | Reset and close OSD | Reset and leave the menu. |
-| SRAM Save / SRAM Load | Shown when a cartridge has SRAM, but **they do nothing** (see [Known limitations](#known-limitations)). |
+| SRAM Autosave | On (default) / Off: the SRAM that changed is saved when the OSD opens. Shown when the machine or a cartridge has SRAM, see [Saving SRAM](#saving-sram). |
+| SRAM Save | Saves all SRAM at once and shows "SRAM saved". |
 
 1chipMSX has an extra block: CPU speed (Normal / Turbo, F11 toggles), CPU type (Z80 / R800 – only the R800 multiply instructions), Slot1, Slot2, Internal Mapper (2048 / 4096 KB), Joysticks Swap, Reset after Mount.
 
@@ -135,10 +136,26 @@ When a load fails, the OSD info line shows one of these. After any of them the m
 | SMALL MEMORY | The machine with its cartridges needs more memory than there is: without the SDRAM module more than 256 KB (see [Without the SDRAM module](#without-the-sdram-module)), with a 32 or 64 MB module more than its size. |
 | ROM too big | The ROM file is larger than 16 MB. |
 
+## Saving SRAM
+
+The battery-backed memories are saved on the SD card, one file per owner:
+
+| Owner | File | What is in it |
+|---|---|---|
+| the machine | `saves/MSX/machine/<machine>.sav` | RTC memory (screen settings, colours, title, password of the MSX2 BIOS), the 2 KB SRAM of the Matsushita switched I/O, the SRAM of the Panasonic mapper (FS-A1ST, FS-A1WX, FS-A1WSX 16 KB, FS-A1GT 32 KB), of the National mapper (FS-4600F 4 KB) and of the Halnote (HB-F1XDJ, HB-F1XV 16 KB) |
+| a ROM cartridge with SRAM | `saves/MSX/rom/<CRC32 of the ROM>.sav` | the SRAM as it is (KOEI, ASCII with SRAM, Wizardry, Game Master 2 ROM, ...) |
+| a cartridge chosen in the OSD | `saves/MSX/cart/<cartridge>_<A or B>.sav` | FM-PAC (`FM_PAC_A.sav`), Game Master 2 (`GM2_A.sav`) |
+
+- `<machine>` is the name of the machine XML (`Panasonic_FS-A1GT`), written into the machine pack by `createComp.py`. A pack made by an older `createComp.py` has no name; the name of the pack file is used then.
+- A ROM is found by its CRC32, so a renamed file keeps its save. The same ROM in both slots is saved only for slot 1.
+- The files are created at the first save. The machine starts only after its files are loaded.
+- The SRAM is saved when the OSD opens (SRAM Autosave), with SRAM Save, and before a new ROM, cartridge type or machine is loaded. Switching the MiSTer off without opening the OSD loses the changes since the last save.
+- **Needs a Main_MiSTer with MSX SRAM support** (`support/msx`). With a Main without it the core runs as before and nothing is saved.
+
 ## Supported Hardware Components
 The core includes the following hardware modules:
 - `PPI` – [Programmable Peripheral Interface](https://www.msx.org/wiki/Programmable_Peripheral_Interface)
-- `RTC` – [Ricoh RP-5C01 Real-Time Clock](https://www.msx.org/wiki/Ricoh_RP-5C01) (time from MiSTer; the CMOS contents are not saved)
+- `RTC` – [Ricoh RP-5C01 Real-Time Clock](https://www.msx.org/wiki/Ricoh_RP-5C01) (time from MiSTer; its memory is saved with the machine)
 - `PSG` – [AY-3-8910 / YM2149 Programmable Sound Generator](https://www.msx.org/wiki/General_Instrument_AY-3-8910)
 - `VDP` – [Video Display Processor (TMS family)](https://www.msx.org/wiki/Texas_Instruments_TMS9918), PAL or NTSC per machine definition
 - `VDP` – Yamaha [V9938](https://www.msx.org/wiki/Yamaha_V9938) / [V9958](https://www.msx.org/wiki/Yamaha_V9958), 128 KB VRAM
@@ -210,13 +227,13 @@ The OSD offers the following types in **Slot1** and **Slot2**:
 | FDC | 1 only | Philips VY-0010 floppy interface (WD2793, 1 drive); needs `VY0010.ROM` in the FW pack. **Only in a machine without its own FDC** – on a machine that has one, the cartridge is left out and the machine's FDC is used. |
 | SCC | 1, 2 | Konami SCC sound cartridge |
 | SCC+ | 1, 2 | [Konami Sound Cartridge](https://www.msx.org/wiki/Konami_Sound_Cartridge) with SCC+ and 128 KB RAM (Snatcher, SD Snatcher) |
-| FM-PAC | 1, 2 | Needs the FM-PAC BIOS in the FW pack; 8 KB SRAM (not saved). On a machine that already has MSX-MUSIC only one FM-PAC fits. |
+| FM-PAC | 1, 2 | Needs the FM-PAC BIOS in the FW pack; 8 KB SRAM, saved (see [Saving SRAM](#saving-sram)). On a machine that already has MSX-MUSIC only one FM-PAC fits. |
 | MegaSCC+ 1MB | 1 only | ESE MegaSCC+ |
 | MegaSCC+ 2MB | 2 only | ESE MegaSCC+ |
 | MegaRAM ASCII-8K 1MB | 2 only | ESE [MegaRAM](https://www.msx.org/wiki/MegaRAM) |
 | MegaRAM ASCII-16K 2MB | 2 only | ESE MegaRAM |
 | MegaFlashROM SCC+ SD | 1 only | [MegaFlashROM SCC+ SD](https://www.msx.org/wiki/MegaFlashROM_SCC%2B_SD); needs `mfrsd.ROM` (8 MB image) in the FW pack; SD card via **Load SD card** (VHD); flash writes are not saved |
-| Game Master 2 | 1 only | [Konami Game Master 2](https://www.msx.org/wiki/Konami_Game_Master_2); needs `GM2.ROM` in the FW pack; 8 KB SRAM (not saved) |
+| Game Master 2 | 1 only | [Konami Game Master 2](https://www.msx.org/wiki/Konami_Game_Master_2); needs `GM2.ROM` in the FW pack; 8 KB SRAM, saved |
 | MoonSound | 1, 2 | [MoonSound](https://www.msx.org/wiki/MoonSound) (OPL4); needs `yrw801.rom` in the FW pack; only one MoonSound at a time; 4 MB SDRAM; not available on the 1chipMSX |
 | MSX-MIDI | 1, 2 | MSX-MIDI interface without a ROM (like the MIDI Interface 3), I/O ports E8h–EFh; the slot itself stays empty; only one at a time; not available on the 1chipMSX |
 
@@ -238,7 +255,7 @@ The core integrates with MiSTerFPGA and supports the following features provided
 - `SDRAM support` – optional; needed for the bigger machines and cartridges, see [Without the SDRAM module](#without-the-sdram-module)
 
 ## Known Limitations
-- **Nothing is persistent:** cartridge SRAM (FM-PAC, Game Master 2, KOEI, ASCII with SRAM), flash writes (MegaFlashROM, ASCII16-X, Konami Ultimate Collection, Yamanooto), the SRAM of the machines (Panasonic and National mapper SRAM, Matsushita and S1985 SRAM) and the RTC CMOS start as FFh on every load. The **SRAM Save / SRAM Load** items do nothing.
+- **Flash is not persistent:** flash writes (MegaFlashROM, ASCII16-X, Konami Ultimate Collection, Yamanooto) are lost on every load, and the 16 bytes of the S1985 start as FFh. SRAM saving needs a Main_MiSTer with MSX SRAM support, see [Saving SRAM](#saving-sram).
 - **Disks:** only raw `.DSK` images (720K, 640K, 360K, 320K); no 40-track, 1.44 MB, XSA, D88, HFE or DMK. The FDC cartridge works only in slot 1 and only in machines without an FDC; there is no TC8566AF cartridge.
 - **Tape:** playback only, no saving.
 - **R800:** the R800 of the turbo R is paced to the speed of a real one (page breaks, internal ROM and external slots, I/O, multiplication, DRAM refresh and the spacing of VDP accesses as in openMSX). Code that only works in the registers is 7 to 26 % slower than on a real R800. Its undocumented behaviour (flag bits 3 and 5, SLL, DD / FD in front of a plain instruction) is that of the Z80. No turbo R microphone.

@@ -47,6 +47,7 @@ Root element `<msxConfig>`. Numbers can be decimal or `0x` hex (machine XML only
 | `<cpu_frequency>` | 0, 1, 2, 3 | Z80 clock after reset: 0 = 3.58, 1 = 5.37, 2 = 10.7, 3 = 7.16 MHz. All machines use `0`; a turbo is switched at run time by a device (`MATSUSHITA`, `CIEL_TURBO`, `OCM_BOOT`, `S1990`) |
 | `<engine>` | `S3527`, `S1985`, `T7775`, `T7937`, `T9763`, `T9769` | MSX-Engine of the machine (optional, attribute `subtype` is informational), header byte 4. The Toshiba engines contain a CMOS Z80: `OUT (C),0` writes FFh and SCF / CCF keep the Y flag (bit 0). `T9769` also adds one wait state to every access to the VDP ports 98h-9Bh (bit 1). The Yamaha engines change nothing. An unknown name stops the machine |
 | `<device>` | device name | top-level I/O device, see 2.2 |
+| `<id>` | text, up to 32 characters | name of the SRAM save file of the machine (`saves/MSX/machine/<id>.sav`). Optional: without it the name of the XML file is used. ID records right after the header |
 | `<kbd_layout>` | base64 | 512-byte key map from [../CreateKeyMap/README.md](../CreateKeyMap/README.md), becomes the KEYBOARD_LAYOUT record. Every current machine embeds `key_map_eu.bin` |
 | `<primary slot="0..3">` | slot tree | primary slot, see 2.3 |
 
@@ -94,14 +95,14 @@ Children, each at most once per block (except `<device>`, which may repeat, e.g.
 | `<memory>RAM</memory>` | `size` (bytes, default = pages x 16 kB), `pattern` (fill, default 1) | RAM block. 4 MB is encoded as 0. `size="8192"` in a one-page block: 8 kB in the upper half of the page, the lower half unmapped (Casio PV-7: E000-FFFF). Fill patterns: 1 = FF, 2 = 00, 3/4/5 = DRAM power-on stripes (0 = "data from DDR", do not use for RAM). Machines use 1-5 |
 | `<shared_memory>` | text `ROM` = read-only, anything else read/write; `slot`, `subslot`, `block` (source), `offset`, `size` (bytes) | a window into another block's memory. The source block must already exist in the pack. `offset` and `size` are used in whole 16 kB units (truncated) |
 | `<mapper>NAME</mapper>` | name from `mapper.json`; optional `param` 0-3 | MAPPER record. `param` is used by `DRAM` (which 16 kB page of the top 64 kB RAM), `MSXDOS2` (bank register: 0 6000-6FFF, 1 7FF0, 2 7FFE) and `PANASONIC` (1 = the SRAM mirrored over banks 80h-87h, FS-A1WX / WSX). A ROM block without a mapper is linear (`MAPPER_OFFSET`) in the core |
-| `<sram>SIZE</sram>` | bytes, a multiple of 1024, below 256 kB | battery SRAM of the block's mapper: Panasonic (FS-A1ST 16384, FS-A1GT 32768, FS-A1WX / WSX 16384), National (FS-4600F 4096) and Halnote (HB-F1XDJ / XV 16384). Filled with FFh on every pack load, not saved |
+| `<sram>SIZE</sram>` | bytes, a multiple of 1024, below 256 kB | battery SRAM of the block's mapper: Panasonic (FS-A1ST 16384, FS-A1GT 32768, FS-A1WX / WSX 16384), National (FS-4600F 4096) and Halnote (HB-F1XDJ / XV 16384). One per machine: it is the SRAM of the machine, saved with it; FFh after a pack load until its save is loaded |
 | `<cart>A</cart>` | `A`/`a`/`0` or `B`/`b`/`1` | marks this block as the cartridge slot A or B (SLOT record). Normally `<block start="0">` (all 4 pages) |
 | `<device>NAME</device>` | `port` + `mask` (adds an IO_DEVICE record; mask defaults to FF if only `port` is given), named parameters or raw `param` | device bound to this block (memory-mapped device or device with a mapper): `MEM_MAPPER`, `WD2793`, `TC8566AF`, `OPM`, `YM2148`, `SCC`, ... |
 | `<ref to_block="n">DEVICE</ref>` or `MEMORY` | `to_block` 0-3 | `DEVICE`: this block also selects the device of block `n` (FDC registers visible in page 2 too). `MEMORY`: copy memory, mapper, mapper param and offset of block `n` |
 
 `REF_*` refer to a block in the **same slot and subslot**, and the referenced block must come first.
 
-A machine has at most one `<sram>` (lookup_SRAM entry 3). The RTC memory, the 2 kB SRAM of `MATSUSHITA` and the 16 bytes of `S1985` need no `<sram>`: they live in the device. None of them is saved; all are FFh after a pack load.
+A machine has at most one `<sram>` (lookup_SRAM entry 3). The RTC memory, the 2 kB SRAM of `MATSUSHITA` and the 16 bytes of `S1985` need no `<sram>`: they live in the device. The RTC memory and the Matsushita SRAM are saved with the machine, the S1985 bytes are not. All are FFh after a pack load until the save is loaded.
 
 ### 2.5 FDC rules
 
@@ -304,7 +305,8 @@ The OSD item value is converted to `cart_typ_t` in `rtl/msx_config.sv`, and the 
 ### 5.1 Machine pack (`MSx`)
 
 - Header, 8 bytes: `'M' 'S' 'x' conf engine 0 0 0`, where `conf = cpu<<6 | (wait_count & 7)<<3 | (cpu_frequency & 7)` and `engine` bit 0 = CMOS Z80, bit 1 = wait state on the VDP ports (from `<engine>`).
-- Records are 8 bytes, the first byte is the record type. Order: top-level devices without `shared_slot`, all `<primary>` slots in XML order, top-level devices with `shared_slot`, the keyboard layout. There is no END record: the end of the file ends the pack.
+- Records are 8 bytes, the first byte is the record type. Order: ID records, top-level devices without `shared_slot`, all `<primary>` slots in XML order, top-level devices with `shared_slot`, the keyboard layout. There is no END record: the end of the file ends the pack.
+- ID: `05 offset c0 c1 c2 c3 c4 c5`, 6 characters of the machine ID from `offset`, zero padded. A core older than this record stops with NOT SUPPORTED CONF.
 - BLOCK record: `00 addr type p0 p1 p2 p3 p4` with `addr = slot<<6 | subslot<<4 | start_page<<2 | (count-1)`.
 - DEVICE record (top level): `01 dev_id port mask param size16k shared_ref shared_off`. If `size16k` > 0 and there is no `shared_ref`, the ROM data follows. `shared_ref = 0x80 | slot<<4 | subslot<<2 | block`.
 - KEYBOARD_LAYOUT: `02 00 00 00 00 00 00 00` followed by the 512-byte table.
