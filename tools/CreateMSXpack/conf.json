@@ -3,5 +3,6 @@
   "DEVICE": 1,
   "KEYBOARD_LAYOUT": 2,
   "CARTRIGE": 3,
+  "ID": 5,
   "END":7
 }

@@ -98,6 +98,8 @@ MSX::msx_config_t        msx_config;
 error_t                  error;
 logic             [15:0] sdram_sz = '0;    // hps_io: unset
 wire                     upload, load_sram, upload_reset;
+wire             [255:0] machine_id;
+wire              [31:0] rom_crc[2];
 
 memory_upload dut (
     .clk(clk), .upload(upload), .ioctl_download(ioctl_download), .ioctl_index(ioctl_index),
@@ -115,6 +117,9 @@ memory_upload dut (
     .sdram_sz(sdram_sz),
 `endif
     .msx_config(msx_config), .load_sram(load_sram), .error(error), .reset(upload_reset)
+`ifndef NO_NV_ID
+    , .machine_id(machine_id), .rom_crc(rom_crc)
+`endif
 );
 
 assign mem.sdram_ready = 1'b1;
@@ -372,6 +377,15 @@ task automatic check_machine_sram(input string what, input string name);
     if (n3 == 0) begin errors++; $display("FAIL %s: no block points to entry 3", what); end
     for (int unsigned k = 0; k < sz; k += 97)
         if (!ram.exists(a + k) || ram[a + k] !== 8'hFF) begin errors++; $display("FAIL %s: SRAM byte %0d not FF", what, k); break; end
+`ifndef NO_NV_ID
+    begin                                   // ID records: the pack file name (+pack2_id=<expected>)
+        string want, got = "";
+        for (int i = 0; i < 32 && machine_id[8*i +: 8] != 0; i++) got = {got, string'(machine_id[8*i +: 8])};
+        if ($value$plusargs("pack2_id=%s", want) && got != want) begin
+            errors++; $display("FAIL %s: machine ID '%s', expected '%s'", what, got, want);
+        end else $display("ok   machine ID '%s'", got);
+    end
+`endif
     if (errors == err0) $display("ok   %s: %0d kB at %07h, %0d blocks", what, sz / 1024, a, n3);
 endtask
 
@@ -413,6 +427,11 @@ task automatic check_sram_ab(input string what);
     if (lookup_SRAM[ra].addr == lookup_SRAM[rb].addr) begin
         errors++; $display("FAIL %s: SRAM of A and B at the same address %07h", what, lookup_SRAM[ra].addr);
     end
+`ifndef NO_NV_ID
+    if (rom_crc[0] !== ca || rom_crc[1] !== cb) begin
+        errors++; $display("FAIL %s: rom_crc %08h / %08h, expected %08h / %08h", what, rom_crc[0], rom_crc[1], ca, cb);
+    end
+`endif
     if (errors == err0) $display("ok   %s (SRAM entries %0d and %0d)", what, ra, rb);
     rom_b = {};
     download(4, 0, 1);

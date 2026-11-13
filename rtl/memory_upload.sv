@@ -45,6 +45,8 @@ module memory_upload
     output MSX::msx_config_t    msx_config,
 
     output logic                load_sram,
+    output logic        [255:0] machine_id = '0,    // ID records of the machine pack, character i in [8*i +: 8]
+    output logic         [31:0] rom_crc[2],         // CRC32 of the ROM in slot A / B
     output error_t              error,
     output logic                reset,
     output                      done,               // idle or stopped by an error (cfg_report)
@@ -372,6 +374,7 @@ module memory_upload
                     load_sram           <= '0;
                     if (restart) begin                      // start the upload; the core stays in reset
                         restart         <= 1'b0;
+                        machine_id      <= '0;
                         state           <= STATE_CLEAN;
                         $display("DO STATE_CLEAN");
                     end else begin
@@ -538,6 +541,13 @@ module memory_upload
                                 state      <= STATE_READ_CONF;
                                 next_state <= STATE_LOAD_CONF;
                             end
+                        end
+                        CONF_ID: begin                      // 6 characters of the machine ID from conf[1]
+                            if (!fw_space)
+                                for (int k = 0; k < 6; k++)
+                                    if (int'(conf[1]) + k < 32) machine_id[8 * (conf[1] + k) +: 8] <= conf[2 + k];
+                            state      <= STATE_READ_CONF;
+                            next_state <= STATE_LOAD_CONF;
                         end
                         CONF_END: begin
                             ddr3_addr  <= save_addr;
@@ -1097,6 +1107,9 @@ module memory_upload
             end
         end
     endgenerate
+
+    // CRC of the ROM for the SRAM save, taken as for the report (crc_en_q 10: result ready)
+    always_ff @(posedge clk) if (crc_en_q == 2'b10) rom_crc[cart_id] <= rom_crc32;
 
     wire [31:0] rom_crc32;
     CRC_32 CRC_32
