@@ -81,9 +81,9 @@ reset_sync rst_sync_sdram (.clk(clk_sdram), .arst(~locked_sdram),          .rst(
 //  [25]     vertical crop
 //  [26]     firmware switch (turbo R, machines with the Matsushita switched I/O)
 //  [27]     pause when OSD open
+//  [28]     SRAM autosave when the OSD opens (0 = on)
 //  [32:29]  slot B cartridge type (not OCM)
 //  [38]     SRAM save
-//  [39]     SRAM load
 //  [40]     tape input (file / ADC)
 //  [41]     border
 //  [42]     tape monitor (0 = on)
@@ -97,7 +97,7 @@ reset_sync rst_sync_sdram (.clk(clk_sdram), .arst(~locked_sdram),          .rst(
 //  [56:55]  R800 speed: real / T-states / 10.7 MHz
 //  [83:57]  Audio page: volume of PSG, SCC, MSX-MUSIC, SFG, MoonSound, PCM, DAC, key click,
 //           tape, 3 bit each (MSX::volume_t)
-// Free: [28], [37:35], [127:84]
+// Free: [37:35], [39], [127:84]
 // status_menumask: [12:0] msx_system, [13] MT32-pi found, [14] toggles on its mode report
 // (the OSD is redrawn when the mask changes)
 `include "build_id.v"
@@ -124,8 +124,8 @@ localparam CONF_STR = {
    "h0SC0,VHD,Load SD card;",
    "h3O[12],Reset after Mount,No,Yes;",
    "HA-;",
+   "HAO[28],SRAM Autosave,On,Off;",
    "HAR[38],SRAM Save;",
-   "HAR[39],SRAM Load;",
    // OCM (h3): same options and order as MSX-old_MiSTer
    "h3-;",
    "h3O[15],CPU speed,Normal,Turbo(+F11);",
@@ -190,7 +190,9 @@ localparam CONF_STR = {
    // 13-24: mode reported by the MT32-pi (midi_port INFO_BASE)
    "MT32-pi: SoundFont #0,MT32-pi: SoundFont #1,MT32-pi: SoundFont #2,MT32-pi: SoundFont #3,",
    "MT32-pi: SoundFont #4,MT32-pi: SoundFont #5,MT32-pi: SoundFont #6,MT32-pi: SoundFont #7,",
-   "MT32-pi: MT-32 v1,MT32-pi: MT-32 v2,MT32-pi: CM-32L,MT32-pi: Unknown mode;",
+   "MT32-pi: MT-32 v1,MT32-pi: MT-32 v2,MT32-pi: CM-32L,MT32-pi: Unknown mode,",
+   // 25: nvram (msx_system)
+   "SRAM saved;",
    // config version: a new number drops the saved OSD settings (MSX_v1.CFG). Last before V:
    // the Main counts it as a menu item when it maps a selection, but does not draw it
    "v,1;",

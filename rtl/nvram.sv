@@ -36,6 +36,7 @@ module nvram #(parameter int CLK_HZ = 21_477_270)
     input                       load_sram,          // end of an upload
     output                      hold,               // keep the machine in reset
     output                      pause,              // hold the CPU while saving
+    output logic                saved = 1'b0,       // 1 clk: save_all wrote at least one image
 
     // requests
     input                       save_all,           // OSD button
@@ -137,7 +138,7 @@ module nvram #(parameter int CLK_HZ = 21_477_270)
     } state_t;
     state_t st = S_IDLE;
 
-    logic        job_save;
+    logic        job_save, job_all = 1'b0, wrote = 1'b0;
     logic  [2:0] todo;
     logic  [1:0] o;
     logic  [1:0] seg;              // 0 header, 1 SRAM, 2 RTC, 3 Matsushita
@@ -207,6 +208,7 @@ module nvram #(parameter int CLK_HZ = 21_477_270)
         ram_req <= 1'b0;
         dev_we  <= 1'b0;
         b_we    <= 1'b0;
+        saved   <= 1'b0;
 
         case (st)
             S_IDLE: begin
@@ -217,13 +219,13 @@ module nvram #(parameter int CLK_HZ = 21_477_270)
                     timer <= T_ACK;
                     if (|present && main_seen) st <= S_WAIT_ACK;
                 end else if (upload_pending && |flush) begin
-                    job_save <= 1'b1; todo <= flush; st <= S_OWNER;
+                    job_save <= 1'b1; job_all <= 1'b0; wrote <= 1'b0; todo <= flush; st <= S_OWNER;
                 end else if (req_all) begin
                     req_all <= 1'b0;
-                    job_save <= 1'b1; todo <= can_save; st <= S_OWNER;
+                    job_save <= 1'b1; job_all <= 1'b1; wrote <= 1'b0; todo <= can_save; st <= S_OWNER;
                 end else if (req_dirty) begin
                     req_dirty <= 1'b0;
-                    job_save <= 1'b1; todo <= flush; st <= S_OWNER;
+                    job_save <= 1'b1; job_all <= 1'b0; wrote <= 1'b0; todo <= flush; st <= S_OWNER;
                 end
             end
 
@@ -241,6 +243,7 @@ module nvram #(parameter int CLK_HZ = 21_477_270)
             S_OWNER: begin
                 if (todo == 3'd0) begin
                     if (!job_save) begin valid <= 1'b1; dirty <= '0; end
+                    saved <= job_save && job_all && wrote;
                     req_all <= 1'b0; req_dirty <= 1'b0;
                     st <= S_IDLE;
                 end else begin
@@ -346,6 +349,7 @@ module nvram #(parameter int CLK_HZ = 21_477_270)
 
             S_ODONE: begin
                 todo[o] <= 1'b0;
+                if (job_save) wrote <= 1'b1;
                 if (job_save && img_bytes[o] < need) img_bytes[o] <= need;
                 st <= S_OWNER;
             end

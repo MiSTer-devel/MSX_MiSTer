@@ -128,7 +128,7 @@ wire         nvram_wr;
 wire   [2:0] nv_present;
 wire  [15:0] nv_sectors[3];
 wire   [7:0] nv_gen, nv_ack_gen;
-wire         nv_ack_wr, nv_hello, nv_upload_ok, nv_hold, nv_pause;
+wire         nv_ack_wr, nv_hello, nv_upload_ok, nv_hold, nv_pause, nv_saved;
 wire  [10:0] nv_dev_addr;
 wire         nv_dev_sel, nv_dev_we;
 wire   [7:0] nv_dev_din;
@@ -152,8 +152,9 @@ assign status_menumask[11]    = msx_user_config.cas_audio_src == CAS_AUDIO_ADC |
 assign status_menumask[12]    = io_device[DEV_S1990][0].enable || io_device[DEV_MATSUSHITA][0].enable;    // firmware switch
 assign status_menumask[15:13] = '0;
 
-assign info_req = error != ERR_NONE;
-assign info     = 8'(error);
+// a machine error first; "SRAM saved" (CONF_STR info 25) after SRAM Save
+assign info_req = error != ERR_NONE || nv_saved;
+assign info     = error != ERR_NONE ? 8'(error) : 8'd25;
 
 user_config user_config
 (
@@ -425,6 +426,7 @@ nvram #(.CLK_HZ(sysCLK)) nvram
    .load_sram(load_sram),
    .hold(nv_hold),
    .pause(nv_pause),
+   .saved(nv_saved),
    .save_all(status[38]),
    .save_dirty(!status[28] && osd_q[1]),          // autosave (status[28] 0 = on) when the OSD opens
    .sram_wr(sram_wr),

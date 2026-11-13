@@ -13,7 +13,7 @@ module nvram_tb;
     MSX::lookup_SRAM_t lookup_SRAM[4];
     logic        rtc_en = 1, matsu_en = 1;
     logic        upload_busy = 0, upload_pending = 0, load_sram = 0;
-    wire         upload_ok, hold, pause;
+    wire         upload_ok, hold, pause, saved;
     logic        save_all = 0, save_dirty = 0, dev_wr = 0;
     logic  [3:0] sram_wr = 0;
     wire   [7:0] gen;
@@ -35,7 +35,7 @@ module nvram_tb;
 
     nvram #(.CLK_HZ(CLK_HZ)) dut (
         .clk, .lookup_SRAM, .rtc_en, .matsu_en, .upload_busy, .upload_pending, .upload_ok,
-        .load_sram, .hold, .pause, .save_all, .save_dirty, .sram_wr, .dev_wr, .gen, .present,
+        .load_sram, .hold, .pause, .saved, .save_all, .save_dirty, .sram_wr, .dev_wr, .gen, .present,
         .sectors, .ack_wr, .ack_gen, .hello, .nv_dev(nv), .ram_addr, .ram_req, .ram_rnw, .ram_ready,
         .ram_dout, .ram_din, .dev_addr, .dev_sel, .dev_we, .dev_din, .dev_q);
 
@@ -162,7 +162,8 @@ module nvram_tb;
 
     // ---------------- helpers ----------------
     bit pause_seen = 0;
-    always @(posedge clk) if (pause) pause_seen = 1;
+    int saved_cnt = 0;
+    always @(posedge clk) begin if (pause) pause_seen = 1; if (saved) saved_cnt++; end
     int errors = 0;
     task automatic check(string what, bit ok);
         if (ok) $display("ok   %s", what); else begin $display("FAIL %s", what); errors++; end
@@ -266,7 +267,8 @@ module nvram_tb;
 
             // 3: OSD button saves every owner
             pulse(6); wait_idle();
-            check($sformatf("save all: writes %0d %0d %0d", wr_cnt[0], wr_cnt[1], wr_cnt[2]), wr_cnt[0] == 76 && wr_cnt[1] == 16 && wr_cnt[2] == 8);
+            check($sformatf("save all: writes %0d %0d %0d, 'saved' %0d (autosave none)", wr_cnt[0], wr_cnt[1], wr_cnt[2], saved_cnt),
+                  wr_cnt[0] == 76 && wr_cnt[1] == 16 && wr_cnt[2] == 8 && saved_cnt == 1);
 
             // 4: new upload wipes everything, the load brings it back
             fill_mem(MBASE, 16384, -1); fill_mem(ABASE, 8192, -1); fill_mem(BBASE, 2048, -1);

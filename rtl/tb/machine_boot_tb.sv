@@ -323,6 +323,9 @@ int           nv_kind[3], nv_vd[3], nv_sect[3];
 string        nv_idstr[3];
 logic   [7:0] nv_gen_seen = 0;
 bit           nv_have = 0, hps_busy = 0;
+int           nv_msgs = 0;                              // "SRAM saved" (info 25) as hps_io sees it
+logic         info_q = 0;
+always @(posedge clk_core) begin info_q <= info_req; if (info_req && !info_q && info == 8'd25) nv_msgs++; end
 
 task automatic ext_cmd(input logic [15:0] cmd, input int n, input logic [15:0] wdata, output logic [15:0] rd[$]);
     rd = {};
@@ -437,6 +440,7 @@ task automatic nv_scenario(input string id, inout int errors);
     if (nv_writes[0] != 2 || nv_files[f].size() != 1024 || nv_files[f][512 + 40] != 8'h0A || nv_files[f][0] != 8'h4D) begin
         errors++; $display("FAIL SRAM Save: %0d sectors written, file %0d B, byte 40 = %02h", nv_writes[0], nv_files[f].size(), nv_files[f][512 + 40]);
     end else $display("%0t SRAM Save: %s written", $time, f);
+    if (nv_msgs != 1) begin errors++; $display("FAIL SRAM Save: %0d 'SRAM saved' messages", nv_msgs); end
 
     sys.MSX.devices.dev_rtc.rtc_i.u_mem.blkram[40] = 8'h00;
     ioctl_index = 16'd1; ioctl_download = 1;
