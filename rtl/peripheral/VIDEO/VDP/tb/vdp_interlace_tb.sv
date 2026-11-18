@@ -1,14 +1,16 @@
 // V9938 / V9958 (ESE VDP): interlace (R#9 IL) and even / odd pages (R#9 EO) for the MiSTer
-// scaler. The scaler weaves two fields into one picture only when VGA_F1 toggles per field:
-// F1 = 1 is written to the upper lines, F1 = 0 to the lower ones (sys/ascal.vhd).
+// scaler. The scaler weaves two fields into one picture only when VGA_F1 toggles per field.
+// sys/ascal.vhd latches F1 at the start of every line (i_flm) and at the first line of a field
+// reads the value latched before, i.e. F1 of the last line of the previous field: 1 writes
+// the field to the upper lines, 0 to the lower ones. The tb models exactly this.
 //
-// Per field the tb takes F1 at the start of the picture, checks it holds from VS to the end
-// of the picture, measures the start of the picture after VS and which page is shown (page 0
-// black, page 1 white; Graphic 4, R#2 = page 1). Expected, as openMSX VDP::getEvenOdd():
-// the field shown half a line lower shows the R#2 page, the other one page 0.
+// Per field the tb checks F1 holds from VS to the end of the picture, measures the start of
+// the picture after VS and which page is shown (page 0 black, page 1 white; Graphic 4, R#2 =
+// page 1). Expected, as openMSX VDP::getEvenOdd(): the field shown half a line lower shows
+// the R#2 page and goes to the lower lines, the other one page 0 and the upper lines.
 //
 //   wsl.exe -- bash rtl/peripheral/VIDEO/VDP/tb/run_vdp_interlace.sh
-//   +old : F1 = 0 as before (the checks must fail)
+//   +old : F1 = 0 as before (the checks must fail); ALT=<dir> VDP sources from <dir>
 
 `timescale 1ns/1ps
 
@@ -67,7 +69,9 @@ module vdp_interlace_tb;
     int  t = 0, field = 0, t_vs = 0, row = 0;
     int  f_start [NF];          // clk from VS to the first line of the picture
     bit  f_f1 [NF], f_f1_changed [NF], f_white [NF], f_il [NF];
+    bit  f_up [NF];             // ascal writes the field to the upper lines
     bit  vs_prev = 1, vb_prev = 1, hb_prev = 1, f1_prev = 0, seen_white = 0, in_pic = 0;
+    bit  flm = 0, sof = 0;      // ascal i_flm, i_sof
     wire white = r > 6'd30 && g > 6'd30;
     always @(posedge clk) begin
         t++;
@@ -78,13 +82,19 @@ module vdp_interlace_tb;
             seen_white = 0;
             if (field < NF) begin f_f1_changed[field] = 0; f_start[field] = -1; f_il[field] = il_out; end
             in_pic = 1;
+            sof = 1;
+        end
+        if (!hblank && !vblank && (hb_prev || vb_prev)) begin      // line start (ascal: DE rises)
+            if (sof && field < NF) f_up[field] = flm;            // value of the line before
+            sof = 0;
+            flm = f1;
         end
         // VS .. end of the picture: F1 must hold (it changes at the start of the field, before VS)
         if (vblank && !vb_prev) in_pic = 0;
         if (field < NF && in_pic && f1 != f1_prev && field > 0) f_f1_changed[field] = 1;
         if (!vblank && vb_prev && field < NF) begin   // first line of the picture
             f_start[field] = t - t_vs;
-            f_f1[field] = f1;                        // ascal takes the field here
+            f_f1[field] = f1;
             row = 0;
         end
         if (!hblank && hb_prev && !vblank) row++;
@@ -107,8 +117,9 @@ module vdp_interlace_tb;
         int up_start = -1, lo_start = -1;
         $display("%s", what);
         for (int i = a; i < a + n; i++) begin
-            $display("  field %2d: F1 %0d%s, picture %5d clk after VS, page %0d, IL out %0d", i, f_f1[i],
-                     f_f1_changed[i] ? " (changed between VS and the end of the picture)" : "", f_start[i], f_white[i], f_il[i]);
+            $display("  field %2d: F1 %0d%s, ascal %s lines, picture %5d clk after VS, page %0d, IL out %0d", i, f_f1[i],
+                     f_f1_changed[i] ? " (changed between VS and the end of the picture)" : "",
+                     f_up[i] ? "upper" : "lower", f_start[i], f_white[i], f_il[i]);
             if (f_f1_changed[i]) fail($sformatf("field %0d: F1 changed between VS and the end of the picture", i));
             if (f_il[i] != il) fail($sformatf("field %0d: PVIDEOIL %0d, expected %0d", i, f_il[i], il));
             if (!il) begin
@@ -116,15 +127,15 @@ module vdp_interlace_tb;
                 continue;
             end
             if (i > a && f_f1[i] == f_f1[i - 1]) fail($sformatf("field %0d: F1 did not toggle", i));
-            if (f_f1[i]) up_start = f_start[i]; else lo_start = f_start[i];
-            // upper field (F1 = 1): page 0 with EO; lower: the R#2 page
-            if (f_white[i] != (eo ? !f_f1[i] : 1'b1))
-                fail($sformatf("field %0d: page %0d with F1 = %0d", i, f_white[i], f_f1[i]));
+            if (f_up[i]) up_start = f_start[i]; else lo_start = f_start[i];
+            // field in the upper lines: page 0 with EO; lower lines: the R#2 page
+            if (f_white[i] != (eo ? !f_up[i] : 1'b1))
+                fail($sformatf("field %0d: page %0d in the %s lines", i, f_white[i], f_up[i] ? "upper" : "lower"));
         end
         if (il) begin
-            if (up_start < 0 || lo_start < 0) fail("no field with F1 = 1 and one with F1 = 0");
+            if (up_start < 0 || lo_start < 0) fail("no field in the upper lines and one in the lower lines");
             else if (lo_start - up_start != CLOCKS_PER_LINE / 2)
-                fail($sformatf("F1 = 0 field starts %0d clk later than the F1 = 1 field, expected %0d",
+                fail($sformatf("field in the lower lines starts %0d clk later than the upper one, expected %0d",
                                lo_start - up_start, CLOCKS_PER_LINE / 2));
         end
     endtask

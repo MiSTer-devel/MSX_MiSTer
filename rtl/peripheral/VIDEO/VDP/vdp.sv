@@ -276,7 +276,7 @@ module VDP (
     output logic        HBLANK,
     output logic        VBLANK,
     output logic        PVIDEOIL,       // interlace on (R#9 IL)
-    output logic        PVIDEOF1,       // interlaced field shown half a line higher (MiSTer VGA_F1)
+    output logic        PVIDEOF1,       // MiSTer VGA_F1 (interlace field, see below)
     input logic         NTSC_PAL_TYPE,
     input logic         FORCED_V_MODE,
     input logic         BORDER,
@@ -532,9 +532,11 @@ VDP_NTSC_PAL U_VDP_NTSC_PAL (
 
 assign PVIDEODE  = BWINDOW;
 
-// FIELD = 1 (S#2 EO): the display starts half a line later, R#2 page with EO
+// FIELD = 1 (S#2 EO): the display starts half a line later, R#2 page with EO.
+// ascal places a field by F1 of the last line of the previous field (1 = upper lines),
+// so F1 = FIELD: the lower field announces the upper one.
 assign PVIDEOIL = REG_R9_INTERLACE_MODE;
-assign PVIDEOF1 = REG_R9_INTERLACE_MODE & ~FIELD;
+assign PVIDEOF1 = REG_R9_INTERLACE_MODE & FIELD;
 
 // THESE SIGNALS BELOW ARE OUTPUT DIRECTLY REGARDLESS OF DISPLAY MODE.
 assign PVIDEOCS_N = ~(PVIDEOHS_N ^ PVIDEOVS_N);
