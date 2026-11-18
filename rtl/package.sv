@@ -403,6 +403,7 @@ package MSX;
     typedef struct packed {
         logic  [7:0] R, G, B;
         logic        DE, HS, VS, hblank, vblank, ce_pix;
+        logic        interlace, f1;  // interlaced picture, field shown half a line higher (VGA_F1)
     } video_t;                 // VDP -> video output; inactive VDP drives 0 (OR merge)
 
     typedef struct packed {

@@ -23,7 +23,6 @@ module emu
 ///////// Default values for ports not used in this core /////////
 assign {UART_RTS, UART_DTR} = 0;
 
-assign VGA_F1 = 0;
 assign VGA_SCALER  = 0;
 assign VGA_DISABLE = 0;
 assign HDMI_BLACKOUT = 0;
@@ -473,7 +472,9 @@ wire [2:0] sl    = scale != 0 ? scale - 1'd1 : 3'd0;
 
 assign VGA_SL = sl[1:0];
 assign CLK_VIDEO   = clk_sdram;
-assign scandoubler = forced_scandoubler || scale != 0;
+// interlaced: the scaler weaves both fields, a doubled field would not fit (as Minimig)
+assign scandoubler = (forced_scandoubler || scale != 0) && ~video_bus.interlace;
+assign VGA_F1      = video_bus.f1;
 
 // Vertical crop as MSX_MiSTer: 216 lines on a 1080 line output, else 240, 480 with the scandoubler
 logic [11:0] vcrop;

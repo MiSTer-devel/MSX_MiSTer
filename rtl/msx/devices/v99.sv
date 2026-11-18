@@ -29,7 +29,7 @@ module dev_v99 (
 
     wire  [7:0] q;
     wire  [5:0] R, G, B;
-    wire        interrupt_n, hblank, vblank, DE, VideoHS_n, VideoVS_n;
+    wire        interrupt_n, hblank, vblank, DE, VideoHS_n, VideoVS_n, interlace, f1;
     wire        DLClk, DHClk;  
     wire        vram_we;
     wire  [7:0] vram_data;
@@ -48,6 +48,8 @@ module dev_v99 (
     assign video_bus.hblank = io_device[0].enable ? hblank_cor                         : '0;
     assign video_bus.vblank = io_device[0].enable ? vblank                             : '0;
     assign video_bus.ce_pix = io_device[0].enable ? ~DHClk                             : '0;
+    assign video_bus.interlace = io_device[0].enable ? interlace                       : '0;
+    assign video_bus.f1     = io_device[0].enable ? f1                                 : '0;
 
     assign vram_bus.addr    = io_device[0].enable ? vramm_addr[15:0]                   : '1;
     assign vram_bus.data    = io_device[0].enable ? vram_data                          : '1;
@@ -92,6 +94,8 @@ module dev_v99 (
         .PVIDEODE(DE),
         .HBLANK(hblank),
         .VBLANK(vblank),
+        .PVIDEOIL(interlace),
+        .PVIDEOF1(f1),
         .PVIDEOHS_N(VideoHS_n),
         .PVIDEOVS_N(VideoVS_n),
         .PVIDEOCS_N(),

@@ -46,6 +46,8 @@ module dev_tms (
     assign video_bus.hblank = io_device[0].enable ? hblank              : '0;
     assign video_bus.vblank = io_device[0].enable ? vblank              : '0;
     assign video_bus.ce_pix = io_device[0].enable ? ce_pix              : '0;
+    assign video_bus.interlace = '0;
+    assign video_bus.f1     = '0;
 
     assign vram_bus.addr    = io_device[0].enable ? {2'b00,vramm_addr}  : '1;
     assign vram_bus.data    = io_device[0].enable ? vram_data           : '1;
