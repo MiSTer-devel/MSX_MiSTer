@@ -276,7 +276,7 @@ module VDP_COMMAND (
                     2'b10:
                         RDPOINT = {6'b000000, VRAMRDDATA[3:2]};
                     2'b11:
-                        ;
+                        RDPOINT = {6'b000000, VRAMRDDATA[1:0]};
                 endcase
             end else begin
                 // SCREEN 8 AND OTHER MODES
