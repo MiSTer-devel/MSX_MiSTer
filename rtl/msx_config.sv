@@ -32,7 +32,7 @@ module user_config
 (
     input                     clk,
     input                     reset,
-    input              [63:0] HPS_status,
+    input             [127:0] HPS_status,
     input                     osd_status,       // OSD open (sys osd.v, other clock domain)
     input               [1:0] sdram_size,
     output MSX::config_cart_t cart_conf[2],
