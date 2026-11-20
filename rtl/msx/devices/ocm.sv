@@ -46,9 +46,10 @@
 //   6 mapper 4096 kB, 7 MegaSD), lock mask, smart commands, warm / cold reset request;
 // - CPU speed (emsx_top): 10.7 MHz while the IPL runs and during the logo after a cold
 //   boot, then 3.58 / 5.37 (ID008, F11, MegaSD access) / 10.7 MHz custom turbo with
-//   CustomSpeed memory wait states.
-// Not implemented: LEDs, display modes, audio presets, VDP options (values are kept
-// and read back only), the 5.37 MHz wait state on internal SCC slots, OPLL busy wait.
+//   CustomSpeed memory wait states;
+// - volumes (ports 45h-46h, smart commands) to sound_mix.
+// Not implemented: LEDs, display modes, VDP options (values are kept and read back only),
+// the 5.37 MHz wait state on internal SCC slots, OPLL busy wait.
 module dev_ocm
 (
     cpu_bus_if.device_mp     cpu_bus,
@@ -67,7 +68,8 @@ module dev_ocm
     output logic       [1:0] Slot2Mode,             // 00 ext, 10 SCC-I, 01 ASCII8K, 11 ASCII16K
     output                   rst_key_lock,
     output logic             swio_reset,            // reset request (smart commands 251-254)
-    output                   Slot0Mode              // 1 = slot 0 expanded, 0 = primary (cmd 249)
+    output                   Slot0Mode,             // 1 = slot 0 expanded, 0 = primary (cmd 249)
+    output MSX::ocm_volume_t volume                 // levels 7, 7, 7, master 0 without OCM
 );
 
     localparam logic [7:0] ID212 = 8'b0010_1011;    // port 40h read value, written as D4h
@@ -106,6 +108,7 @@ module dev_ocm
     assign rst_key_lock  = io43_id212[5];
     assign jis2_en       = ~present || JIS2_ena;     // IPL: 0 for a 384 kB BIOS (JIS1 only)
     assign Slot0Mode     = ~present || slot0_exp;
+    assign volume        = present ? {PsgVol, SccVol, OpllVol, MstrVol} : {3'd7, 3'd7, 3'd7, 3'd0};
 
     // IPL phase: reset .. first write to A8h
     always_ff @(posedge cpu_bus.clk) begin

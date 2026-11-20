@@ -96,6 +96,7 @@ Se SDRAM stačí modul 32 MB. Největší stroj (1chipMSX) potřebuje asi 8 MB, 
 | Mouse | Port 1 (výchozí) / Port 2: joystickový port, který myš PS/2 převezme, když se pohne; joystick na tom portu ho vrátí. |
 | MIDI | **User Port**: MT32-pi (výchozí; [MT32-pi](https://github.com/dwhinham/mt32-pi) nebo jen MIDI OUT na pinu 1), MIDI In/Out (adaptér MIDI: OUT na pinu 1, IN na pinu 0), Off. Jakmile se MT32-pi najde, objeví se jeho volby: Use MT32-pi, Show Info (No / Yes: zpráva při změně jeho režimu / LCD-On / LCD-Auto: jeho displej v levém horním rohu obrazu, stále nebo 3 s po změně), výchozí Synth (Munt, FluidSynth), Munt ROM, SoundFont a Reset Hanging Notes. |
 | Video | Poměr stran, scandoubler (None, HQ2x, CRT 25/50/75 %), Vertical Crop, Scale (Normal, V-Integer, Narrower/Wider HV-Integer, HV-Integer), Border (platí pro VDP TMS i V99xx). |
+| Audio | Hlasitost každého zdroje zvuku ve směsi: PSG, SCC, MSX-MUSIC, SFG (OPM), MoonSound, PCM (turbo R), DAC (Konami Synthesizer, Konami Ultimate Collection), Key click (cvakání kláves), Tape (páska). Kroky 0 dB (výchozí), −3, −6, −9, −12 dB, Off, +6, +3 dB; seznam od 0 dB klesá a přes Off přechází na zesílení. Zdroj, který stroj nemá, se neprojeví. Na 1chipMSX platí navíc hlasitosti nastavené jeho vlastním softwarem (porty 45h–46h). |
 | Pause when OSD open | No (výchozí) / Yes: stroj stojí, dokud je OSD otevřené (CPU drženo, zvuk ztlumený, obraz na HDMI zamrzne). |
 | Reset | Reset stroje. |
 | Reset & Detach ROM Cartridge | Vyprázdní ROM cartridge v obou slotech a znovu načte. Na 1chipMSX se nezobrazuje. |
@@ -149,7 +150,7 @@ Jádro obsahuje tyto hardwarové moduly:
 - S1985 MSX-Engine switched I/O: 16 bajtů zálohované paměti, registr barvy / vzoru
 - CIEL Expert Turbo: přepínač turba
 - turbo R: řadič systému `S1990` (přepínání Z80/R800 a ROM/DRAM, přepínač firmware), PCM, klávesa Pause s LED, systémový časovač; viz [MSX turbo R](https://www.msx.org/wiki/MSX_turbo_R)
-- [1chipMSX](https://www.msx.org/wiki/1chipMSX): IPL ROM, přepínané I/O porty 40-4F, ESE-RAM, MegaSD s SD kartou (VHD), turbo 3,58 / 5,37 / 10,74 MHz
+- [1chipMSX](https://www.msx.org/wiki/1chipMSX): IPL ROM, přepínané I/O porty 40-4F s hlasitostmi PSG / SCC / OPLL / master, ESE-RAM, MegaSD s SD kartou (VHD), turbo 3,58 / 5,37 / 10,74 MHz
 
 Neimplementováno: MSX-AUDIO, V9990 / GFX9000, tiskárna, pádla, světelná pistole, RS-232.
 
@@ -230,10 +231,10 @@ Jádro se integruje s MiSTerFPGA a podporuje tyto funkce platformy:
 - **Páska:** jen přehrávání, žádné ukládání.
 - **R800:** R800 u turbo R běží rychlostí skutečného čipu (zlom stránky, vnitřní ROM a externí sloty, I/O, násobení, refresh DRAM a odstup přístupů k VDP jako v openMSX). Kód, který pracuje jen v registrech, je o 7 až 26 % pomalejší než na skutečném R800. Nedokumentované chování (bity příznaků 3 a 5, SLL, DD / FD před běžnou instrukcí) má jako Z80. Chybí mikrofon turbo R.
 - **ROM:** ROM nad 64 KB potřebuje záznam v databázi, mapper se z hlavičky ROM nerozpoznává.
-- **V99x8:** chybí sprity v overscanu a okno FH v textových režimech. Nastavení rychlosti VDP a hlasitosti na 1chipMSX se ukládají bez účinku.
+- **V99x8:** chybí sprity v overscanu a okno FH v textových režimech. Nastavení rychlosti VDP na 1chipMSX se ukládá bez účinku.
 - **1chipMSX:** bez MoonSound, bez zvláštních kláves PrintScreen/ScrollLock (Pause je obecná pauza stroje).
 - **Pauza:** stojí jen CPU; kazeta (CAS) a řadiče disket běží dál, takže pauza během nahrávání může skončit chybou čtení.
-- Žádná hlasitost ani ztlumení po zdrojích v OSD, žádné V9990.
+- Žádné V9990.
 
 ## Poděkování
 Velký dík patří komunitě MSX na Discordu za testování na skutečném hardware, hlášení chyb a rady;

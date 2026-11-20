@@ -440,6 +440,17 @@ package MSX;
         return r;
     endfunction
 
+    // OSD volume of the mixer sources, code per source: 0 dB, -3, -6, -9, -12 dB, off, +6, +3 dB
+    typedef struct packed {
+        logic [2:0] tape, keyclick, dac, pcm, opl4, opm, opll, scc, psg;
+    } volume_t;
+
+    // 1chipMSX volume registers (swio 45h-46h, smart commands): 1-7 levels, 0 = off;
+    // master 0 = full, 7 = off
+    typedef struct packed {
+        logic [2:0] psg, scc, opll, mstr;
+    } ocm_volume_t;
+
     typedef struct {
         logic           border;
         cas_audio_src_t cas_audio_src;
@@ -451,6 +462,7 @@ package MSX;
         logic           firmware_sw;    // firmware switch on (turbo R S1990 register 5, Matsushita 41h)
         logic     [1:0] r800_fast;      // R800 bus of msx_cpu: 2 speed of a real R800, 1 Z80 T states per clk, 0 at 10.7 MHz
         logic           osd_pause;      // OSD open and "Pause when OSD open" on
+        volume_t        volume;         // OSD Audio page
     } user_config_t;    
     
     typedef struct {

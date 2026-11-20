@@ -231,6 +231,7 @@ module devices  #(parameter sysCLK)
     wire        ocm_mapper_limit;
     wire        ocm_reset_request;
     wire        ocm_reset_lock;
+    MSX::ocm_volume_t ocm_volume;
     dev_ocm ocm (
         .cpu_bus(cpu_bus),
         .clock_bus(clock_bus),
@@ -248,7 +249,8 @@ module devices  #(parameter sysCLK)
         .Slot2Mode(ocm_slot2_mode),
         .rst_key_lock(ocm_reset_lock),
         .swio_reset(ocm_reset_request),
-        .Slot0Mode(ocm_slot0_mode)
+        .Slot0Mode(ocm_slot0_mode),
+        .volume(ocm_volume)
     );
 
     // Turbo of the machine: OCM, Matsushita switched I/O (5.37 MHz) or CIEL (7.16 MHz)
@@ -404,6 +406,8 @@ module devices  #(parameter sysCLK)
         .opl4_R(opl4_sound_R),
         .keybeep(keybeep),
         .tape(tape_in & ~tape_motor_on & msx_user_config.tape_monitor),
+        .volume(msx_user_config.volume),
+        .ocm_volume(ocm_volume),
         .sound_L(sound_L),
         .sound_R(sound_R)
     );

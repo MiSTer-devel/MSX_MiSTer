@@ -85,6 +85,7 @@ assign msx_user_config.border                = HPS_status[41];
 assign msx_user_config.tape_monitor          = ~HPS_status[42];   // 0 = On (default)
 assign msx_user_config.joy_swap              = HPS_status[13];
 assign msx_user_config.mouse_port            = HPS_status[14];
+assign msx_user_config.volume                = HPS_status[83:57];  // OSD Audio page
 
 
 // OCM DIP-SW as MSX_MiSTer pDip: 7 MegaSD on, 6 mapper 4096 kB, 5:4 slot 2 option
