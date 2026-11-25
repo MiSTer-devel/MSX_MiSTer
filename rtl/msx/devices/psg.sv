@@ -89,15 +89,17 @@ module dev_psg (
                 wire cs_io_active = (cpu_bus.addr[7:0] & io_device[i].mask) == io_device[i].port ||
                                     (cart && psg_echo && cpu_bus.addr[7:1] == 7'h50);
                 wire cs_enable = io_device[i].enable && cs_io_active && io_en && (~cart || cpu_bus.wr);
+                // as openMSX MSXPSG: write 0 latch, 1 data; read only 2, the rest FFh
+                wire rd_reg    = cs_enable && cpu_bus.rd && cpu_bus.addr[1:0] == 2'b10;
 
-                assign psg_data[i] = cs_enable && io_device[i].param[0] ? data_tmp[i] : '1;
+                assign psg_data[i] = rd_reg && io_device[i].param[0] ? data_tmp[i] : '1;
 
                 jt49_bus psg_i (
                         .rst_n(~cpu_bus.reset),
                         .clk(cpu_bus.clk),
                         .clk_en(clock_bus.ce_3m58_p),
-                        .bdir(cs_enable &&  ~cpu_bus.addr[1]),
-                        .bc1(cs_enable &&  ~cpu_bus.addr[0]),
+                        .bdir(cs_enable && cpu_bus.wr && ~cpu_bus.addr[1]),
+                        .bc1((cs_enable && cpu_bus.wr && ~cpu_bus.addr[1] && ~cpu_bus.addr[0]) || rd_reg),
                         .din(cpu_bus.data),
                         .sel(0),
                         .dout(data_tmp[i]),

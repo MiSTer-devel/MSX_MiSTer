@@ -313,6 +313,34 @@ int          pcmlog_fd = 0;
 int          pcm_m1 = 0, pcm_vdp = 0, pcm_hold = 0;
 initial begin string f; if ($value$plusargs("pcmlog=%s", f)) pcmlog_fd = $fopen(f, "w"); end
 
+// +pcmtrace=<n> +pcmtrace_ms=<ms>: from the first A5h write after that time, n M1 fetches and
+// I/O cycles (data the CPU got, PCM device output, its tick count)
+int          pcmtrace_n = 0, pcmtrace_ms = 0, pcmtrace_cnt = 0, now_ms = 0;
+bit          pcmtrace_on = 0, ptr_io_q = 0;
+logic  [7:0] ptr_port, ptr_d, ptr_dev;
+logic  [1:0] ptr_ticks;
+bit          ptr_wr;
+initial begin void'($value$plusargs("pcmtrace=%d", pcmtrace_n)); void'($value$plusargs("pcmtrace_ms=%d", pcmtrace_ms)); end
+always @(posedge clk_core) begin
+    if (pcmtrace_n > 0 && !pcmtrace_on && now_ms >= pcmtrace_ms && access && sys.MSX.cpu_bus.iorq && !sys.MSX.cpu_bus.m1
+        && sys.MSX.cpu_bus.wr && sys.MSX.cpu_bus.addr[7:0] == 8'hA5) pcmtrace_on = 1;
+    ptr_io_q <= sys.MSX.cpu_bus.iorq && !sys.MSX.cpu_bus.m1 && (sys.MSX.cpu_bus.rd || sys.MSX.cpu_bus.wr);
+    if (sys.MSX.cpu_bus.iorq && !sys.MSX.cpu_bus.m1 && (sys.MSX.cpu_bus.rd || sys.MSX.cpu_bus.wr)) begin
+        ptr_port <= sys.MSX.cpu_bus.addr[7:0]; ptr_wr <= sys.MSX.cpu_bus.wr;
+        ptr_d <= sys.MSX.cpu_bus.wr ? sys.MSX.cpu_bus.data : sys.MSX.d_to_cpu;
+        ptr_dev <= sys.MSX.devices.turbor_pcm_data; ptr_ticks <= sys.MSX.devices.dev_turbor_pcm.ticks;
+    end
+    if (pcmtrace_on && pcmtrace_cnt < pcmtrace_n) begin
+        if (access && sys.MSX.cpu_bus.mreq && sys.MSX.cpu_bus.m1) begin
+            $display("%0t TR M1 %04h r800 %0d", $time, sys.MSX.cpu_bus.addr, sys.MSX.turbor_r800); pcmtrace_cnt++;
+        end
+        if (ptr_io_q && !(sys.MSX.cpu_bus.iorq && !sys.MSX.cpu_bus.m1 && (sys.MSX.cpu_bus.rd || sys.MSX.cpu_bus.wr))) begin
+            $display("%0t TR IO %s %02h = %02h  pcm dev %02h ticks %0d", $time, ptr_wr ? "wr" : "rd", ptr_port, ptr_d, ptr_dev, ptr_ticks);
+            pcmtrace_cnt++;
+        end
+    end
+end
+
 // +sramlog=<n>: the first n writes to the SRAM of a mapper (CPU address, SRAM offset, data)
 int   sramlog_n = 0, sram_wr = 0;
 initial void'($value$plusargs("sramlog=%d", sramlog_n));
@@ -327,7 +355,7 @@ always @(posedge clk_core)
     end
 
 // +sramrd_ms=<ms>: reads of the SRAM of a mapper from that time on (data as the CPU gets it), 20000
-int          sramrd_ms = -1, sramrd_n = 0, now_ms = 0;
+int          sramrd_ms = -1, sramrd_n = 0;
 logic        srd_pend = 0;
 logic [15:0] srd_a, srd_m1;
 logic [16:0] srd_o;

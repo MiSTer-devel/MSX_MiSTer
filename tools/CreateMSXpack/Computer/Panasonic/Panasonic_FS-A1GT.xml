@@ -9,7 +9,7 @@
   <cpu_frequency>0</cpu_frequency> <!-- 0-3.58, 1-5.37, 2-10.7, 3-7.16 MHz -->
   <engine subtype="C">T9769</engine> <!-- MSX-Engine with a CMOS Z80, one more wait state on the VDP ports -->
   <device mask="0xFC" port="0x98" VDP_ID="V9958">V99xx</device>
-  <device mask="0xF8" port="0xA0" system="true">PSG</device>
+  <device mask="0xFC" port="0xA0" system="true">PSG</device>  <!-- A4h-A7h: PCM, pause -->
   <device mask="0xF8" port="0xA8">PPI</device>
   <device mask="0xFE" port="0xB4">RTC</device>
   <device mask="0xFE" port="0x7C">OPLL</device>                     <!-- MSX-MUSIC -->
