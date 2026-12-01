@@ -90,7 +90,14 @@ module devices  #(parameter sysCLK)
     // VIDEO interfaces
     assign cpu_interrupt     = tms_interrupt | v99_interrupt | opm_irq | ym2148_irq | msx_midi_irq | opl4_irq;
 
-    assign video_bus         = video_bus_tms | video_bus_v99;     // only the enabled VDP drives
+    // only the enabled VDP drives; without one (pack loading, load error, reset) idle sync for a CRT
+    video_idle video_idle (
+        .clk(cpu_bus.clk),
+        .ce(clock_bus.ce_5m39_p),
+        .vdp_live((io_device[DEV_VDP_TMS][0].enable || io_device[DEV_VDP_V99xx][0].enable) && ~cpu_bus.reset),
+        .vdp(video_bus_tms | video_bus_v99),
+        .video(video_bus)
+    );
 
     assign vram_bus.addr     = vram_bus_tms.addr  & vram_bus_v99.addr;
     assign vram_bus.data     = vram_bus_tms.data  & vram_bus_v99.data;

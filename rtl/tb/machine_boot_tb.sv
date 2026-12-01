@@ -39,6 +39,7 @@
 // 200 ms later the option goes on (paused), 400 ms later the OSD closes (runs again).
 // Paused (CPU held, also the turbo R hardware pause) = msx_system `pause` (HDMI freeze) on.
 // +mouse_ms=<ms>: the PS/2 mouse moves at that time; 100 ms later port 1 of the PSG must be the mouse.
+// Always: HS and VS on the video output must not stop (CRT sync), also while the pack loads.
 // +reset_ms=<ms>: Reset from the OSD (status[21], 1 ms) at that time; +expect counts only once the
 // screen has been without it after the reset.
 // Run: wsl.exe -- bash rtl/tb/run_machine_boot.sh <machine.msx> <image.dsk> [expected text]
@@ -588,6 +589,26 @@ always @(posedge clk_core) if (cmdlog) begin
     ce_q <= sys.MSX.devices.v99.VDP_i.VDPCMDCE;
 end
 
+// CRT sync: HS and VS on the video output all the time, also while a pack loads, after a load
+// error and across a reset (a 15 kHz screen shows no OSD without them). Longest gap since the
+// first clk_core after rst_core_async; limits 2 lines (1368 clk each) and 2 PAL frames.
+localparam int unsigned HS_GAP_LIMIT = 2 * 1368, VS_GAP_LIMIT = 2 * 313 * 1368;
+int unsigned hs_gap = 0, vs_gap = 0, hs_gap_max = 0, vs_gap_max = 0;
+time         hs_gap_at = 0, vs_gap_at = 0;
+bit          sync_on = 0, hs_q = 0, vs_q = 0;
+always @(posedge clk_core) if (sync_on) begin
+    if (video_bus.HS && !hs_q) hs_gap = 0; else hs_gap++;
+    if (video_bus.VS && !vs_q) vs_gap = 0; else vs_gap++;
+    if (hs_gap > hs_gap_max) begin hs_gap_max = hs_gap; hs_gap_at = $time; end
+    if (vs_gap > vs_gap_max) begin vs_gap_max = vs_gap; vs_gap_at = $time; end
+    hs_q = video_bus.HS; vs_q = video_bus.VS;
+end
+task automatic check_sync(inout int errors);
+    $display("CRT sync: longest gap HS %0d clk (at %0t), VS %0d clk (at %0t)", hs_gap_max, hs_gap_at, vs_gap_max, vs_gap_at);
+    if (hs_gap_max > HS_GAP_LIMIT) begin errors++; $display("FAIL no HS for %0d clk (limit %0d)", hs_gap_max, HS_GAP_LIMIT); end
+    if (vs_gap_max > VS_GAP_LIMIT) begin errors++; $display("FAIL no VS for %0d clk (limit %0d)", vs_gap_max, VS_GAP_LIMIT); end
+endtask
+
 always @(posedge clk_core) if (video_bus.ce_pix) begin
     if (video_bus.vblank && !prev_vbl && fr_on) begin            // frame done
         for (int y = fr_h; y < FR_H; y++) for (int i = 0; i < FR_W; i++) $fwrite(frame_fd, "0 0 0\n");
@@ -758,6 +779,7 @@ initial begin
 
     repeat (8) @(posedge clk_core);
     rst_core_async = 0;
+    sync_on = 1;
     // HPS downloads as at the core start (FW pack, mapper DB), the MSX pack, then the ROM (OSD)
     if (fwpk.size() > 0) begin
         ioctl_index = 16'd2; ioctl_download = 1;
@@ -797,8 +819,12 @@ initial begin
     if (report[0] != 0) $display("FAILED machine_boot_tb: configuration report written without MSX_CFG_REPORT");
 `endif
     if (want_err != 0) begin
-        if (int'(sys.error) == want_err) $display("PASS machine_boot_tb: pack error %0d as expected", want_err);
-        else                             $display("FAILED machine_boot_tb: pack error %0d, expected %0d", sys.error, want_err);
+        // the machine stays in reset: the picture (OSD with the error) must keep its sync
+        repeat (MSX::CLK_CORE_HZ / 25) @(posedge clk_core);
+        check_sync(errors);
+        if (int'(sys.error) != want_err) $display("FAILED machine_boot_tb: pack error %0d, expected %0d", sys.error, want_err);
+        else if (errors != 0)            $display("FAILED machine_boot_tb: %0d errors", errors);
+        else                             $display("PASS machine_boot_tb: pack error %0d as expected", want_err);
         $finish;
     end else if (sys.error != ERR_NONE) begin $display("FAILED machine_boot_tb: pack error"); $finish; end
     turbor_pause = sys.io_device[DEV_TURBOR_PAUSE][0].enable;
@@ -959,6 +985,7 @@ initial begin
         if (found_ms < 0) begin errors++; $display("FAIL \"%s\" not on the screen", expect_txt); end
         else $display("\"%s\" on the screen at %0d ms", expect_txt, found_ms);
     end
+    check_sync(errors);
     if (errors == 0) $display("PASS machine_boot_tb");
     else             $display("FAILED machine_boot_tb: %0d errors", errors);
     $finish;
