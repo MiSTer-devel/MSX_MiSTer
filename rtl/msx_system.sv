@@ -133,7 +133,7 @@ user_config user_config
 (
    .clk(clock_bus.clk),
    .reset(reset),
-   .HPS_status(status[63:0]),
+   .HPS_status(status),
    .osd_status(osd_status),
    .sdram_size(sdram_sz[15] ? sdram_sz[1:0] : 2'b00),
    .cart_conf(cart_conf),

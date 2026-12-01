@@ -96,6 +96,7 @@ With SDRAM, a 32 MB module is enough. The largest machine (1chipMSX) needs about
 | Mouse | Port 1 (default) / Port 2: the joystick port a PS/2 mouse takes over when it moves; a joystick on that port takes it back. |
 | MIDI | **User Port**: MT32-pi (default; a [MT32-pi](https://github.com/dwhinham/mt32-pi) or just MIDI OUT on pin 1), MIDI In/Out (MIDI adapter: OUT on pin 1, IN on pin 0), Off. Once a MT32-pi is found, its options appear: Use MT32-pi, Show Info (No / Yes: a message when its mode changes / LCD-On / LCD-Auto: its display in the top left corner of the picture, always or for 3 s after a change), the default Synth (Munt, FluidSynth), Munt ROM, SoundFont, and Reset Hanging Notes. |
 | Video | Aspect ratio, scandoubler (None, HQ2x, CRT 25/50/75 %), Vertical Crop, Scale (Normal, V-Integer, Narrower/Wider HV-Integer, HV-Integer), Border (applies to the TMS and V99xx VDP). |
+| Audio | Volume of each sound source in the mix: PSG, SCC, MSX-MUSIC, SFG (OPM), MoonSound, PCM (turbo R), DAC (Konami Synthesizer, Konami Ultimate Collection), Key click, Tape. Steps 0 dB (default), −3, −6, −9, −12 dB, Off, +6, +3 dB; the list goes down from 0 dB and wraps over Off to the gains. A source the machine does not have is not affected. On the 1chipMSX the volumes set by its own software (ports 45h–46h) apply as well. |
 | Pause when OSD open | No (default) / Yes: the machine stops while the OSD is open (CPU held, sound muted, HDMI picture frozen). |
 | Reset | Reset of the machine. |
 | Reset & Detach ROM Cartridge | Clears the ROM cartridges in both slots and reloads. Not shown on the 1chipMSX. |
@@ -149,7 +150,7 @@ The core includes the following hardware modules:
 - S1985 MSX-Engine switched I/O: 16-byte backup RAM, colour / pattern register
 - CIEL Expert Turbo: turbo switch
 - turbo R: `S1990` system controller (Z80/R800 and ROM/DRAM switch, firmware switch), PCM, Pause key with LEDs, system timer; see [MSX turbo R](https://www.msx.org/wiki/MSX_turbo_R)
-- [1chipMSX](https://www.msx.org/wiki/1chipMSX): IPL ROM, switched I/O ports 40-4F, ESE-RAM, MegaSD with SD card (VHD), turbo 3.58 / 5.37 / 10.74 MHz
+- [1chipMSX](https://www.msx.org/wiki/1chipMSX): IPL ROM, switched I/O ports 40-4F with the PSG / SCC / OPLL / master volumes, ESE-RAM, MegaSD with SD card (VHD), turbo 3.58 / 5.37 / 10.74 MHz
 
 Not implemented: MSX-AUDIO, V9990 / GFX9000, printer, paddles, light gun, RS-232.
 
@@ -230,10 +231,10 @@ The core integrates with MiSTerFPGA and supports the following features provided
 - **Tape:** playback only, no saving.
 - **R800:** the R800 of the turbo R is paced to the speed of a real one (page breaks, internal ROM and external slots, I/O, multiplication, DRAM refresh and the spacing of VDP accesses as in openMSX). Code that only works in the registers is 7 to 26 % slower than on a real R800. Its undocumented behaviour (flag bits 3 and 5, SLL, DD / FD in front of a plain instruction) is that of the Z80. No turbo R microphone.
 - **ROMs:** a ROM over 64 KB needs an entry in the database, there is no mapper detection from the ROM header.
-- **V99x8:** sprites in the overscan and the FH window in text modes are not done. The VDP speed and volume settings of the 1chipMSX are stored without effect.
+- **V99x8:** sprites in the overscan and the FH window in text modes are not done. The VDP speed setting of the 1chipMSX is stored without effect.
 - **1chipMSX:** no MoonSound, no special keys PrintScreen/ScrollLock (Pause is the general machine pause).
 - **Pause:** only the CPU stops; a tape (CAS) and the floppy controllers keep running, so a pause during loading can end with a read error.
-- No per-source volume or mute in the OSD, no V9990.
+- No V9990.
 
 ## Acknowledgements
 Many thanks to the MSX community on Discord for testing on real hardware, for bug reports and for

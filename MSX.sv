@@ -23,7 +23,6 @@ module emu
 ///////// Default values for ports not used in this core /////////
 assign {UART_RTS, UART_DTR} = 0;
 
-assign VGA_F1 = 0;
 assign VGA_SCALER  = 0;
 assign VGA_DISABLE = 0;
 assign HDMI_BLACKOUT = 0;
@@ -95,10 +94,14 @@ reset_sync rst_sync_sdram (.clk(clk_sdram), .arst(~locked_sdram),          .rst(
 //  [50:49]  MT32-pi Munt ROM set
 //  [53:51]  MT32-pi SoundFont
 //  [54]     MT32-pi reset (hanging notes)
-// Free: [28], [37:33], [127:55]
+//  [56:55]  R800 speed: real / T-states / 10.7 MHz
+//  [83:57]  Audio page: volume of PSG, SCC, MSX-MUSIC, SFG, MoonSound, PCM, DAC, key click,
+//           tape, 3 bit each (MSX::volume_t)
+// Free: [28], [37:33], [127:84]
 // status_menumask: [12:0] msx_system, [13] MT32-pi found, [14] toggles on its mode report
 // (the OSD is redrawn when the mask changes)
 `include "build_id.v"
+`define VOL_STEPS ",0dB,-3dB,-6dB,-9dB,-12dB,Off,+6dB,+3dB;"
 localparam CONF_STR = {
    "MSX;UART115200,MIDI;",
    "-;",
@@ -162,6 +165,18 @@ localparam CONF_STR = {
    "P1O[25],Vertical Crop,No,Yes;",
    "P1O[8:6],Scale,Normal,V-Integer,Narrower HV-Integer,Wider HV-Integer,HV-Integer;",
    "P1O[41],Border,No,Yes;",
+   // volume per mixer source (sound_mix); code 0 = 0 dB, so the list starts there and goes
+   // down, then wraps over Off to the gains
+   "P3,Audio;",
+   "P3O[59:57],PSG",          `VOL_STEPS,
+   "P3O[62:60],SCC",          `VOL_STEPS,
+   "P3O[65:63],MSX-MUSIC",    `VOL_STEPS,
+   "P3O[68:66],SFG (OPM)",    `VOL_STEPS,
+   "P3O[71:69],MoonSound",    `VOL_STEPS,
+   "P3O[74:72],PCM (turbo R)",`VOL_STEPS,
+   "P3O[77:75],DAC",          `VOL_STEPS,
+   "P3O[80:78],Key click",    `VOL_STEPS,
+   "P3O[83:81],Tape",         `VOL_STEPS,
    "-;",
    "O[27],Pause when OSD open,No,Yes;",
    "T[21],Reset;",
@@ -473,7 +488,9 @@ wire [2:0] sl    = scale != 0 ? scale - 1'd1 : 3'd0;
 
 assign VGA_SL = sl[1:0];
 assign CLK_VIDEO   = clk_sdram;
-assign scandoubler = forced_scandoubler || scale != 0;
+// interlaced: the scaler weaves both fields, a doubled field would not fit (as Minimig)
+assign scandoubler = (forced_scandoubler || scale != 0) && ~video_bus.interlace;
+assign VGA_F1      = video_bus.f1;
 
 // Vertical crop as MSX_MiSTer: 216 lines on a 1080 line output, else 240, 480 with the scandoubler
 logic [11:0] vcrop;

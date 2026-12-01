@@ -90,7 +90,14 @@ module devices  #(parameter sysCLK)
     // VIDEO interfaces
     assign cpu_interrupt     = tms_interrupt | v99_interrupt | opm_irq | ym2148_irq | msx_midi_irq | opl4_irq;
 
-    assign video_bus         = video_bus_tms | video_bus_v99;     // only the enabled VDP drives
+    // only the enabled VDP drives; without one (pack loading, load error, reset) idle sync for a CRT
+    video_idle video_idle (
+        .clk(cpu_bus.clk),
+        .ce(clock_bus.ce_5m39_p),
+        .vdp_live((io_device[DEV_VDP_TMS][0].enable || io_device[DEV_VDP_V99xx][0].enable) && ~cpu_bus.reset),
+        .vdp(video_bus_tms | video_bus_v99),
+        .video(video_bus)
+    );
 
     assign vram_bus.addr     = vram_bus_tms.addr  & vram_bus_v99.addr;
     assign vram_bus.data     = vram_bus_tms.data  & vram_bus_v99.data;
@@ -231,6 +238,7 @@ module devices  #(parameter sysCLK)
     wire        ocm_mapper_limit;
     wire        ocm_reset_request;
     wire        ocm_reset_lock;
+    MSX::ocm_volume_t ocm_volume;
     dev_ocm ocm (
         .cpu_bus(cpu_bus),
         .clock_bus(clock_bus),
@@ -248,7 +256,8 @@ module devices  #(parameter sysCLK)
         .Slot2Mode(ocm_slot2_mode),
         .rst_key_lock(ocm_reset_lock),
         .swio_reset(ocm_reset_request),
-        .Slot0Mode(ocm_slot0_mode)
+        .Slot0Mode(ocm_slot0_mode),
+        .volume(ocm_volume)
     );
 
     // Turbo of the machine: OCM, Matsushita switched I/O (5.37 MHz) or CIEL (7.16 MHz)
@@ -404,6 +413,8 @@ module devices  #(parameter sysCLK)
         .opl4_R(opl4_sound_R),
         .keybeep(keybeep),
         .tape(tape_in & ~tape_motor_on & msx_user_config.tape_monitor),
+        .volume(msx_user_config.volume),
+        .ocm_volume(ocm_volume),
         .sound_L(sound_L),
         .sound_R(sound_R)
     );
