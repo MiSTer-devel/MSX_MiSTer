@@ -6,6 +6,7 @@
 // runs (M1 fetches in the controller's block) and Read Data ends normally (ST0 IC = 00); with
 // +expect=<text> that the text appears on the screen (e.g. printed by AUTOEXEC.BAS).
 // +dsk=none: no disk in the drive (the boot must not hang on the empty drive).
+// +dsk_out=<file>: the disk image with the HPS writes, saved at the end.
 // +key=<hex>: a key held down from the start until +key_ms (default 8000), PS/2 code with bit 8
 // = extended, e.g. 171 = Delete (Panasonic FS-A1F: skips the A1 Cockpit firmware).
 // +key_from=<ms>: the key goes down only at that time (e.g. +key=29 Space to start a game);
@@ -1056,9 +1057,17 @@ initial begin
         $fclose(fd);
         $display("SRAM %0d kB at %07h dumped, %0d writes", sys.lookup_SRAM[3].size, sys.lookup_SRAM[3].addr, sram_wr);
     end
+    if ($value$plusargs("dsk_out=%s", dump)) begin
+        fd = $fopen(dump, "wb");
+        for (int unsigned i = 0; i < dsk_bytes; i++) $fwrite(fd, "%c", dsk[i]);
+        $fclose(fd);
+        $display("disk image %0d B saved to %s", dsk_bytes, dump);
+    end
     $display("disk ROM M1 %0d, FDC commands %0d, Read Data ok %0d / abnormal %0d, HPS reads %0d (LBA 0: %0d) writes %0d",
              disk_m1, fdc_log, reads_ok, reads_bad, lba_reads, lba0_reads, lba_writes);
     if (io_holds != 0) $display("VDP accesses held back: %0d", io_holds);
+    $display("LEDs (led_overlay): FDD %0d CAPS %0d KANA %0d PAUSE %0d TURBO %0d R800 %0d",
+             sys.leds.fdd, sys.leds.caps, sys.leds.kana, sys.leds.pause, sys.leds.turbo, sys.leds.r800);
     $display("OSD: Mount Drive 1 %0s, Mount Drive 2 %0s (menu mask %04h)",
              status_menumask[4] ? "on" : "off", status_menumask[5] ? "on" : "off", status_menumask);
     if (!no_disk && !status_menumask[4]) begin errors++; $display("FAIL disk given, but Mount Drive 1 hidden in the OSD"); end

@@ -55,6 +55,9 @@ module msx #(parameter sysCLK)
    input                    sram_load,
    output                   led_turbo,            // turbo R: R800 LED (pause device bit 7)
    output                   led_pause,            // machine paused, or turbo R pause LED (A7h)
+   output                   led_caps,             // CAPS and KANA LEDs (PPI, PSG)
+   output                   led_kana,
+   output                   led_r800,             // R800 running
    output                   pause,                // CPU held by a pause (machine or turbo R hardware)
    //IOCTL
    input                    ioctl_download,
@@ -187,7 +190,7 @@ msx_cpu cpu (
    .vdp_wr_hold(cpu_speed.vdp_wr_hold),
    .vdp_wr_wait(cpu_speed.vdp_wr_wait),
    .io_hold   (io_hold),
-   .r800_active(),
+   .r800_active(led_r800),
    .bus_phase (cpu_phase),
    .bus_phase_next(cpu_phase_next),
    .acc_start (cpu_acc_start),
@@ -280,6 +283,8 @@ devices #(.sysCLK(sysCLK)) devices
    .pause(pause),
    .pause_led(led_pause),
    .turbor_turbo_led(led_turbo),
+   .caps_led(led_caps),
+   .kana_led(led_kana),
    .ocm_mmc_on(ocm_mmc_on),
    .psg_echo(psg_echo),
    .ocm_megaSD_enable(ocm_megaSD_enable),

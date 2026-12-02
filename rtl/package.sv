@@ -407,6 +407,10 @@ package MSX;
     } video_t;                 // VDP -> video output; inactive VDP drives 0 (OR merge)
 
     typedef struct packed {
+        logic        fdd, caps, kana, pause, turbo, r800;
+    } leds_t;                  // status LEDs as openMSX (led_overlay), 1 = lit
+
+    typedef struct packed {
         logic        en;        // 1 = overrides the static speed from msx_config
         logic  [1:0] clock_sel; // msx_cpu encoding: 00 3.58, 01 10.7, 10 5.37, 11 7.16 MHz
         logic  [3:0] mem_wait;  // wait states on each memory access
