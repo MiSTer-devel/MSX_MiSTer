@@ -1,8 +1,9 @@
 #!/usr/bin/env python3
 """Labels of the LED overlay: writes the ROM between BEGIN / END in led_overlay.sv.
 
-ROM word per column of a 256 pixel line: {in the bar, LED (3 bits, 7 = none), rows 7..0};
-row 0 is the empty row above the text, rows 1..7 the 5 x 7 font. The bar starts at column X0.
+ROM word per column of a 256 pixel line: {in a label box, LED (3 bits, 7 = none), rows 7..0};
+row 0 is the empty row above the text, rows 1..7 the 5 x 7 font. Each label has its own box,
+drawn only while its LED is lit; the first box starts at column X0.
 The order of the LEDs is the 'on' vector of led_overlay.sv.
 
     python3 rtl/led_overlay_gen.py            (--print: show the bar as text)
@@ -10,7 +11,8 @@ The order of the LEDs is the 'on' vector of led_overlay.sv.
 import os, re, sys
 
 LABELS = ['FDD', 'CAPS', 'KANA', 'PAUSE', 'TURBO', 'R800']
-MARGIN = 2                      # empty columns at both ends of the bar
+MARGIN = 2                      # empty columns at both ends of a label box
+SPACE = 2                       # columns between two boxes (picture)
 X0 = 4                          # first column of the bar
 
 FONT = {                        # 5 x 7, rows top to bottom, MSB = left column
@@ -33,10 +35,11 @@ FONT = {                        # 5 x 7, rows top to bottom, MSB = left column
 }
 
 def columns():
-    cols = [(7, 0)] * MARGIN
+    cols = []
     for n, label in enumerate(LABELS):
         if n:
-            cols += [(7, 0)] * 6                                # a space between labels
+            cols += [(7, 0)] * SPACE
+        cols += [(n, 0)] * MARGIN
         for ch in label:
             g = FONT[ch]
             for c in range(5):
@@ -46,7 +49,7 @@ def columns():
                         bits |= 1 << (r + 1)
                 cols.append((n, bits))
             cols.append((n, 0))                                 # gap after the character
-    cols = cols[:-1] + [(7, 0)] * MARGIN                        # no gap after the last one
+        cols = cols[:-1] + [(n, 0)] * MARGIN                    # no gap after the last one
     assert X0 + len(cols) <= 256
     return cols
 
@@ -71,7 +74,7 @@ def main():
     if '--print' in sys.argv:
         for r in range(8):
             print(''.join('#' if b >> r & 1 else '.' for _, b in cols))
-        print(''.join('.' if led == 7 else str(led) for led, _ in cols))
+        print(''.join(' ' if led == 7 else str(led) for led, _ in cols))
         return
     if '--mem' in sys.argv:                                     # for the testbench ($readmemh)
         for i in range(X0):

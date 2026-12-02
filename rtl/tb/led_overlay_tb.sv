@@ -1,8 +1,8 @@
 // led_overlay: status LED bar in the picture. A synthetic picture (R = x, G = y) of 212
 // lines, V99x8 timing (ce_pix a square wave, 512 per line) or +tms (ce_pix every 4 clk, 256
 // per line). Every pixel of a frame is checked against a model built from the label ROM
-// (led_overlay_gen.py --mem): position, darkened background, colours of lit / unlit LEDs,
-// Off passes the picture through, Auto shows the bar AUTO_FRAMES fields after a change.
+// (led_overlay_gen.py --mem): position, darkened background, colours; only the labels of lit
+// LEDs are drawn, Off passes the picture through, Auto shows them AUTO_FRAMES fields after a change.
 //
 //   wsl.exe -- bash rtl/tb/run_led_overlay.sh      (+ppm=<prefix>: frames of the On test)
 
@@ -64,7 +64,7 @@ module led_overlay_tb;
         if (!$value$plusargs("rom=%s", f)) begin $display("FAIL +rom=<file> missing"); $finish; end
         $readmemh(f, rom);
     end
-    int bar_x0 = -1, bar_w = 0;             // from the ROM: first column and width of the bar
+    int bar_x0 = -1, bar_w = 0;             // from the ROM: first box column, columns in boxes
     initial begin
         #1;
         for (int i = 0; i < 256; i++) if (rom[i][11]) begin if (bar_x0 < 0) bar_x0 = i; bar_w++; end
@@ -84,11 +84,9 @@ module led_overlay_tb;
         logic [23:0] pic = {8'(x), 8'(y), 8'h55};
         int ox = tms ? x : x / 2, row = y - (VACT - 13);
         logic [5:0] on = {leds.r800, leds.turbo, leds.pause, leds.kana, leds.caps, leds.fdd};
-        if (!shown || !rom[ox][11] || row < 0 || row >= 9) return pic;
-        if (row < 8 && rom[ox][row]) begin
-            int led = rom[ox][10:8];
-            return led != 7 && on[led] ? led_rgb(led) : 24'h606060;
-        end
+        int led = rom[ox][10:8];
+        if (!shown || !rom[ox][11] || led > 5 || !on[led] || row < 0 || row >= 9) return pic;
+        if (row < 8 && rom[ox][row]) return led_rgb(led);
         return {2'b00, pic[23:18], 2'b00, pic[15:10], 2'b00, pic[7:2]};
     endfunction
 
@@ -150,7 +148,10 @@ module led_overlay_tb;
         mode = 0; leds = '1;
         wait_frames(3); check_frame("Off: picture unchanged", 0);
 
-        mode = 1; leds = '0; leds.fdd = 1; leds.kana = 1; leds.r800 = 1;
+        mode = 1; leds = '0;
+        wait_frames(2); check_frame("On: nothing lit, picture unchanged", 1);
+
+        leds.fdd = 1; leds.kana = 1; leds.r800 = 1;
         wait_frames(2); check_frame("On: FDD KANA R800 lit", 1);
         if (ppm != "") write_ppm({ppm, "_on1.ppm"});
 
