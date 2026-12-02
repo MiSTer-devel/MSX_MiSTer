@@ -338,12 +338,17 @@ if __name__ == '__main__':
     parser = argparse.ArgumentParser(
         description=f"Build the cartridge FW packs: {XML_DIR}/*.xml -> {DIR_SAVE}/<name>.msx. "
                     "Run from the CreateMSXpack directory (JSON tables are read from the current directory).")
-    parser.add_argument('--rom-dir', type=str, default=ROM_DIR,
-                        help='Path to the ROM files directory, searched recursively, files matched by SHA1 (default: %(default)s)')
+    parser.add_argument('--rom-dir', type=str, action='append',
+                        help=f'Path to the ROM files directory, searched recursively, files matched by SHA1; may be repeated (default: {ROM_DIR})')
+    parser.add_argument('--output-dir', type=str, default=DIR_SAVE,
+                        help='Path to the output directory (default: %(default)s)')
     args = parser.parse_args()
+    DIR_SAVE = args.output_dir
+    args.rom_dir = args.rom_dir or [ROM_DIR]
 
-    if not os.path.isdir(args.rom_dir):
-        parser.error(f"ROM directory not found: {args.rom_dir}")
+    for d in args.rom_dir:
+        if not os.path.isdir(d):
+            parser.error(f"ROM directory not found: {d}")
 
     files_with_sha1 = find_files_with_sha1(args.rom_dir)
     constants = load_constants()

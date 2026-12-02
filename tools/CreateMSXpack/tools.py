@@ -23,11 +23,13 @@ def find_files_with_sha1(directory):
     """
     files_with_sha1 = {}
 
-    for root, _, files in os.walk(directory):
-        for file in files:
-            full_path = os.path.join(root, file)
-            file_sha1 = calculate_sha1(full_path)
-            files_with_sha1[file_sha1] = full_path
+    # one directory or a list of them
+    for top in ([directory] if isinstance(directory, str) else directory):
+        for root, _, files in os.walk(top):
+            for file in files:
+                full_path = os.path.join(root, file)
+                file_sha1 = calculate_sha1(full_path)
+                files_with_sha1[file_sha1] = full_path
 
     return files_with_sha1
 

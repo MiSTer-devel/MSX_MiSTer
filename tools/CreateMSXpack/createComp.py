@@ -649,7 +649,7 @@ def write_report(results, report_path, args):
     lines = [
         f"createComp report  {datetime.datetime.now():%Y-%m-%d %H:%M}",
         f"XML:    {args.xml_dir}",
-        f"ROM:    {args.rom_dir}",
+        f"ROM:    {', '.join(args.rom_dir)}",
         f"Output: {args.output_dir}",
         '',
         f"Created: {len(ok)}",
@@ -682,8 +682,8 @@ debug_output = False
 
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description="Process ROM and XML files")
-    parser.add_argument('--rom-dir', type=str, default=ROM_DIR,
-                        help='Path to the ROM files directory (default: %(default)s)')
+    parser.add_argument('--rom-dir', type=str, action='append',
+                        help=f'Path to the ROM files directory, may be repeated (default: {ROM_DIR})')
     parser.add_argument('--xml-dir', type=str, default=XML_DIR_COMP,
                         help='Path to the XML files directory (default: %(default)s)')
     parser.add_argument('--output-dir', type=str, default=DIR_SAVE,
@@ -693,6 +693,7 @@ if __name__ == '__main__':
     parser.add_argument('--debug', action='store_true', help='Debug output')
 
     args = parser.parse_args()
+    args.rom_dir = args.rom_dir or [ROM_DIR]
 
     if args.debug:
         debug_output = True

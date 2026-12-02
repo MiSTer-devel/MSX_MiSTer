@@ -6,6 +6,7 @@ Helper tools of the MSX core for MiSTer. Back to the [main Readme](../Readme.md)
 
 | Tool | What it is for | Who needs it |
 |---|---|---|
+| [UpdateAll](UpdateAll/README.md) | One script: downloads the tools and definitions, builds all packs and the database | users |
 | [CreateMSXpack](CreateMSXpack/README.md) | Builds the machine packs and the FW pack | users and developers |
 | [CreateCRC](CreateCRC/README.md) | Builds the mapper database for ROM cartridges | developers (users take the ready-made `vampier.db`) |
 | [CreateKeyMap](CreateKeyMap/README.md) | Builds the PS/2 to MSX keyboard tables | developers |
@@ -15,6 +16,10 @@ Helper tools of the MSX core for MiSTer. Back to the [main Readme](../Readme.md)
 | [pcmtest](pcmtest/README.md) | turbo R PCM played as in the game Criterion, counts skipped samples | developers and testers |
 
 ## Quick start for users
+
+The easiest way is [UpdateAll](UpdateAll/README.md): save one script into an empty folder and
+run it. It downloads everything from GitHub, keeps it up to date and builds all files listed
+below; you only add your BIOS ROM dumps. The manual way follows.
 
 Copy these files to the SD card into `/media/fat/games/MSX/`:
 

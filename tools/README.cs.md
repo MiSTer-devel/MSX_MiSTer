@@ -6,6 +6,7 @@ Pomocné nástroje jádra MSX pro MiSTer. Zpět na [hlavní Readme](../Readme.md
 
 | Nástroj | K čemu je | Kdo ho potřebuje |
 |---|---|---|
+| [UpdateAll](UpdateAll/README.cs.md) | Jeden skript: stáhne nástroje a definice, sestaví všechny packy a databázi | uživatelé |
 | [CreateMSXpack](CreateMSXpack/README.cs.md) | Vyrobí balíčky strojů a FW pack | uživatelé i vývojáři |
 | [CreateCRC](CreateCRC/README.cs.md) | Vyrobí databázi mapperů pro ROM cartridge | vývojáři (uživatelé si vezmou hotový `vampier.db`) |
 | [CreateKeyMap](CreateKeyMap/README.cs.md) | Vyrobí tabulky PS/2 → klávesnicová matice MSX | vývojáři |
@@ -15,6 +16,10 @@ Pomocné nástroje jádra MSX pro MiSTer. Zpět na [hlavní Readme](../Readme.md
 | [pcmtest](pcmtest/README.cs.md) | PCM turbo R přehrávané jako ve hře Criterion, počítá přeskočené vzorky | vývojáři a testeři |
 
 ## Rychlý start pro uživatele
+
+Nejjednodušší je [UpdateAll](UpdateAll/README.cs.md): ulož jeden skript do prázdné složky
+a spusť ho. Stáhne vše z GitHubu, udržuje to aktuální a sestaví všechny soubory z tabulky
+níže; přidáš jen své dumpy BIOS ROM. Dál následuje ruční postup.
 
 Na SD kartu do `/media/fat/games/MSX/` zkopíruj tyto soubory:
 

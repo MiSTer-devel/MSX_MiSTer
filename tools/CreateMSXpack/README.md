@@ -365,6 +365,9 @@ python createComp.py --rom-dir D:/MSX/roms
 python createDev.py  --rom-dir D:/MSX/roms
 ```
 
+`--rom-dir` may be given several times, e.g. `--rom-dir ROM --rom-dir D:/MSX/roms`: the public ROMs of
+the repository and your own dumps then do not have to be in one folder.
+
 Both tools print their options with `--help`.
 
 ### createComp.py options
@@ -377,7 +380,8 @@ Process ROM and XML files
 
 options:
   -h, --help            show this help message and exit
-  --rom-dir ROM_DIR     Path to the ROM files directory (default: ROM)
+  --rom-dir ROM_DIR     Path to the ROM files directory, may be repeated
+                        (default: ROM)
   --xml-dir XML_DIR     Path to the XML files directory (default: Computer)
   --output-dir OUTPUT_DIR
                         Path to the output directory (default: MSX)
@@ -395,18 +399,20 @@ python createComp.py --xml-dir Computer/Philips --output-dir MSX/Philips
 ### createDev.py
 
 ```
-usage: createDev.py [-h] [--rom-dir ROM_DIR]
+usage: createDev.py [-h] [--rom-dir ROM_DIR] [--output-dir OUTPUT_DIR]
 
 Build the cartridge FW packs: Extension/*.xml -> MSX/<name>.msx. Run from the
 CreateMSXpack directory (JSON tables are read from the current directory).
 
 options:
-  -h, --help         show this help message and exit
-  --rom-dir ROM_DIR  Path to the ROM files directory, searched recursively,
-                     files matched by SHA1 (default: ROM)
+  -h, --help            show this help message and exit
+  --rom-dir ROM_DIR     Path to the ROM files directory, searched recursively,
+                        files matched by SHA1; may be repeated (default: ROM)
+  --output-dir OUTPUT_DIR
+                        Path to the output directory (default: MSX)
 ```
 
-It always reads `Extension/` and writes to `MSX/`; only the ROM folder can be changed. A ROM folder that does not exist stops the tool with an error.
+It always reads `Extension/`; the ROM folder and the output folder can be changed. A ROM folder that does not exist stops the tool with an error.
 
 ## Copy to the SD card
 
