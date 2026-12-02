@@ -344,15 +344,23 @@ always_ff @(posedge CLK21M or posedge RESET) begin
     end
 end
 
+// Monitor line taken at a fixed point after every W_HSYNC (H_CNT 174..266 by R#18 and
+// R#25): R#18 / MSK move the picture, not VSCAN / VR (openMSX).
+logic [8:0] FF_LINE_FIXED;
+always_ff @(posedge CLK21M or posedge RESET) begin
+    if (RESET)                  FF_LINE_FIXED <= 9'b0;
+    else if (W_H_CNT == 11'd320) FF_LINE_FIXED <= FF_MONITOR_LINE;
+end
+
 // S#2 VR as openMSX: 0 from the left border of the line before the display to the end of
 // the display under the current LN (also with the display off); not the OFFSET_Y based
-// output blanking. At LEFT_BORDER_OUT the monitor line still holds the line before.
+// output blanking. At LEFT_BORDER_OUT the line still holds the line before.
 always_ff @(posedge CLK21M or posedge RESET) begin
     if (RESET) begin
         FF_VR <= 1'b1;
     end else if (W_H_CNT == LEFT_BORDER_OUT) begin
-        FF_VR <= !(FF_MONITOR_LINE == 9'h1FE || FF_MONITOR_LINE == 9'h1FF ||
-                   (!FF_MONITOR_LINE[8] && FF_MONITOR_LINE[7:0] < (REG_R9_Y_DOTS ? 8'd211 : 8'd191)));
+        FF_VR <= !(FF_LINE_FIXED == 9'h1FE || FF_LINE_FIXED == 9'h1FF ||
+                   (!FF_LINE_FIXED[8] && FF_LINE_FIXED[7:0] < (REG_R9_Y_DOTS ? 8'd211 : 8'd191)));
     end
 end
 
@@ -419,10 +427,10 @@ always_comb begin
     W_V_BLANKING_END = ((W_V_CNT_IN_FIELD == {2'b00, (OFFSET_Y + LED_TV_Y_NTSC), (W_FIELD & REG_R9_INTERLACE_MODE)} && ~VDPR9PALMODE) ||
                         (W_V_CNT_IN_FIELD == {2'b00, (OFFSET_Y + LED_TV_Y_PAL),  (W_FIELD & REG_R9_INTERLACE_MODE)} && VDPR9PALMODE)) ? 1'b1 : 1'b0;
     
-    // End of the display (openMSX VSCAN): line 192 / 212 starts. The monitor line counts
-    // up at H_CNT 219, so at LEFT_BORDER_OUT it still holds the last display line.
-    W_V_BLANKING_START = (REG_R9_Y_DOTS == 1'b0 && FF_MONITOR_LINE == 9'd191) ||
-                         (REG_R9_Y_DOTS == 1'b1 && FF_MONITOR_LINE == 9'd211);
+    // End of the display (openMSX VSCAN): line 192 / 212 starts. At LEFT_BORDER_OUT the
+    // fixed line still holds the last display line.
+    W_V_BLANKING_START = (REG_R9_Y_DOTS == 1'b0 && FF_LINE_FIXED == 9'd191) ||
+                         (REG_R9_Y_DOTS == 1'b1 && FF_LINE_FIXED == 9'd211);
 end
 
 endmodule

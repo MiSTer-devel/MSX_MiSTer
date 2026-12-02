@@ -365,6 +365,12 @@ module vdp_timing_tb;
         setup(8'h80);
         vblank_vr("NTSC 212", 212);
         line_int("NTSC 212", 210, 212);
+        // R#18 / R#25 MSK move the picture, not VSCAN (msx-reality: R#18 = 04h, MSK, YJK)
+        set_reg(18, 8'h07);
+        vblank_vr("NTSC 212, R#18 = 07h", 212);
+        set_reg(18, 8'h04); set_reg(25, 8'h02);
+        vblank_vr("NTSC 212, R#18 = 04h, R#25 MSK", 212);
+        set_reg(18, 8'h00); set_reg(25, 8'h00);
 
         setup(8'h02);
         vblank_vr("PAL 192", 192);
