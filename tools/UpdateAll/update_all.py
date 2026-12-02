@@ -392,7 +392,10 @@ def main():
     ap.add_argument('--commit', help=argparse.SUPPRESS)
     args = ap.parse_args()
 
-    if os.path.exists(os.path.join(ROOT, '..', '..', '.git')):
+    # only the copy at <repository>/tools/UpdateAll; any other folder is fine, even inside a git tree
+    tools_dir = os.path.dirname(ROOT)
+    if (os.path.basename(ROOT) == 'UpdateAll' and os.path.basename(tools_dir) == 'tools'
+            and os.path.exists(os.path.join(tools_dir, '..', '.git'))):
         sys.exit('ERROR: this is the copy inside the repository. Copy update_all.* to a folder of its own '
                  'and run it there.')
 
