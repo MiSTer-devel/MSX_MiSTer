@@ -1,10 +1,10 @@
 <?xml version="1.0" ?>
 <!--
-  1chipMSX (OCM / OCM-PLD by KdL), converted from MSX_MiSTer (https://github.com/MiSTer-devel/MSX_MiSTer, Sorgelig).
+  1chipMSX (OCM / OCM-PLD by KdL), converted from MSX-old_MiSTer (https://github.com/MiSTer-devel/MSX-old_MiSTer, Sorgelig).
   Boot: IPL ROM (slot 3-3 page 0, mapper OCM_IPL, visible until the first write to A8h)
   loads OCM-BIOS.DAT (512 kB) from the SD card (VHD) into ESE-RAM (slot 3-2).
   MAIN/XBASIC/OPLL/EXT/FREE ROMs are windows into ESE-RAM.
-  ESE-RAM offsets (MSX_MiSTer emsx_top.vhd, SDRAM 600000h + offset):
+  ESE-RAM offsets (MSX-old_MiSTer emsx_top.vhd, SDRAM 600000h + offset):
     20000 MAIN 32k   28000 XBASIC 16k   2C000 OPLL 16k   30000 EXT+Kanji BASIC 48k
     3C000 FREE 16k   40000 Kanji font JIS1+JIS2 256k (KANJI device, shared_*)
   Slot 3 expander after reset 2Bh: page 0 = 3-3 (IPL), page 1/2 = 3-2, page 3 = 3-0.
@@ -48,7 +48,7 @@
     </secondary>
     <secondary slot="3"> <!-- IPL ROM (page 0, only before the BIOS is loaded) + XBASIC -->
       <block start="0" count="1">
-        <memory SHA1="81966a221b25c2cf61fc1e5e65a0d76f1b2f8553" filename="ocm_iplrom.rom">ROM</memory> <!-- from MSX_MiSTer iplrom.vhd -->
+        <memory SHA1="81966a221b25c2cf61fc1e5e65a0d76f1b2f8553" filename="ocm_iplrom.rom">ROM</memory> <!-- from MSX-old_MiSTer iplrom.vhd -->
         <mapper>OCM_IPL</mapper>
       </block>
       <block start="1" count="1">

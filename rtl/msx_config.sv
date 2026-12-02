@@ -15,7 +15,7 @@
 //
 // SPDX-License-Identifier: GPL-3.0-or-later
 
-// Generic cartridge slots are hidden for OCM (H3), which has its own slot options (MSX_MiSTer).
+// Generic cartridge slots are hidden for OCM (H3), which has its own slot options (MSX-old_MiSTer).
 // An FDC cartridge only in slot A (MSX::N_FDC).
 parameter CONF_STR_SLOT_A = {
     "H3O[20:17],Slot1,ROM,FDC,SCC,SCC+,FM-PAC,MegaSCC+ 1MB, MegaFlashROM SCC+ SD,GameMaster2,Empty,MoonSound,MSX-MIDI;"
@@ -88,7 +88,7 @@ assign msx_user_config.mouse_port            = HPS_status[14];
 assign msx_user_config.volume                = HPS_status[83:57];  // OSD Audio page
 
 
-// OCM DIP-SW as MSX_MiSTer pDip: 7 MegaSD on, 6 mapper 4096 kB, 5:4 slot 2 option
+// OCM DIP-SW as MSX-old_MiSTer pDip: 7 MegaSD on, 6 mapper 4096 kB, 5:4 slot 2 option
 // (Slot2Mode = {bit 4, bit 5}), 3 slot 1 option, 2:1 display (11), 0 turbo
 assign msx_user_config.ocm_dip  = {1'b1, HPS_status[11], HPS_status[24:23], HPS_status[22], 2'b11, HPS_status[15]};
 assign msx_user_config.ocm_r800 = ocmMode && HPS_status[16];
@@ -111,7 +111,7 @@ always_ff @(posedge clk) begin
 end
 
 // 1chipMSX: a cold reset (MiSTer menu, status[0]) loads the configuration again, so the RAM
-// blocks are filled as after power-on. OCM / MSX_MiSTer clear ESE-SCC1/2 and ESE-RAM on a cold
+// blocks are filled as after power-on. OCM / MSX-old_MiSTer clear ESE-SCC1/2 and ESE-RAM on a cold
 // reset: no ROM left by SofaRun starts by its "AB", the IPL loads the BIOS from the SD again.
 logic cold_pend = 1'b0;
 always_ff @(posedge clk) begin

@@ -37,7 +37,7 @@ module dev_psg (
     wire [7:0] psg_ioB[3];
     wire       io_en;
 
-    // PS/2 mouse (MSX_MiSTer): takes over its port when it moves, a joystick on that port
+    // PS/2 mouse (MSX-old_MiSTer): takes over its port when it moves, a joystick on that port
     // gives it back. Pin 8 is the mouse strobe, not the joystick common.
     wire [5:0] mouse_data;
     logic      use_mouse = 1'b0, mouse_stb = 1'b0;

@@ -239,12 +239,14 @@ The core integrates with MiSTerFPGA and supports the following features provided
 ## Acknowledgements
 Many thanks to the MSX community on Discord for testing on real hardware, for bug reports and for
 advice; much of this core would not work as well without it. Special thanks go to:
+- **Sorgelig** – who started the MiSTer project and made the original MSX core for it, the
+  port this core grew alongside and took the place of.
 - **Vampier** – for the [romdb.vampier.net](https://romdb.vampier.net/) ROM database the mapper
   database `vampier.db` is built from, and for testing and advice.
 - **wark91** – for testing and advice.
 
 Projects this core builds on or was checked against:
-- [MSX_MiSTer](https://github.com/MiSTer-devel/MSX_MiSTer) by Sorgelig – the MiSTer port of KdL's OCM-PLD and the inspiration for this core. The 1chipMSX machine was converted from it: the IPL ROM, the system I/O ports and CPU speed logic, the ESE-RAM with the MegaSD, the MegaSCC/MegaRAM and the PS/2 mouse.
+- [MSX-old_MiSTer](https://github.com/MiSTer-devel/MSX-old_MiSTer) (formerly MSX_MiSTer, archived) by Sorgelig – the MiSTer port of KdL's OCM-PLD and the inspiration for this core. The 1chipMSX machine was converted from it: the IPL ROM, the system I/O ports and CPU speed logic, the ESE-RAM with the MegaSD, the MegaSCC/MegaRAM and the PS/2 mouse.
 - [OCM-PLD](https://github.com/gnogni/ocm-pld-dev) by KdL and the ESE Artists' Factory (Kazuhiro Tsujikawa), with the ESE-VDP by Kunihiko Ohnaka – the origin of the T80 CPU (rewritten to SystemVerilog), the V99x8 VDP, the SCC and the MegaSD/MegaRAM code.
 - [muhanpong/MSX1_MiSTer](https://github.com/muhanpong/MSX1_MiSTer) (branch `nextz80_v9990`) – a fork of this core. Its bug analyses and reports from real hardware pointed out faults in the flash emulation and the pitfalls of the ASCII16-X mapper and the MoonSound. No code was taken from it; the implementations here are independent.
 - [openMSX](https://openmsx.org/) – reference for the behaviour of the ASCII16-X mapper and its flash chip, of the Konami Ultimate Collection and Yamanooto cartridges, of the NEO-8 and NEO-16 mappers, of the OPL4 (YMF278B) wave part, bus interface and timers, and of the V99x8 timing.

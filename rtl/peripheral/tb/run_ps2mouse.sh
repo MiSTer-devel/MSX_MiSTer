@@ -1,6 +1,6 @@
 #!/bin/bash
 # ps2mouse testbench (Verilator --timing). Usage: wsl.exe -- bash rtl/peripheral/tb/run_ps2mouse.sh
-# Optional $1 = alternative ps2mouse (e.g. MSX_MiSTer rtl/peripheral/ps2mouse.v)
+# Optional $1 = alternative ps2mouse (e.g. MSX-old_MiSTer rtl/peripheral/ps2mouse.v)
 set -e
 cd "$(dirname "$0")"
 DUT=${1:-../ps2mouse.sv}

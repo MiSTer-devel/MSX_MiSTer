@@ -1,7 +1,7 @@
 ocm_iplrom.rom - OCM-PLD IPL-ROM (1024 bytes)
 
-Extracted from rtl/peripheral/iplrom.vhd of MSX_MiSTer
-(https://github.com/MiSTer-devel/MSX_MiSTer, release 20260603, bb13016).
+Extracted from rtl/peripheral/iplrom.vhd of MSX-old_MiSTer
+(https://github.com/MiSTer-devel/MSX-old_MiSTer, release 20260603, bb13016).
 IPL-ROM Revision 2.00, optimized by KdL 2017.09.18.
 
 Copyright (c) 2006 Kazuhiro Tsujikawa (ESE Artists' factory)

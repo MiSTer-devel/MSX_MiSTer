@@ -1,6 +1,6 @@
 // OCM device
 //
-// Converted from MSX_MiSTer (https://github.com/MiSTer-devel/MSX_MiSTer, Sorgelig), the MiSTer port
+// Converted from MSX-old_MiSTer (https://github.com/MiSTer-devel/MSX-old_MiSTer, Sorgelig), the MiSTer port
 // of OCM-PLD by KdL: swioports.vhd, emsx_top.vhd.
 //
 // Copyright (c) 2024-2025 Molekula
@@ -39,7 +39,7 @@
 //
 
 
-// OCM (1chipMSX) system device, after OCM-PLD swioports.vhd (MSX_MiSTer):
+// OCM (1chipMSX) system device, after OCM-PLD swioports.vhd (MSX-old_MiSTer):
 // - IPL phase: from reset until the first write to PPI port A8h (ipl_en, OCM ff_ldbios_n);
 // - switched I/O ports 40h-4Fh, ID 212 (1chipMSX) and ID 008 (5.37 MHz turbo);
 // - virtual DIP-SW (ff_dip_req, OCM order: 0 turbo, 2:1 display, 3 slot1, 5:4 slot2,

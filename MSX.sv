@@ -126,7 +126,7 @@ localparam CONF_STR = {
    "HA-;",
    "HAR[38],SRAM Save;",
    "HAR[39],SRAM Load;",
-   // OCM (h3): same options and order as MSX_MiSTer
+   // OCM (h3): same options and order as MSX-old_MiSTer
    "h3-;",
    "h3O[15],CPU speed,Normal,Turbo(+F11);",
    "h3O[16],CPU type,Z80,R800;",
@@ -492,7 +492,7 @@ assign CLK_VIDEO   = clk_sdram;
 assign scandoubler = (forced_scandoubler || scale != 0) && ~video_bus.interlace;
 assign VGA_F1      = video_bus.f1;
 
-// Vertical crop as MSX_MiSTer: 216 lines on a 1080 line output, else 240, 480 with the scandoubler
+// Vertical crop as MSX-old_MiSTer: 216 lines on a 1080 line output, else 240, 480 with the scandoubler
 logic [11:0] vcrop;
 always_ff @(posedge CLK_VIDEO) begin
 	vcrop <= (HDMI_HEIGHT == 12'd1080) ? 12'd216 : 12'd240;

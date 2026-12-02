@@ -1,5 +1,5 @@
 // mapper_megaram (ESE MegaSCC+ / MegaRAM, OCM internal slots) against megaram.vhd of
-// MSX_MiSTer: SCC-I banks and RAM write modes (BFFE bit 4), ASCII-16K banks with write
+// MSX-old_MiSTer: SCC-I banks and RAM write modes (BFFE bit 4), ASCII-16K banks with write
 // enable (bit 7) and A20 (bit 6), SCC sound in SCC / SCC+ mode, RAM address limited to the
 // block (1 MB MegaSCC+ 1MB) and to 1 MB for the OCM slot 1.
 // Run: wsl.exe -- bash rtl/msx/msx_slots/tb/run_megaram.sh      (OLD=<git rev>: old megaram.sv)

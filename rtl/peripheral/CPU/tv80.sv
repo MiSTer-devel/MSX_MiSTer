@@ -994,7 +994,7 @@ module TV80#( parameter Mode      = 0,
         RegDIL = Save_Mux;
 
         // MULUB: HL = product; MULUW: DE = high word (TState 4), HL = low word (as openMSX;
-        // the T80 of MSX_MiSTer / OCM-PLD writes them swapped)
+        // the T80 of MSX-old_MiSTer / OCM-PLD writes them swapped)
         if (I_MULU) begin
             if (T_Res)
                 {RegDIH, RegDIL} = MULU_W ? MULU_Prod32[15:0] : MULU_Prod32[31:16];
