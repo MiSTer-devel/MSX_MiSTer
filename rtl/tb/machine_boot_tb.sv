@@ -257,7 +257,7 @@ blockDevMux #(.VDNUM(VDNUM)) bdmux (
 assign block_device_SD.rd = 1'b0;  assign block_device_SD.wr = 1'b0;  assign block_device_SD.lba = '0;
 assign block_device_SD.blk_cnt = '0;  assign block_device_SD.buff_din = '0;
 
-int lba_reads = 0, lba0_reads = 0;
+int lba_reads = 0, lba0_reads = 0, lba_writes = 0;
 initial forever begin                                   // HPS: one request at a time
     @(posedge clk_core);
     if (sd_rd[VD]) begin
@@ -277,6 +277,22 @@ initial forever begin                                   // HPS: one request at a
             sd_buff_wr   <= 1'b1;
             @(posedge clk_core);
             sd_buff_wr   <= 1'b0;
+        end
+        @(posedge clk_core); sd_ack[VD] <= 1'b0;
+    end else if (sd_wr[VD]) begin
+        int lba, cnt;
+        lba = int'(sd_lba[VD]);
+        cnt = (int'(sd_blk_cnt[VD]) + 1) * 512;
+        if (lba_writes < 40) $display("%0t HPS write VD%0d LBA %0d, %0d sectors", $time, VD, lba, cnt / 512);
+        lba_writes++;
+        repeat (2000) @(posedge clk_core);
+        sd_ack[VD] <= 1'b1;
+        for (int i = 0; i < cnt; i++) begin
+            int a = lba * 512 + i;
+            @(posedge clk_core);
+            sd_buff_addr <= 14'(i);
+            repeat (2) @(posedge clk_core);             // buffer RAM read latency
+            if (a < dsk_bytes) dsk[a] = sd_buff_din[VD];
         end
         @(posedge clk_core); sd_ack[VD] <= 1'b0;
     end
@@ -589,13 +605,97 @@ always @(posedge clk_core) if (cmdlog) begin
     ce_q <= sys.MSX.devices.v99.VDP_i.VDPCMDCE;
 end
 
+// Times since the core start (rst_core_async), in clk_core = openMSX emulation time * 21477270.
+// +keyseq=<file>: PS/2 key events "<ms> <d|u> <hex code>", one per line, in time order.
+// +vdptrace=<file> +vdptrace_from=<ms> +vdptrace_to=<ms>: CPU accesses to 98h-9Bh in the format of
+// the openMSX watchpoint trace ("<clk> W <port> <data>", "<clk> R 99 <data> S<n>", "<clk> R <port> --").
+// +vramsnap=<prefix> +vramsnap_at=<ms>,<ms>,...: VRAM (128 kB binary, low bank then high) at those times.
+bit              sync_on = 0;
+longint unsigned abs_clk = 0;
+always @(posedge clk_core) if (sync_on) abs_clk <= abs_clk + 1;
+localparam longint unsigned CLK_PER_MS = MSX::CLK_CORE_HZ / 1000;
+
+initial begin
+    string fn, ud;
+    int    fd, ms, code, n = 0;
+    if ($value$plusargs("keyseq=%s", fn)) begin
+        fd = $fopen(fn, "r");
+        wait (sync_on);
+        while ($fscanf(fd, "%d %s %h\n", ms, ud, code) == 3) begin
+            while (abs_clk < longint'(ms) * CLK_PER_MS) @(posedge clk_core);
+            ps2_key = {~ps2_key[10], ud == "d", 9'(code)};
+            $display("%0t %0d ms since the start: key %03h %s", $time, ms, code, ud == "d" ? "down" : "up");
+            n++;
+        end
+        $fclose(fd);
+    end
+end
+
+int          vdptrace_fd = 0, vdptrace_rd = 0;
+longint unsigned vdptrace_from = 0, vdptrace_to = 0;
+logic  [7:0] vdptrace_port;
+longint unsigned vdptrace_t;
+initial begin
+    string fn;
+    int    a = 0, b = 0;
+    if ($value$plusargs("vdptrace=%s", fn)) begin
+        void'($value$plusargs("vdptrace_from=%d", a));
+        void'($value$plusargs("vdptrace_to=%d", b));
+        vdptrace_from = longint'(a) * CLK_PER_MS; vdptrace_to = longint'(b) * CLK_PER_MS;
+        vdptrace_fd = $fopen(fn, "w");
+        wait (abs_clk >= vdptrace_from);
+        $fdisplay(vdptrace_fd, "START %0d", abs_clk);
+        wait (abs_clk >= vdptrace_to);
+        $fdisplay(vdptrace_fd, "END %0d", abs_clk);
+        $fclose(vdptrace_fd); vdptrace_fd = 0;
+    end
+end
+always @(posedge clk_core) if (vdptrace_fd != 0 && abs_clk >= vdptrace_from) begin
+    if (sys.MSX.cpu_bus.req && sys.MSX.cpu_bus.iorq && !sys.MSX.cpu_bus.m1 && sys.MSX.cpu_bus.addr[7:2] == 6'b100110) begin
+        if (sys.MSX.cpu_bus.wr)
+            $fdisplay(vdptrace_fd, "%0d W %02X %02X", abs_clk, sys.MSX.cpu_bus.addr[7:0], sys.MSX.cpu_bus.data);
+        else begin
+            vdptrace_rd = 3; vdptrace_port = sys.MSX.cpu_bus.addr[7:0]; vdptrace_t = abs_clk;
+        end
+    end
+    if (vdptrace_rd > 0) begin
+        vdptrace_rd--;
+        if (vdptrace_rd == 0) begin
+            if (vdptrace_port == 8'h99)
+                $fdisplay(vdptrace_fd, "%0d R 99 %02X S%0d", vdptrace_t, sys.MSX.devices.v99.VDP_i.DBI,
+                          sys.MSX.devices.v99.VDP_i.U_VDP_REGISTER.VDPR15STATUSREGNUM);
+            else
+                $fdisplay(vdptrace_fd, "%0d R %02X --", vdptrace_t, vdptrace_port);
+        end
+    end
+end
+
+initial begin
+    string prefix, at, part;
+    int    ms, fd;
+    if ($value$plusargs("vramsnap=%s", prefix) && $value$plusargs("vramsnap_at=%s", at)) begin
+        at = {at, ","};
+        part = "";
+        for (int i = 0; i < at.len(); i++) begin
+            if (at[i] != ",") begin part = {part, string'(at[i])}; continue; end
+            ms = part.atoi(); part = "";
+            while (abs_clk < longint'(ms) * CLK_PER_MS) @(posedge clk_core);
+            fd = $fopen($sformatf("%s_%0d.vram", prefix, ms), "wb");
+            for (int a = 0; a < 65536; a++) $fwrite(fd, "%c", sys.vram_lo.mem[a]);
+            for (int a = 0; a < 65536; a++) $fwrite(fd, "%c", sys.vram_hi.mem[a]);
+            $fclose(fd);
+            $display("%0t %0d ms since the start: VRAM snapshot %s_%0d.vram", $time, ms, prefix, ms);
+        end
+    end
+end
+
 // CRT sync: HS and VS on the video output all the time, also while a pack loads, after a load
 // error and across a reset (a 15 kHz screen shows no OSD without them). Longest gap since the
 // first clk_core after rst_core_async; limits 2 lines (1368 clk each) and 2 PAL frames.
 localparam int unsigned HS_GAP_LIMIT = 2 * 1368, VS_GAP_LIMIT = 2 * 313 * 1368;
 int unsigned hs_gap = 0, vs_gap = 0, hs_gap_max = 0, vs_gap_max = 0;
 time         hs_gap_at = 0, vs_gap_at = 0;
-bit          sync_on = 0, hs_q = 0, vs_q = 0;
+bit          hs_q = 0, vs_q = 0;
 always @(posedge clk_core) if (sync_on) begin
     if (video_bus.HS && !hs_q) hs_gap = 0; else hs_gap++;
     if (video_bus.VS && !vs_q) vs_gap = 0; else vs_gap++;
@@ -940,8 +1040,8 @@ initial begin
         now = screen_text();
         if (now != last) begin $display("%0t screen (%0d ms):\n%s", $time, ms, now); last = now; end
         if (ms % 1000 == 0)
-            $display("%0t %0d ms: M1 %0d, VDP writes %0d, disk ROM M1 %0d, FDC commands %0d, reads ok %0d bad %0d, HPS reads %0d",
-                     $time, ms, m1_all, vdp_wr, disk_m1, fdc_log, reads_ok, reads_bad, lba_reads);
+            $display("%0t %0d ms: M1 %0d, VDP writes %0d, disk ROM M1 %0d, FDC commands %0d, reads ok %0d bad %0d, HPS reads %0d writes %0d",
+                     $time, ms, m1_all, vdp_wr, disk_m1, fdc_log, reads_ok, reads_bad, lba_reads, lba_writes);
         if (!expect_armed && reset_ms >= 0 && ms > reset_ms && !contains(now, expect_txt) && !vram_has(expect_txt)) expect_armed = 1;
         if (expect_txt != "" && expect_armed && (contains(now, expect_txt) || (ms % 500 == 0 && vram_has(expect_txt)))) begin
             found_ms = ms; break;
@@ -956,8 +1056,8 @@ initial begin
         $fclose(fd);
         $display("SRAM %0d kB at %07h dumped, %0d writes", sys.lookup_SRAM[3].size, sys.lookup_SRAM[3].addr, sram_wr);
     end
-    $display("disk ROM M1 %0d, FDC commands %0d, Read Data ok %0d / abnormal %0d, HPS reads %0d (LBA 0: %0d)",
-             disk_m1, fdc_log, reads_ok, reads_bad, lba_reads, lba0_reads);
+    $display("disk ROM M1 %0d, FDC commands %0d, Read Data ok %0d / abnormal %0d, HPS reads %0d (LBA 0: %0d) writes %0d",
+             disk_m1, fdc_log, reads_ok, reads_bad, lba_reads, lba0_reads, lba_writes);
     if (io_holds != 0) $display("VDP accesses held back: %0d", io_holds);
     $display("OSD: Mount Drive 1 %0s, Mount Drive 2 %0s (menu mask %04h)",
              status_menumask[4] ? "on" : "off", status_menumask[5] ? "on" : "off", status_menumask);
