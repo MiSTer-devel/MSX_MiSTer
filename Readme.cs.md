@@ -58,7 +58,7 @@ Balíčky a databázi vytvoří **[UpdateAll](tools/UpdateAll/README.cs.md)**, j
 4. Dumpy BIOS ROM dejte do jeho složky `ROM` a spusťte ho znovu: balíček dostane každý stroj, ke kterému najde ROM.
 5. Obsah `MSX` zkopírujte na SD kartu do `/media/fat/games/MSX/`.
 
-Pro aktualizaci ho stačí kdykoli spustit znovu; stáhne jen to, co se změnilo. Videa krok za krokem (anglicky): [Windows](tools/UpdateAll/video/update_all_windows.mp4), [Linux](tools/UpdateAll/video/update_all_linux.mp4).
+Pro aktualizaci ho stačí kdykoli spustit znovu; stáhne jen to, co se změnilo. Videa krok za krokem na YouTube (anglicky): [UpdateAll ve Windows](https://youtu.be/5OkCiGpjLFI), [UpdateAll v Linuxu](https://youtu.be/Zk4FkuD2ijs) (MP4 v repozitáři: [Windows](tools/UpdateAll/video/update_all_windows.mp4), [Linux](tools/UpdateAll/video/update_all_linux.mp4)).
 
 Ruční sestavení balíčků (vývojáři, zvláštní sestavy):
 - [Přehled nástrojů](tools/README.cs.md)

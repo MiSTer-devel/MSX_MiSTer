@@ -58,7 +58,7 @@ The packs and the database are made by **[UpdateAll](tools/UpdateAll/README.md)*
 4. Put your BIOS ROM dumps into its `ROM` folder and run it again: every machine whose ROMs are found gets a pack.
 5. Copy the contents of `MSX` to `/media/fat/games/MSX/` on the SD card.
 
-Run it again at any time to update; it downloads only what changed. Step-by-step videos: [Windows](tools/UpdateAll/video/update_all_windows.mp4), [Linux](tools/UpdateAll/video/update_all_linux.mp4).
+Run it again at any time to update; it downloads only what changed. Step-by-step videos on YouTube: [UpdateAll on Windows](https://youtu.be/5OkCiGpjLFI), [UpdateAll on Linux](https://youtu.be/Zk4FkuD2ijs) (MP4 in the repository: [Windows](tools/UpdateAll/video/update_all_windows.mp4), [Linux](tools/UpdateAll/video/update_all_linux.mp4)).
 
 Building the packs by hand (developers, special setups):
 - [Tools overview](tools/README.md)

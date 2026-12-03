@@ -20,7 +20,7 @@ udržuje je aktuální (včetně sebe) a sestaví všechny packy.
 
 Spouštět ho jde kdykoli znovu: stáhne jen to, co se na GitHubu změnilo, a packy sestaví znovu.
 
-Videa krok za krokem (anglicky): [Windows](https://github.com/MiSTer-devel/MSX_MiSTer/blob/main/tools/UpdateAll/video/update_all_windows.mp4) · [Linux](https://github.com/MiSTer-devel/MSX_MiSTer/blob/main/tools/UpdateAll/video/update_all_linux.mp4)
+Videa krok za krokem na YouTube (anglicky): [UpdateAll ve Windows](https://youtu.be/5OkCiGpjLFI), [UpdateAll v Linuxu](https://youtu.be/Zk4FkuD2ijs) (MP4 v repozitáři: [Windows](https://github.com/MiSTer-devel/MSX_MiSTer/blob/main/tools/UpdateAll/video/update_all_windows.mp4), [Linux](https://github.com/MiSTer-devel/MSX_MiSTer/blob/main/tools/UpdateAll/video/update_all_linux.mp4))
 
 ## Složky
 

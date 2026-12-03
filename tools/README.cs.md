@@ -24,8 +24,7 @@ Použij [UpdateAll](UpdateAll/README.cs.md):
 4. Obsah jeho složky `MSX` zkopíruj na SD kartu do `/media/fat/games/MSX/`.
 5. V OSD nahraj FW pack, databázi (nepovinně) a balíček stroje.
 
-Videa krok za krokem (anglicky): [Windows](UpdateAll/video/update_all_windows.mp4),
-[Linux](UpdateAll/video/update_all_linux.mp4).
+Videa krok za krokem na YouTube (anglicky): [UpdateAll ve Windows](https://youtu.be/5OkCiGpjLFI), [UpdateAll v Linuxu](https://youtu.be/Zk4FkuD2ijs) (MP4 v repozitáři: [Windows](UpdateAll/video/update_all_windows.mp4), [Linux](UpdateAll/video/update_all_linux.mp4)).
 
 Soubory na SD kartě v `/media/fat/games/MSX/`:
 
