@@ -88,6 +88,7 @@ module wd279x_command_III
 	logic reg_WRITE_PROTECTED, reg_RECORD_NOT_FOUND, reg_CRC_ERROR, reg_LOST_DATA;
 	logic [4:0] wait_count;
 	logic [2:0] index_count, ra_idx;
+	logic       ra_skip;            // the first byte_tick after C: too close, the CPU gets a byte time
 	logic       last_index;
 	wire        index_edge = last_index && !INDEXn;
 
@@ -162,10 +163,12 @@ module wd279x_command_III
 						data_out      <= IDAM_data[0];
 						data_write    <= 1;
 						ra_idx        <= 3'd1;
+						ra_skip       <= 1'b1;
 						state         <= S_RA_SEND;
 					end
 				S_RA_SEND:
-					if (byte_tick) begin
+					if (byte_tick && ra_skip) ra_skip <= 1'b0;
+					else if (byte_tick) begin
 						if (ra_idx < 3'd6) begin
 							if (DRQ) reg_LOST_DATA <= 1;
 							data_out   <= IDAM_data[ra_idx];
@@ -175,7 +178,7 @@ module wd279x_command_III
 							state <= S_RA_END;
 					end
 				S_RA_END:
-					if (!DRQ) begin						// the CPU took the last byte
+					if (!DRQ || reg_LOST_DATA) begin		// the CPU took the last byte, or lost one already
 						INTRQ <= 1;
 						state <= S_IDLE;
 					end
