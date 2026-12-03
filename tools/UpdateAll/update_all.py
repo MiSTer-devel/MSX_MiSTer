@@ -32,13 +32,13 @@ REPO = 'MiSTer-devel/MSX_MiSTer'
 BRANCH = 'main'
 USER_AGENT = 'MSX-update-all'
 
-# repository folder -> local folder; files from tests/ and .gitignore are not taken
+# repository folder -> local folder; tests/, video/ and .gitignore are not taken
 SYNC = [
     ('tools/UpdateAll/', ''),
     ('tools/CreateMSXpack/', 'tools/CreateMSXpack/'),
     ('tools/CreateCRC/', 'tools/CreateCRC/'),
 ]
-SKIP_PARTS = {'tests', '__pycache__', '.gitignore'}
+SKIP_PARTS = {'tests', 'video', '__pycache__', '.gitignore'}
 SELF = 'update_all.py'
 
 MANIFEST = '.update_all.json'

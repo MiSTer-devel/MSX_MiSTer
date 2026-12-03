@@ -4,6 +4,8 @@
 
 Nástroje, které vytvářejí konfigurační soubory („packy“) potřebné ke spuštění jádra MSX. Zpět na [readme projektu](../../Readme.md).
 
+Většina uživatelů tyto nástroje ručně nespouští: [UpdateAll](../UpdateAll/README.cs.md) je stáhne a sestaví všechny packy.
+
 ## Co vytváří a proč
 
 Jádro nemá vestavěný žádný počítač ani firmware cartridgí. Vše se za běhu načítá ze souborů na SD kartě:

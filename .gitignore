@@ -53,7 +53,8 @@ tools/private/
 tools/CreateMSXpack/Computer_*/
 tools/CreateMSXpack/*.bat
 tools/CreateMSXpack/Extension_*/
-tools/CreateMSXpack/**/__pycache__/
+__pycache__/
+*.pyc
 tools/CreateMSXpack/ToImport/
 tools/CreateCRC/mappers.db/
 tools/debugger/

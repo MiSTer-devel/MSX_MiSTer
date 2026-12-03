@@ -4,6 +4,8 @@
 
 Tools that build the configuration files ("packs") the MSX core needs to start. Back to the [project readme](../../Readme.md).
 
+Most users do not run these tools by hand: [UpdateAll](../UpdateAll/README.md) downloads them and builds all packs.
+
 ## What it produces and why
 
 The core has no built-in machine and no built-in cartridge firmware. Everything is loaded at run time from files on the SD card:

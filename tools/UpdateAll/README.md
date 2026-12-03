@@ -21,6 +21,8 @@ the public ROMs from GitHub, keeps them up to date (itself included) and builds 
 Run it again whenever you like: it downloads only what changed on GitHub and builds the packs
 again.
 
+Step-by-step videos: [Windows](https://github.com/MiSTer-devel/MSX_MiSTer/blob/main/tools/UpdateAll/video/update_all_windows.mp4) · [Linux](https://github.com/MiSTer-devel/MSX_MiSTer/blob/main/tools/UpdateAll/video/update_all_linux.mp4)
+
 ## Folders
 
 | Folder | Contents | Changed by the script |
