@@ -7,7 +7,7 @@
 //
 // Checked: recalibrate / seek / ST0 / PCN, ST3 (track 0, two side, ready), sector data and
 // all 7 result bytes on both sides and after a seek, multi-sector read, Read ID, a missing
-// sector (ST1 ND), Recalibrate / Seek on a drive without a disk (Sense Interrupt reports the
+// sector (ST1 ND), a read / write with C other than the track (ST1 ND, ST2 WC), Recalibrate / Seek on a drive without a disk (Sense Interrupt reports the
 // end), turbo R registers (7FF4 / 7FF5, 7FF1 disk change with read clear), the
 // register window constants (7FF0, 7FFC-7FFF, unused FFh, page 2 mirror), motor of the selected
 // drive. Fixes of PC88_MiSTer: step time (16 - SRT) x 2 ms without settling, recalibrate at most
@@ -479,6 +479,12 @@ initial begin
     if (r[0][7:6] != 2'b01 || r[1] != 8'h04)
         fail($sformatf("read T5 S10: ST0 %02h ST1 %02h ST2 %02h (expected 4x 04 xx)", r[0], r[1], r[2]));
 
+    // --- C of the command differs from the IDs of the track under the head: ND and ST2 WC
+    command("read C6 on T5", '{8'h46, 8'h00, 8'h06, 8'h00, 8'h01, 8'h02, 8'h01, 8'h2A, 8'hFF});
+    result("read C6 on T5", 7, r);
+    if (r[0][7:6] != 2'b01 || r[1] != 8'h04 || r[2] != 8'h10)
+        fail($sformatf("read C6 on T5: ST0 %02h ST1 %02h ST2 %02h (expected 4x 04 10)", r[0], r[1], r[2]));
+
     // --- drive 1 has no disk (not ready): Recalibrate ends at once, IC 01 + SE + NR (69h), as
     // PC88_MiSTer a9ab3e6 (PC-8801FH); openMSX gives 21h (SE only)
     mem_wr(r_ctl0, 8'h21);                              // motor 1, drive 1
@@ -567,6 +573,12 @@ initial begin
         if (bad) fail($sformatf("write T3 H0 S4: %0d bytes of the image differ", bad));
         if (img[0][56 * 512] !== pat(2, 56, 0) || img[0][58 * 512] !== pat(2, 58, 0)) fail("write T3 H0 S4: a neighbour sector changed");
         read_data("T3 H0 S4 after the write", 3, 0, 4, 4, 57, r);
+        s0 = stores[0];
+        write_data("write C4 on T3", 4, 0, 4, wdata, r, 0);
+        if (r[0][7:6] != 2'b01 || r[1] != 8'h04 || r[2] != 8'h10)
+            fail($sformatf("write C4 on T3: ST0 %02h ST1 %02h ST2 %02h (expected 4x 04 10)", r[0], r[1], r[2]));
+        repeat (30 * MS) @(negedge clk);
+        if (stores[0] != s0) fail("write C4 on T3: sector stored");
 
         mount(0, 737280, 3, 1);
         repeat (25 * MS) @(negedge clk);

@@ -6,7 +6,9 @@
 // released by a type I command with h = 0 after a read; the data mark must come within 43 bytes of
 // the ID (else record not found); Verify compares the ID with the track register (Step with
 // u = 0 leaves it behind); head settle (E) 30 ms with the 1 MHz clock of MSX; Read Track returns
-// every byte from index to index, also after a write splice at the index (GAP4A); the 500 kHz cell enable keeps its rate.
+// every byte from index to index, also after a write splice at the index (GAP4A); the 500 kHz cell enable keeps its rate;
+// Read Address gives the whole ID to a CPU that reads up to 30 us after each DRQ, at any phase, and
+// ends also when the CPU takes only C; a Read Sector whose DRQ is never served ends with Lost Data and INTRQ.
 //
 // Run: wsl.exe -- bash rtl/peripheral/tb/run_wd279x.sh   (PREV=<rev>: WD279x and modem of that revision)
 module wd279x_tb;
@@ -55,10 +57,10 @@ task automatic rd(input logic [1:0] ad, output logic [7:0] d);
     repeat (2) @(negedge clk);
 endtask
 
-// Command; data bytes taken while DRQ, until INTRQ. Returns the status, the bytes and the time
-// of the first DRQ after the command (clk).
+// Command; data bytes taken while DRQ (delay_clk after it, as a slow CPU), until INTRQ. Returns
+// the status, the bytes and the time of the first DRQ after the command (clk).
 task automatic cmd(input logic [7:0] c, output logic [7:0] st, output logic [7:0] data[$],
-                   output longint unsigned t_drq, input int ms = 600);
+                   output longint unsigned t_drq, input int ms = 600, input int delay_clk = 0);
     logic [7:0] b;
     longint unsigned t0 = cyc, t_end = cyc + longint'(ms) * MS;
     data = {}; t_drq = 0;
@@ -66,6 +68,7 @@ task automatic cmd(input logic [7:0] c, output logic [7:0] st, output logic [7:0
     forever begin
         if (drq) begin
             if (t_drq == 0) t_drq = cyc - t0;
+            repeat (delay_clk) @(negedge clk);
             rd(2'd3, b); data.push_back(b);
         end
         if (intrq) break;
@@ -123,12 +126,22 @@ endtask
 // MFM modulator of the modem library at the cell rate; the index pulse covers the first 8 bytes
 logic       cell_tick;
 clockEnabler #(.clkFreq(SYS), .targetFreq(500000)) cell_en (.clk(clk), .en(cell_tick));
+// The drive's own cell rate (as the real drive, not locked to the controller); hold > 0 pauses it
+// for that many clk once, which moves the byte phase of the disk against the controller
+logic drv_tick = 0;
+int   drv_acc = 0, hold = 0;
+always @(posedge clk) begin
+    drv_tick <= 1'b0;
+    if (hold > 0) hold <= hold - 1;
+    else if (drv_acc + 500000 >= SYS) begin drv_acc <= drv_acc + 500000 - SYS; drv_tick <= 1'b1; end
+    else drv_acc <= drv_acc + 500000;
+end
 logic [7:0] txdat = '0;
 logic       txwr = 0, txa1 = 0, txc2 = 0;
 wire        txemp, bitout;
 mfmmod mod (
     .txdat(txdat), .txwr(txwr), .txma1(txa1), .txmc2(txc2), .brk(1'b0),
-    .txemp(txemp), .txend(), .bitout(bitout), .writeen(), .sft(cell_tick), .clk(clk), .rstn(~reset)
+    .txemp(txemp), .txend(), .bitout(bitout), .writeen(), .sft(drv_tick), .clk(clk), .rstn(~reset)
 );
 // Write splice at the index (where Write Track ends): flux pulses between the cells break the
 // MFM pattern of the first bytes, the demodulator loses its byte sync
@@ -139,7 +152,7 @@ initial forever begin
     if (splice) begin
         splice = 0;
         repeat (4) begin
-            while (!cell_tick) @(negedge clk);
+            while (!drv_tick) @(negedge clk);
             repeat (SYS / 1_000_000) @(negedge clk);        // half a cell
             glitch = 1; @(negedge clk); glitch = 0;
         end
@@ -261,6 +274,49 @@ initial begin
         $display("read track: %0d bytes (track %0d), ID of sector 1 %s", data.size(), trk_len, fs);
         if (data.size() < trk_len - 3 || data.size() > trk_len + 3 || !found || (st & 8'hFC) != 0)
             fail($sformatf("read track: %0d bytes of %0d, ID of sector 1 %s, status %02h", data.size(), trk_len, fs, st));
+    end
+
+    // --- Read Address, the CPU reads 0-30 us after each DRQ (a Z80 polling loop), the command at
+    //     varying phases: every byte of the ID (C H R N CRC) reaches the CPU, no lost data
+    for (int k = 0; k < 32; k++) begin
+        hold = (k % 16) * 43;                                   // k cells later than before
+        wait_revs(2);
+        cmd(8'hC0, st, data, t, 600, (k / 2) * 2 * MS / 1000);
+        if (data.size() != 6 || data[0] != 8'(cyl) || data[1] != 8'd0 || data[2] < 8'd1 || data[2] > 8'(NSEC) ||
+            data[3] != 8'd0 || (st & 8'h1C) != 0)
+            fail($sformatf("read address, try %0d, CPU %0d us after DRQ: %0d bytes %p, status %02h (expected C %0d H 0 R 1-%0d N 0)",
+                           k, (k / 2) * 2, data.size(), data, st, cyl, NSEC));
+    end
+    wait_revs(2);
+
+    // --- Read Address, the CPU takes only C: the command still ends (INTRQ, lost data)
+    wr(2'd0, 8'hC0);
+    t = cyc;
+    while (!drq && cyc - t < 100 * MS) @(negedge clk);
+    rd(2'd3, st);
+    t = cyc;
+    while (!intrq && cyc - t < 100 * MS) @(negedge clk);
+    begin
+        bit irq = intrq;
+        rd(2'd0, st);
+        if (!irq || !st[2] || st[0])
+            fail($sformatf("read address, only C taken: INTRQ %b, status %02h (expected INTRQ, lost data, not busy)", irq, st));
+        if (!irq) begin wr(2'd0, 8'hD0); rd(2'd0, st); end
+    end
+
+    // --- Read Sector with a DRQ never served: Lost Data, the command ends with INTRQ (the sector
+    //     ends within a revolution)
+    wr(2'd2, 8'd1);
+    wr(2'd0, 8'h80);
+    t = cyc;
+    while (!intrq && cyc - t < 100 * MS) @(negedge clk);
+    begin
+        bit irq = intrq;
+        rd(2'd0, st);
+        if (!irq || !st[2] || st[0])
+            fail($sformatf("read, DRQ never served: INTRQ %b after %0d ms, status %02h (expected INTRQ, lost data, not busy)",
+                           irq, (cyc - t) / MS, st));
+        if (!irq) begin wr(2'd0, 8'hD0); rd(2'd0, st); end
     end
 
     if (errors == 0) $display("PASS wd279x_tb");

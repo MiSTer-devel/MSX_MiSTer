@@ -611,10 +611,71 @@ end
 // +vdptrace=<file> +vdptrace_from=<ms> +vdptrace_to=<ms>: CPU accesses to 98h-9Bh in the format of
 // the openMSX watchpoint trace ("<clk> W <port> <data>", "<clk> R 99 <data> S<n>", "<clk> R <port> --").
 // +vramsnap=<prefix> +vramsnap_at=<ms>,<ms>,...: VRAM (128 kB binary, low bank then high) at those times.
+// +watchw=<hex>: CPU memory writes to that address (the first 50).
 bit              sync_on = 0;
 longint unsigned abs_clk = 0;
 always @(posedge clk_core) if (sync_on) abs_clk <= abs_clk + 1;
 localparam longint unsigned CLK_PER_MS = MSX::CLK_CORE_HZ / 1000;
+
+int   watchw = -1, watchw_n = 0;
+initial void'($value$plusargs("watchw=%h", watchw));
+always @(posedge clk_core)
+    if (watchw >= 0 && watchw_n < 50 && sys.MSX.cpu_bus.req && sys.MSX.cpu_bus.mreq && sys.MSX.cpu_bus.wr &&
+        sys.MSX.cpu_bus.addr == 16'(watchw)) begin
+        $display("%0t %0d ms since the start: write %04h = %02h", $time, abs_clk / CLK_PER_MS, watchw, sys.MSX.cpu_bus.data);
+        watchw_n++;
+    end
+
+// +fddlog[=<ms>]: from that MSX time, events of drive 0: WD2793 commands and INTRQ, head steps,
+// track buffer loads and flushes, write stream (gate, marks, sector written / broken)
+int fddlog_ms = -1, fddlog_n = 0;
+initial if ($test$plusargs("fddlog") && !$value$plusargs("fddlog=%d", fddlog_ms)) fddlog_ms = 0;
+wire        fl_on   = fddlog_ms >= 0 && sync_on && abs_clk / CLK_PER_MS >= longint'(fddlog_ms) && fddlog_n < 5000;
+wire        wd_cmdw = sys.MSX.devices.FDC.FDC_INSTANCES[0].wd.WD2793.wdcs && sys.MSX.cpu_bus.wr &&
+                      sys.MSX.cpu_bus.addr[1:0] == 2'd0;
+wire        wd_irq  = sys.MSX.devices.FDC.FDC_INSTANCES[0].wd.WD2793.intrq;
+wire  [6:0] fl_trk  = sys.g_fdd[0].fdd_i.head_track;
+wire        fl_rd   = sys.g_fdd[0].fdd_i.FDD_buffer.rd[0];
+wire        fl_wr   = sys.g_fdd[0].fdd_i.FDD_buffer.wr[0];
+wire        fl_busy = sys.g_fdd[0].fdd_i.FDD_buffer.busy;
+wire        fl_rdy  = sys.g_fdd[0].fdd_i.track_ready;
+wire        fl_wg   = sys.g_fdd[0].fdd_i.wg;
+wire  [1:0] fl_rst  = sys.g_fdd[0].fdd_i.FDD_receive.state;
+wire        fl_done = sys.g_fdd[0].fdd_i.FDD_receive.wr_done;
+wire        fl_bad  = sys.g_fdd[0].fdd_i.FDD_receive.wr_bad;
+logic wd_cmdw_q, wd_irq_q, fl_rd_q, fl_wr_q, fl_busy_q, fl_rdy_q, fl_wg_q;
+logic [6:0] fl_trk_q;
+logic [1:0] fl_rst_q;
+always @(posedge clk_core) begin
+    {wd_cmdw_q, wd_irq_q, fl_rd_q, fl_wr_q, fl_busy_q, fl_rdy_q, fl_wg_q} <=
+        {wd_cmdw, wd_irq, fl_rd, fl_wr, fl_busy, fl_rdy, fl_wg};
+    fl_trk_q <= fl_trk;
+    fl_rst_q <= fl_rst;
+    if (fl_on) begin
+        if (wd_cmdw && !wd_cmdw_q) begin
+            $display("%0t fdd: WD command %02h (track %0d)", $time, sys.MSX.cpu_bus.data, fl_trk); fddlog_n++;
+        end
+        if (wd_irq && !wd_irq_q) begin $display("%0t fdd: INTRQ", $time); fddlog_n++; end
+        if (fl_trk != fl_trk_q) begin $display("%0t fdd: head track %0d", $time, fl_trk); fddlog_n++; end
+        if (fl_rd && !fl_rd_q) begin
+            $display("%0t fdd: buffer load LBA %0d", $time, sys.g_fdd[0].fdd_i.FDD_buffer.rq_lba); fddlog_n++;
+        end
+        if (fl_wr && !fl_wr_q) begin
+            $display("%0t fdd: buffer flush LBA %0d", $time, sys.g_fdd[0].fdd_i.FDD_buffer.rq_lba); fddlog_n++;
+        end
+        if (!fl_busy && fl_busy_q) begin $display("%0t fdd: buffer idle", $time); fddlog_n++; end
+        if (fl_rdy != fl_rdy_q) begin $display("%0t fdd: track ready %0d", $time, fl_rdy); fddlog_n++; end
+        if (fl_wg != fl_wg_q) begin
+            $display("%0t fdd: write gate %0d (sector slot %0d)", $time, fl_wg, sys.g_fdd[0].fdd_i.tx_sector); fddlog_n++;
+        end
+        if (fl_rst != fl_rst_q) begin
+            $display("%0t fdd: receive state %0d slot %0d slot_ok %0d", $time, fl_rst,
+                     sys.g_fdd[0].fdd_i.FDD_receive.wr_sector, sys.g_fdd[0].fdd_i.FDD_receive.slot_ok); fddlog_n++;
+        end
+        if (fl_done) begin $display("%0t fdd: sector written, slot %0d", $time, sys.g_fdd[0].fdd_i.FDD_receive.wr_sector); fddlog_n++; end
+        if (fl_bad)  begin $display("%0t fdd: write broken", $time); fddlog_n++; end
+    end
+end
 
 initial begin
     string fn, ud;

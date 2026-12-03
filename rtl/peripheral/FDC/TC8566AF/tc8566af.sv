@@ -1526,6 +1526,7 @@ module tc8566af #(
                                         execstate <= es_DAM0;
                                         crcclr <= 1;
                                     end else begin
+                                        if (crczero && rxC != C) sWC <= 1;     // an ID of another cylinder: WC with ND
                                         crcclr <= 1;
                                         execstate <= es_IAM0;
                                     end
@@ -2166,6 +2167,7 @@ module tc8566af #(
                                             execstate <= es_idle;
                                         end
                                     end else begin
+                                        if (crczero && rxC != C) sWC <= 1;     // an ID of another cylinder: WC with ND
                                         crcclr <= 1;
                                         execstate <= es_IAM0;
                                     end
@@ -3072,6 +3074,7 @@ module tc8566af #(
                                             execstate <= es_idle;
                                         end
                                     end else begin
+                                        if (crczero && rxC != C) sWC <= 1;     // an ID of another cylinder: WC with ND
                                         crcclr <= 1;
                                         execstate <= es_IAM0;
                                     end

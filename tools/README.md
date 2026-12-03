@@ -14,6 +14,7 @@ Helper tools of the MSX core for MiSTer. Back to the [main Readme](../Readme.md)
 | [miditest](miditest/README.md) | MIDI output test ROM (MT32-pi, MidiLink) | testers |
 | [vdpcmd](vdpcmd/README.md) | bengalack's vdpcmd (VDP command speed) as a ROM, without MSX-DOS | developers and testers |
 | [pcmtest](pcmtest/README.md) | turbo R PCM played as in the game Criterion, counts skipped samples | developers and testers |
+| [fddtest](fddtest/README.md) | Test ROM and test disks for the floppy drive and controller: read, write, format | developers and testers |
 
 ## Quick start for users
 
@@ -112,6 +113,21 @@ samples were played and skipped. The sounds come from the game ROM and are not i
 
 Start: `python tools/pcmtest/mkraw.py <Criterion ROM>`, then `sh tools/pcmtest/build.sh`.
 Documentation: [README](pcmtest/README.md) | [README.cs](pcmtest/README.cs.md).
+
+### fddtest
+
+A test ROM (`fddtest.rom`, `fddtest_auto.rom`) and DSK test disks (`make_images.py`).
+- It reads, writes and formats the scratch tracks of the disk, through the disk ROM and
+  directly through the registers of the WD2793 or TC8566AF controller.
+- It measures times (index, seek, record not found) and writes the results into a protocol on
+  the disk.
+- `check_image.py` checks the disk on a PC after the run.
+
+Load the ROM like a game ROM into slot A; on a machine with an FDC cartridge, into slot B.
+Insert the disk as Mount Drive 1.
+
+Start: `sh tools/fddtest/build.sh` (ROM and disks).
+Documentation: [README](fddtest/README.md) | [README.cs](fddtest/README.cs.md).
 
 ## For developers
 
