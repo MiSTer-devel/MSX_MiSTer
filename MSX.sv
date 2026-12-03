@@ -97,7 +97,7 @@ reset_sync rst_sync_sdram (.clk(clk_sdram), .arst(~locked_sdram),          .rst(
 //  [56:55]  R800 speed: real / T-states / 10.7 MHz
 //  [83:57]  Audio page: volume of PSG, SCC, MSX-MUSIC, SFG, MoonSound, PCM, DAC, key click,
 //           tape, 3 bit each (MSX::volume_t)
-// Free: [28], [37:33], [127:84]
+// Free: [28], [37:35], [127:84]
 // status_menumask: [12:0] msx_system, [13] MT32-pi found, [14] toggles on its mode report
 // (the OSD is redrawn when the mask changes)
 `include "build_id.v"
@@ -165,6 +165,7 @@ localparam CONF_STR = {
    "P1O[25],Vertical Crop,No,Yes;",
    "P1O[8:6],Scale,Normal,V-Integer,Narrower HV-Integer,Wider HV-Integer,HV-Integer;",
    "P1O[41],Border,No,Yes;",
+   "P1O[34:33],Status LEDs,Off,On,Auto;",
    // volume per mixer source (sound_mix); code 0 = 0 dB, so the list starts there and goes
    // down, then wraps over Off to the gains
    "P3,Audio;",
@@ -295,7 +296,8 @@ blockDevMux #(.VDNUM(VDNUM)) blockDevMux
 );
 
 /////////////////   MSX SYSTEM   /////////////////
-MSX::video_t     video_core, video_bus;
+MSX::video_t     video_core, video_mt32, video_bus;
+MSX::leds_t      leds;
 wire      [15:0] core_audio_l, core_audio_r;
 wire             midi_tx, midi_rx;
 wire      [31:0] midi_rx_speed;
@@ -347,6 +349,7 @@ msx_system msx_system
    .audio_R(core_audio_r),
    .led_turbo(led_turbo),
    .led_pause(led_pause),
+   .leds(leds),
    .pause(pause),
    .uart_rxd(midi_rx),
    .uart_txd(midi_tx),
@@ -402,7 +405,7 @@ midi_port midi_port
    .audio_l(AUDIO_L),
    .audio_r(AUDIO_R),
    .video_in(video_core),
-   .video_out(video_bus)
+   .video_out(video_mt32)
 );
 
 /////////////////   SD CARD   /////////////////
@@ -438,6 +441,23 @@ always_ff @(posedge clock_bus.clk) begin
 
     if((old_mosi ^ sdmosi) || (old_miso ^ sdmiso)) timeout <= 0;
 end
+
+// status LEDs in the picture; FDD also lights on SD card / VHD activity (openMSX: IDE)
+MSX::leds_t leds_all;
+always_comb begin
+   leds_all     = leds;
+   leds_all.fdd = leds.fdd | sd_act;
+end
+
+led_overlay led_overlay
+(
+   .clk(clock_bus.clk),
+   .reset(reset),
+   .mode(status[34:33]),
+   .leds(leds_all),
+   .video_in(video_mt32),
+   .video_out(video_bus)
+);
 
 // turbo R: R800 on the user LED; machine pause / turbo R pause LED on the disk LED (VHD / SD activity otherwise)
 wire   led_turbo, led_pause;

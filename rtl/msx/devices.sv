@@ -50,6 +50,8 @@ module devices  #(parameter sysCLK)
     output                  tape_motor_on,
     output            [7:0] slot_config,
     output                  keybeep,
+    output                  caps_led,               // PPI port C bit 6 = 0
+    output                  kana_led,               // PSG port B bit 7 = 0
     output                  reset_lock,
     output                  reset_request,
     output MSX::cpu_speed_t cpu_speed,              // OCM / Matsushita / CIEL turbo, '0 without them
@@ -338,7 +340,8 @@ module devices  #(parameter sysCLK)
         .ps2_mouse(ps2_mouse),
         .mouse_port(msx_user_config.mouse_port),
         .tape_in(tape_in),
-        .psg_echo(psg_echo)
+        .psg_echo(psg_echo),
+        .kana_led(kana_led)
     );
 
     // OCM: joystick swap (OSD option shown only for OCM)
@@ -430,6 +433,7 @@ module devices  #(parameter sysCLK)
         .slot_config(slot_config),
         .keybeep(keybeep),
         .tape_motor_on(tape_motor_on),
+        .caps_led(caps_led),
         .pause_key(pause_key)
     );
 

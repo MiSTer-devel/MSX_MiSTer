@@ -107,7 +107,7 @@ Se SDRAM stačí modul 32 MB. Největší stroj (1chipMSX) potřebuje asi 8 MB, 
 | R800 speed | Real (rychlost skutečného R800) / T-states (počty taktů Z80, jeden na takt 21,5 MHz) / 10.7MHz (počty taktů Z80 na 10,7 MHz). Zobrazuje se s přepínačem firmwaru, používá ho turbo R; projeví se při příštím zapnutí R800. |
 | Mouse | Port 1 (výchozí) / Port 2: joystickový port, který myš PS/2 převezme, když se pohne; joystick na tom portu ho vrátí. |
 | MIDI | **User Port**: MT32-pi (výchozí; [MT32-pi](https://github.com/dwhinham/mt32-pi) nebo jen MIDI OUT na pinu 1), MIDI In/Out (adaptér MIDI: OUT na pinu 1, IN na pinu 0), Off. Jakmile se MT32-pi najde, objeví se jeho volby: Use MT32-pi, Show Info (No / Yes: zpráva při změně jeho režimu / LCD-On / LCD-Auto: jeho displej v levém horním rohu obrazu, stále nebo 3 s po změně), výchozí Synth (Munt, FluidSynth), Munt ROM, SoundFont a Reset Hanging Notes. |
-| Video | Poměr stran, scandoubler (None, HQ2x, CRT 25/50/75 %), Vertical Crop, Scale (Normal, V-Integer, Narrower/Wider HV-Integer, HV-Integer), Border (platí pro VDP TMS i V99xx). |
+| Video | Poměr stran, scandoubler (None, HQ2x, CRT 25/50/75 %), Vertical Crop, Scale (Normal, V-Integer, Narrower/Wider HV-Integer, HV-Integer), Border (platí pro VDP TMS i V99xx), Status LEDs (Off, On, Auto: popisky FDD, CAPS, KANA, PAUSE, TURBO a R800 dole v obraze, dokud LED svítí, v Auto jen 3 sekundy po změně některé LED). |
 | Audio | Hlasitost každého zdroje zvuku ve směsi: PSG, SCC, MSX-MUSIC, SFG (OPM), MoonSound, PCM (turbo R), DAC (Konami Synthesizer, Konami Ultimate Collection), Key click (cvakání kláves), Tape (páska). Kroky 0 dB (výchozí), −3, −6, −9, −12 dB, Off, +6, +3 dB; seznam od 0 dB klesá a přes Off přechází na zesílení. Zdroj, který stroj nemá, se neprojeví. Na 1chipMSX platí navíc hlasitosti nastavené jeho vlastním softwarem (porty 45h–46h). |
 | Pause when OSD open | No (výchozí) / Yes: stroj stojí, dokud je OSD otevřené (CPU drženo, zvuk ztlumený, obraz na HDMI zamrzne). |
 | Reset | Reset stroje. |
@@ -234,7 +234,7 @@ Jádro se integruje s MiSTerFPGA a podporuje tyto funkce platformy:
 
   MIDI IN se bere z uživatelského portu, je-li nastaven na MIDI In/Out, jinak z UART. MIDI OUT jde na obojí; jen když hraje MT32-pi a UART je v režimu MIDI, MidiLink nedostává nic, aby hudba nezněla dvakrát
 - `Video` – nativní časování MSX, PAL/NTSC podle definice stroje (TMS) nebo softwarově (V99xx), volby škálování a scandoubleru
-- `LED` – aktivita SD/VHD, pauza (stroj pozastavený nebo LED pause u turbo R), LED turbo (R800 u turbo R, turbo u MSX2+ Panasonic a u CIEL Expert Turbo)
+- `LED` – aktivita SD/VHD, pauza (stroj pozastavený nebo LED pause u turbo R), LED turbo (R800 u turbo R, turbo u MSX2+ Panasonic a u CIEL Expert Turbo); volitelně i v obraze (Video > Status LEDs), jako LED v openMSX
 - `Podpora SDRAM` – volitelná; potřebují ji větší stroje a cartridge, viz [Bez modulu SDRAM](#bez-modulu-sdram)
 
 ## Známá omezení

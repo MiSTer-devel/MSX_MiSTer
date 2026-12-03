@@ -50,6 +50,7 @@ module msx_system (
     output             [15:0]   audio_R,
     output                      led_turbo,              // turbo R: R800 running (pause device bit 7)
     output                      led_pause,              // machine paused, or turbo R pause LED (A7h)
+    output MSX::leds_t          leds,                   // status LEDs for led_overlay (FDD: motor)
     output                      pause,                  // CPU held by a pause: freeze the HDMI picture
     input                       uart_rxd,
     output                      uart_txd,
@@ -186,6 +187,9 @@ msx #(.sysCLK(sysCLK)) MSX
    .sram_load(status[39]),
    .led_turbo(led_turbo),
    .led_pause(led_pause),
+   .led_caps(leds.caps),
+   .led_kana(leds.kana),
+   .led_r800(leds.r800),
    .pause(pause),
    .ioctl_download(ioctl_download),
    .ioctl_index(ioctl_index),
@@ -402,6 +406,13 @@ tape cass
 );
 
 /////////////////   FLOPPY DRIVES   /////////////////
+// status LEDs (led_overlay); FDD: a motor of the drives runs
+assign leds.pause = led_pause;
+assign leds.turbo = led_turbo;
+
+wire [MSX::N_FDC-1:0] fdd_motor;
+assign leds.fdd = |fdd_motor;
+
 // One FDD unit (2 drives) per FDC position (MSX::N_FDC), fed by the WD2793 of that position
 // or, at position 0, by the TC8566AF.
 // Drive properties from its XML parameters: bit 4 single_sided, WD2793 bits 1:0 style 0 Philips,
@@ -410,6 +421,7 @@ tape cass
 genvar fi;
 generate
    for (fi = 0; fi < MSX::N_FDC; fi++) begin : g_fdd
+      assign fdd_motor[fi] = ~FDD_bus[fi].MOTORn;
       // TC8566AF (no connection style: signals need the motor, motor stops at once)
       wire       tc_enable  = fi == 0 && MSX::N_TC8566AF > 0 && io_device[DEV_TC8566AF][fi].enable;
       wire [7:0] fdc_param  = tc_enable ? {io_device[DEV_TC8566AF][fi].param[7:2], 2'd0}

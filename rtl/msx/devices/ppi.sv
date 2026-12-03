@@ -25,6 +25,7 @@ module dev_ppi (
     output            [7:0] slot_config,
     output                  tape_motor_on,
     output                  keybeep,
+    output                  caps_led,
     output                  pause_key           // Pause key state (keyboard.sv)
 );
 
@@ -38,6 +39,7 @@ module dev_ppi (
     assign data          = cs_enable ? q : '1;
     assign tape_motor_on = ppi_out_c[4];
     assign keybeep       = ppi_out_c[7];
+    assign caps_led      = io_device[0].enable && ~ppi_out_c[6];
     assign slot_config   = ppi_out_a;
 
     jt8255 PPI

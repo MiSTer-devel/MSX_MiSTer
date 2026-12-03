@@ -107,7 +107,7 @@ With SDRAM, a 32 MB module is enough. The largest machine (1chipMSX) needs about
 | R800 speed | Real (speed of a real R800) / T-states (Z80 cycle counts, one per 21.5 MHz clock) / 10.7MHz (Z80 cycle counts at 10.7 MHz). Shown with the firmware switch, used by the turbo R; takes effect the next time the R800 is switched on. |
 | Mouse | Port 1 (default) / Port 2: the joystick port a PS/2 mouse takes over when it moves; a joystick on that port takes it back. |
 | MIDI | **User Port**: MT32-pi (default; a [MT32-pi](https://github.com/dwhinham/mt32-pi) or just MIDI OUT on pin 1), MIDI In/Out (MIDI adapter: OUT on pin 1, IN on pin 0), Off. Once a MT32-pi is found, its options appear: Use MT32-pi, Show Info (No / Yes: a message when its mode changes / LCD-On / LCD-Auto: its display in the top left corner of the picture, always or for 3 s after a change), the default Synth (Munt, FluidSynth), Munt ROM, SoundFont, and Reset Hanging Notes. |
-| Video | Aspect ratio, scandoubler (None, HQ2x, CRT 25/50/75 %), Vertical Crop, Scale (Normal, V-Integer, Narrower/Wider HV-Integer, HV-Integer), Border (applies to the TMS and V99xx VDP). |
+| Video | Aspect ratio, scandoubler (None, HQ2x, CRT 25/50/75 %), Vertical Crop, Scale (Normal, V-Integer, Narrower/Wider HV-Integer, HV-Integer), Border (applies to the TMS and V99xx VDP), Status LEDs (Off, On, Auto: the labels FDD, CAPS, KANA, PAUSE, TURBO and R800 at the bottom of the picture while the LED is lit, in Auto only for 3 seconds after an LED changes). |
 | Audio | Volume of each sound source in the mix: PSG, SCC, MSX-MUSIC, SFG (OPM), MoonSound, PCM (turbo R), DAC (Konami Synthesizer, Konami Ultimate Collection), Key click, Tape. Steps 0 dB (default), −3, −6, −9, −12 dB, Off, +6, +3 dB; the list goes down from 0 dB and wraps over Off to the gains. A source the machine does not have is not affected. On the 1chipMSX the volumes set by its own software (ports 45h–46h) apply as well. |
 | Pause when OSD open | No (default) / Yes: the machine stops while the OSD is open (CPU held, sound muted, HDMI picture frozen). |
 | Reset | Reset of the machine. |
@@ -234,7 +234,7 @@ The core integrates with MiSTerFPGA and supports the following features provided
 
   MIDI IN is taken from the user port when it is set to MIDI In/Out, from the UART otherwise. MIDI OUT goes to both; only while a MT32-pi plays and the UART is in MIDI mode, MidiLink gets nothing, so the music does not sound twice
 - `Video` – native MSX timing, PAL/NTSC per machine definition (TMS) or software (V99xx), scaling and scandoubler options
-- `LEDs` – SD/VHD activity, pause (machine paused or turbo R pause LED), turbo LED (R800 of the turbo R, turbo of the Panasonic MSX2+ and of the CIEL Expert Turbo)
+- `LEDs` – SD/VHD activity, pause (machine paused or turbo R pause LED), turbo LED (R800 of the turbo R, turbo of the Panasonic MSX2+ and of the CIEL Expert Turbo); in the picture as an option (Video > Status LEDs), like the LEDs of openMSX
 - `SDRAM support` – optional; needed for the bigger machines and cartridges, see [Without the SDRAM module](#without-the-sdram-module)
 
 ## Known Limitations
