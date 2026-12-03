@@ -222,7 +222,8 @@ module wd279x_command_II  #(parameter WD279_57=1)
 					end
 				end
 				STATE_CMD_END:
-					if (!DRQ) begin				// Konec prikazu az po precteni posledniho byte.
+					// End once the last byte is taken; a CPU that already lost data gets INTRQ at once
+					if (!DRQ || reg_LOST_DATA) begin
 						INTRQ <= 1;
 						state <= STATE_IDLE;
 					end

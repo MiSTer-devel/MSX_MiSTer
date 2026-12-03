@@ -6,7 +6,9 @@
 // released by a type I command with h = 0 after a read; the data mark must come within 43 bytes of
 // the ID (else record not found); Verify compares the ID with the track register (Step with
 // u = 0 leaves it behind); head settle (E) 30 ms with the 1 MHz clock of MSX; Read Track returns
-// every byte from index to index, also after a write splice at the index (GAP4A); the 500 kHz cell enable keeps its rate.
+// every byte from index to index, also after a write splice at the index (GAP4A); the 500 kHz cell enable keeps its rate;
+// Read Address gives the whole ID to a CPU that reads 10 us after each DRQ; a Read Sector whose DRQ is
+// never served ends with Lost Data and INTRQ.
 //
 // Run: wsl.exe -- bash rtl/peripheral/tb/run_wd279x.sh   (PREV=<rev>: WD279x and modem of that revision)
 module wd279x_tb;
@@ -55,10 +57,10 @@ task automatic rd(input logic [1:0] ad, output logic [7:0] d);
     repeat (2) @(negedge clk);
 endtask
 
-// Command; data bytes taken while DRQ, until INTRQ. Returns the status, the bytes and the time
-// of the first DRQ after the command (clk).
+// Command; data bytes taken while DRQ (delay_clk after it, as a slow CPU), until INTRQ. Returns
+// the status, the bytes and the time of the first DRQ after the command (clk).
 task automatic cmd(input logic [7:0] c, output logic [7:0] st, output logic [7:0] data[$],
-                   output longint unsigned t_drq, input int ms = 600);
+                   output longint unsigned t_drq, input int ms = 600, input int delay_clk = 0);
     logic [7:0] b;
     longint unsigned t0 = cyc, t_end = cyc + longint'(ms) * MS;
     data = {}; t_drq = 0;
@@ -66,6 +68,7 @@ task automatic cmd(input logic [7:0] c, output logic [7:0] st, output logic [7:0
     forever begin
         if (drq) begin
             if (t_drq == 0) t_drq = cyc - t0;
+            repeat (delay_clk) @(negedge clk);
             rd(2'd3, b); data.push_back(b);
         end
         if (intrq) break;
@@ -261,6 +264,28 @@ initial begin
         $display("read track: %0d bytes (track %0d), ID of sector 1 %s", data.size(), trk_len, fs);
         if (data.size() < trk_len - 3 || data.size() > trk_len + 3 || !found || (st & 8'hFC) != 0)
             fail($sformatf("read track: %0d bytes of %0d, ID of sector 1 %s, status %02h", data.size(), trk_len, fs, st));
+    end
+
+    // --- Read Address, the CPU reads 10 us after each DRQ (a Z80 polling loop): C H R N CRC of an ID
+    cmd(8'hC0, st, data, t, 600, 10 * MS / 1000);
+    if (data.size() != 6 || data[0] != 8'(cyl) || data[1] != 8'd0 || data[2] < 8'd1 || data[2] > 8'(NSEC) ||
+        data[3] != 8'd0 || (st & 8'h1C) != 0)
+        fail($sformatf("read address, slow CPU: %0d bytes %p, status %02h (expected C %0d H 0 R 1-%0d N 0)",
+                       data.size(), data, st, cyl, NSEC));
+
+    // --- Read Sector with a DRQ never served: Lost Data, the command ends with INTRQ (the sector
+    //     ends within a revolution)
+    wr(2'd2, 8'd1);
+    wr(2'd0, 8'h80);
+    t = cyc;
+    while (!intrq && cyc - t < 100 * MS) @(negedge clk);
+    begin
+        bit irq = intrq;
+        rd(2'd0, st);
+        if (!irq || !st[2] || st[0])
+            fail($sformatf("read, DRQ never served: INTRQ %b after %0d ms, status %02h (expected INTRQ, lost data, not busy)",
+                           irq, (cyc - t) / MS, st));
+        if (!irq) begin wr(2'd0, 8'hD0); rd(2'd0, st); end
     end
 
     if (errors == 0) $display("PASS wd279x_tb");
