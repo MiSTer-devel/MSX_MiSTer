@@ -459,7 +459,8 @@ module rtc (
 
 endmodule
 
-// 64 x 8, port A RTC, port B SRAM save; registered read on both ports
+// 64 x 8, port A RTC, port B SRAM save; registered read on both ports. A writing port gives the
+// written data: the form Quartus infers as a true dual-port block RAM (else 512 registers).
 module ram_v (
   input  logic       clk,
   input  logic [5:0] adr,
@@ -472,17 +473,23 @@ module ram_v (
   output logic [7:0] q_b
 );
 
-    logic [7:0] blkram[0:63];
+    (* ramstyle = "M10K" *) logic [7:0] blkram[0:63];
     initial for (int i = 0; i < 64; i++) blkram[i] = 8'hFF;
 
     always @(posedge clk) begin
-        if (we) blkram[adr] <= dbo;
-        dbi <= blkram[adr];
+        if (we) begin
+            blkram[adr] <= dbo;
+            dbi <= dbo;
+        end else
+            dbi <= blkram[adr];
     end
 
     always @(posedge clk) begin
-        if (we_b) blkram[adr_b] <= din_b;
-        q_b <= blkram[adr_b];
+        if (we_b) begin
+            blkram[adr_b] <= din_b;
+            q_b <= din_b;
+        end else
+            q_b <= blkram[adr_b];
     end
 
 endmodule

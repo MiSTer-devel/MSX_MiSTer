@@ -102,8 +102,9 @@ module dev_matsushita (
             turbo <= 1'b0;
     end
 
-    // 2 kB SRAM
-    logic [7:0] sram [0:2047];
+    // 2 kB SRAM, port A CPU and sram_init, port B SRAM save. A writing port gives the written
+    // data: the form Quartus infers as a true dual-port block RAM (else 16384 registers).
+    (* ramstyle = "M10K" *) logic [7:0] sram [0:2047];
     logic [7:0] sram_q;
     initial for (int i = 0; i < 2048; i++) sram[i] = 8'hFF;
     wire sram_sel = has_sram && address[12:11] == 2'b00;
@@ -111,13 +112,21 @@ module dev_matsushita (
     always_ff @(posedge cpu_bus.clk) init_cnt <= sram_init ? init_cnt + 1'd1 : '0;
     assign nv_wr = wr && active && cpu_bus.addr[3:0] == 4'd9 && sram_sel;
     wire [10:0] sram_a  = sram_init ? init_cnt : address[10:0];
+    wire        sram_we = sram_init || nv_wr;
+    wire  [7:0] sram_d  = sram_init ? 8'hFF : cpu_bus.data;
     always @(posedge cpu_bus.clk) begin
-        if (sram_init || nv_wr) sram[sram_a] <= sram_init ? 8'hFF : cpu_bus.data;
-        sram_q <= sram[sram_a];
+        if (sram_we) begin
+            sram[sram_a] <= sram_d;
+            sram_q <= sram_d;
+        end else
+            sram_q <= sram[sram_a];
     end
     always @(posedge cpu_bus.clk) begin
-        if (nv_we) sram[nv_addr] <= nv_din;
-        nv_q <= sram[nv_addr];
+        if (nv_we) begin
+            sram[nv_addr] <= nv_din;
+            nv_q <= nv_din;
+        end else
+            nv_q <= sram[nv_addr];
     end
 
     logic [7:0] reg_data;
