@@ -611,10 +611,20 @@ end
 // +vdptrace=<file> +vdptrace_from=<ms> +vdptrace_to=<ms>: CPU accesses to 98h-9Bh in the format of
 // the openMSX watchpoint trace ("<clk> W <port> <data>", "<clk> R 99 <data> S<n>", "<clk> R <port> --").
 // +vramsnap=<prefix> +vramsnap_at=<ms>,<ms>,...: VRAM (128 kB binary, low bank then high) at those times.
+// +watchw=<hex>: CPU memory writes to that address (the first 50).
 bit              sync_on = 0;
 longint unsigned abs_clk = 0;
 always @(posedge clk_core) if (sync_on) abs_clk <= abs_clk + 1;
 localparam longint unsigned CLK_PER_MS = MSX::CLK_CORE_HZ / 1000;
+
+int   watchw = -1, watchw_n = 0;
+initial void'($value$plusargs("watchw=%h", watchw));
+always @(posedge clk_core)
+    if (watchw >= 0 && watchw_n < 50 && sys.MSX.cpu_bus.req && sys.MSX.cpu_bus.mreq && sys.MSX.cpu_bus.wr &&
+        sys.MSX.cpu_bus.addr == 16'(watchw)) begin
+        $display("%0t %0d ms since the start: write %04h = %02h", $time, abs_clk / CLK_PER_MS, watchw, sys.MSX.cpu_bus.data);
+        watchw_n++;
+    end
 
 initial begin
     string fn, ud;

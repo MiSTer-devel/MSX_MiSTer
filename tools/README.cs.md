@@ -14,6 +14,7 @@ Pomocné nástroje jádra MSX pro MiSTer. Zpět na [hlavní Readme](../Readme.md
 | [miditest](miditest/README.cs.md) | Testovací ROM pro výstup MIDI (MT32-pi, MidiLink) | testeři |
 | [vdpcmd](vdpcmd/README.cs.md) | vdpcmd od bengalacka (rychlost příkazů VDP) jako ROM, bez MSX-DOS | vývojáři a testeři |
 | [pcmtest](pcmtest/README.cs.md) | PCM turbo R přehrávané jako ve hře Criterion, počítá přeskočené vzorky | vývojáři a testeři |
+| [fddtest](fddtest/README.cs.md) | Testovací ROM a diskety pro mechaniku a řadič: čtení, zápis, formátování | vývojáři a testeři |
 
 ## Rychlý start pro uživatele
 
@@ -110,6 +111,17 @@ kolik vzorků přehrála a kolik přeskočila. Zvuky jsou z ROM hry a v repozit�
 
 Spuštění: `python tools/pcmtest/mkraw.py <ROM Criterion>`, pak `sh tools/pcmtest/build.sh`.
 Dokumentace: [README](pcmtest/README.cs.md) | [README (EN)](pcmtest/README.md).
+
+### fddtest
+
+Testovací ROM (`fddtest.rom`, `fddtest_auto.rom`) a testovací diskety DSK (`make_images.py`).
+Přes disk ROM i přímo přes registry řadiče WD2793 nebo TC8566AF čte, zapisuje a formátuje pracovní stopy
+diskety, měří časy (index, seek, record not found) a výsledky zapíše do protokolu na disketu.
+`check_image.py` disketu po běhu zkontroluje na PC. ROM se nahraje jako ROM hry do slotu A
+(stroj s FDC cartridge: do slotu B), disketa jako Mount Drive 1.
+
+Spuštění: `sh tools/fddtest/build.sh` (ROM i diskety).
+Dokumentace: [README](fddtest/README.cs.md) | [README (EN)](fddtest/README.md).
 
 ## Pro vývojáře
 
