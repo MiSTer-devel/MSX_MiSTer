@@ -78,10 +78,11 @@ module nvram_hps #(parameter logic [7:0] VD_BASE = 8'd3)
             if (byte_cnt == 8'd0) begin
                 cmd     <= io_din;
                 dout_en <= io_din == CMD_INFO || io_din == CMD_ACK;
-                io_dout <= io_din == CMD_INFO ? info(8'd0) : 16'h0000;
+                io_dout <= 16'h0000;
                 hello   <= io_din == CMD_HELLO;
             end else if (cmd == CMD_INFO) begin
-                io_dout <= info(byte_cnt);
+                // the HPS gets this word in the same transfer (as hps_io): word n answers info(n - 1)
+                io_dout <= info(byte_cnt - 8'd1);
             end else if (cmd == CMD_ACK && byte_cnt == 8'd1) begin
                 ack_gen <= io_din[7:0];
                 ack_wr  <= 1'b1;

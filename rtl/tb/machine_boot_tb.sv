@@ -332,9 +332,11 @@ task automatic ext_cmd(input logic [15:0] cmd, input int n, input logic [15:0] w
     @(posedge clk_core); ext_enable <= 1'b1;
     for (int k = 0; k <= n; k++) begin
         repeat (3) @(posedge clk_core);
-        rd.push_back(ext_dout_en ? ext_dout : 16'h0000);   // the word the HPS gets for this transfer
         ext_din <= k == 0 ? cmd : wdata; ext_strobe <= 1'b1;
         @(posedge clk_core); ext_strobe <= 1'b0;
+        // as hps_io: the HPS gets what the core set at the strobe of this same word
+        repeat (2) @(posedge clk_core);
+        rd.push_back(ext_dout_en ? ext_dout : 16'h0000);
     end
     repeat (3) @(posedge clk_core); ext_enable <= 1'b0;
     repeat (3) @(posedge clk_core);
