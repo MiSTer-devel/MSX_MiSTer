@@ -1,9 +1,10 @@
 #!/usr/bin/env python3
 """MSX core for MiSTer: download the pack tools from GitHub and build the SD card files.
 
-Run it through update_all.bat (Windows) or update_all.sh (Linux, macOS); both check for Python
-first. The script updates itself, downloads the machine definitions, the cartridge definitions
-and the public ROMs, then builds the FW packs, the machine packs and the mapper database.
+Run it through update_msx_packs.bat (Windows) or update_msx_packs.sh (Linux, macOS); both check
+for Python first. The script updates itself, downloads the machine definitions, the cartridge
+definitions and the public ROMs, then builds the FW packs, the machine packs and the mapper
+database.
 
 Folders next to the script:
   ROM/       your BIOS and firmware dumps (any subfolders); the script never changes it
@@ -30,7 +31,7 @@ import urllib.request
 MIN_PYTHON = (3, 8)
 REPO = 'MiSTer-devel/MSX_MiSTer'
 BRANCH = 'main'
-USER_AGENT = 'MSX-update-all'
+USER_AGENT = 'MSX-update-msx-packs'
 
 # repository folder -> local folder; tests/, video/ and .gitignore are not taken
 SYNC = [
@@ -39,9 +40,10 @@ SYNC = [
     ('tools/CreateCRC/', 'tools/CreateCRC/'),
 ]
 SKIP_PARTS = {'tests', 'video', '__pycache__', '.gitignore'}
-SELF = 'update_all.py'
+SELF = 'update_msx_packs.py'
 
-MANIFEST = '.update_all.json'
+MANIFEST = '.update_msx_packs.json'
+OLD_MANIFEST = '.update_all.json'   # the script was named update_all before
 PACK_DIR = 'tools/CreateMSXpack'
 CRC_DIR = 'tools/CreateCRC'
 PUBLIC_ROM_DIR = 'tools/CreateMSXpack/ROM'
@@ -77,15 +79,19 @@ def write_file(path, data, executable=False):
 
 
 def load_manifest():
-    try:
-        with open(local(MANIFEST), encoding='utf-8') as f:
-            return json.load(f)
-    except (OSError, ValueError):
-        return {}
+    for name in (MANIFEST, OLD_MANIFEST):
+        try:
+            with open(local(name), encoding='utf-8') as f:
+                return json.load(f)
+        except (OSError, ValueError):
+            pass
+    return {}
 
 
 def save_manifest(m):
     write_file(local(MANIFEST), json.dumps(m, indent=1, sort_keys=True).encode('utf-8'))
+    if os.path.isfile(local(OLD_MANIFEST)):
+        os.remove(local(OLD_MANIFEST))
 
 
 # ---------------------------------------------------------------- sources
@@ -261,7 +267,7 @@ def update(args):
         if not args.restarted:
             launchers = {rel for rel in wanted(remote) if '/' not in rel}
             if SELF in sync(source, commit, remote, only=launchers):
-                print('  update_all.py was updated, starting the new version', flush=True)
+                print('  update_msx_packs.py was updated, starting the new version', flush=True)
                 argv = sys.argv[1:] + ['--restarted', '--commit', commit]
                 sys.exit(subprocess.call([sys.executable, local(SELF)] + argv))
         old = load_manifest().get('commit')
@@ -396,7 +402,7 @@ def main():
     tools_dir = os.path.dirname(ROOT)
     if (os.path.basename(ROOT) == 'UpdateAll' and os.path.basename(tools_dir) == 'tools'
             and os.path.exists(os.path.join(tools_dir, '..', '.git'))):
-        sys.exit('ERROR: this is the copy inside the repository. Copy update_all.* to a folder of its own '
+        sys.exit('ERROR: this is the copy inside the repository. Copy update_msx_packs.* to a folder of its own '
                  'and run it there.')
 
     print(f'MSX pack tools, folder {ROOT}')

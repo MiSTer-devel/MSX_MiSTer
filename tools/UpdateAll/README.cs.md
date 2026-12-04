@@ -1,4 +1,4 @@
-# UpdateAll
+# update_msx_packs
 
 [English](README.md) | **Česky**
 
@@ -12,15 +12,15 @@ udržuje je aktuální (včetně sebe) a sestaví všechny packy.
    - Windows: [python.org](https://www.python.org/downloads/), zaškrtni „Add python.exe to PATH“.
    - Linux: ze správce balíčků, např. `sudo apt install python3`.
 2. Vytvoř prázdnou složku a ulož do ní jeden soubor:
-   - Windows: [update_all.bat](https://raw.githubusercontent.com/MiSTer-devel/MSX_MiSTer/main/tools/UpdateAll/update_all.bat)
-   - Linux, macOS: [update_all.sh](https://raw.githubusercontent.com/MiSTer-devel/MSX_MiSTer/main/tools/UpdateAll/update_all.sh)
-3. Spusť ho: dvojklik na `update_all.bat`, nebo `sh update_all.sh`.
+   - Windows: [update_msx_packs.bat](https://raw.githubusercontent.com/MiSTer-devel/MSX_MiSTer/main/tools/UpdateAll/update_msx_packs.bat)
+   - Linux, macOS: [update_msx_packs.sh](https://raw.githubusercontent.com/MiSTer-devel/MSX_MiSTer/main/tools/UpdateAll/update_msx_packs.sh)
+3. Spusť ho: dvojklik na `update_msx_packs.bat`, nebo `sh update_msx_packs.sh`.
 4. Dumpy BIOS a firmware ROM dej do `ROM/` a spusť ho znovu.
 5. Obsah `MSX/` zkopíruj na SD kartu do `/media/fat/games/MSX/`.
 
 Spouštět ho jde kdykoli znovu: stáhne jen to, co se na GitHubu změnilo, a packy sestaví znovu.
 
-Videa krok za krokem na YouTube (anglicky): [UpdateAll ve Windows](https://youtu.be/5OkCiGpjLFI), [UpdateAll v Linuxu](https://youtu.be/Zk4FkuD2ijs) (MP4 v repozitáři: [Windows](https://github.com/MiSTer-devel/MSX_MiSTer/blob/main/tools/UpdateAll/video/update_all_windows.mp4), [Linux](https://github.com/MiSTer-devel/MSX_MiSTer/blob/main/tools/UpdateAll/video/update_all_linux.mp4))
+Videa krok za krokem na YouTube (anglicky): [update_msx_packs ve Windows](https://youtu.be/5OkCiGpjLFI), [update_msx_packs v Linuxu](https://youtu.be/Zk4FkuD2ijs) (MP4 v repozitáři: [Windows](https://github.com/MiSTer-devel/MSX_MiSTer/blob/main/tools/UpdateAll/video/update_msx_packs_windows.mp4), [Linux](https://github.com/MiSTer-devel/MSX_MiSTer/blob/main/tools/UpdateAll/video/update_msx_packs_linux.mp4))
 
 ## Složky
 
@@ -40,9 +40,9 @@ z GitHubu zmizely, smaže i lokálně; jiné soubory v `tools/` nechá být.
 
 ## Co dělá
 
-1. Zkontroluje Python (`update_all.bat` / `update_all.sh`) a při prvním spuštění stáhne
-   `update_all.py`.
-2. Zeptá se GitHubu na poslední verzi. Když se změnil samotný `update_all.py`, stáhne nový
+1. Zkontroluje Python (`update_msx_packs.bat` / `update_msx_packs.sh`) a při prvním spuštění
+   stáhne `update_msx_packs.py`.
+2. Zeptá se GitHubu na poslední verzi. Když se změnil samotný `update_msx_packs.py`, stáhne nový
    a spustí ho. Pak stáhne změněné soubory do `tools/`; každý soubor ověří proti jeho hashi
    v repozitáři.
 3. Sestaví do dočasné složky:
@@ -56,7 +56,7 @@ Bez internetu sestaví packy ze souborů stažených dříve.
 
 ## Volby
 
-Volby se předávají do `update_all.py`, např. `update_all.bat --offline`.
+Volby se předávají do `update_msx_packs.py`, např. `update_msx_packs.bat --offline`.
 
 | Volba | Význam |
 |---|---|
@@ -78,3 +78,6 @@ Volby se předávají do `update_all.py`, např. `update_all.bat --offline`.
 - **Limit GitHubu (HTTP 403):** bez přihlášení GitHub dovolí 60 dotazů za hodinu, skript
   potřebuje dva až tři na jeden běh. Chvíli počkej.
 - Ve `MSX/` chybí stroj: viz `reports/createComp_report.txt`.
+- **Máš `update_all.bat` nebo `update_all.sh`** (staré jméno skriptu): spusť ho ještě jednou.
+  Stáhne `update_msx_packs.*`, staré soubory smaže a packy sestaví jako obvykle; Windows na konci
+  může vypsat „The batch file cannot be found“, to nevadí. Dál už spouštěj `update_msx_packs`.

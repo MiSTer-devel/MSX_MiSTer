@@ -6,7 +6,7 @@ Pomocné nástroje jádra MSX pro MiSTer. Zpět na [hlavní Readme](../Readme.md
 
 | Nástroj | K čemu je | Kdo ho potřebuje |
 |---|---|---|
-| [UpdateAll](UpdateAll/README.cs.md) | Jeden skript: stáhne nástroje a definice, sestaví všechny packy a databázi | uživatelé |
+| [update_msx_packs](UpdateAll/README.cs.md) | Jeden skript: stáhne nástroje a definice, sestaví všechny packy a databázi | uživatelé |
 | [CreateMSXpack](CreateMSXpack/README.cs.md) | Vyrobí balíčky strojů a FW pack | uživatelé i vývojáři |
 | [CreateCRC](CreateCRC/README.cs.md) | Vyrobí databázi mapperů pro ROM cartridge | vývojáři (uživatelé si vezmou hotový `vampier.db`) |
 | [CreateKeyMap](CreateKeyMap/README.cs.md) | Vyrobí tabulky PS/2 → klávesnicová matice MSX | vývojáři |
@@ -18,24 +18,24 @@ Pomocné nástroje jádra MSX pro MiSTer. Zpět na [hlavní Readme](../Readme.md
 
 ## Rychlý start pro uživatele
 
-Použij [UpdateAll](UpdateAll/README.cs.md):
+Použij [update_msx_packs](UpdateAll/README.cs.md):
 1. Nainstaluj Python 3.8 nebo novější.
-2. Ulož `update_all.bat` (Windows) nebo `update_all.sh` (Linux, macOS) do prázdné složky a spusť ho.
+2. Ulož `update_msx_packs.bat` (Windows) nebo `update_msx_packs.sh` (Linux, macOS) do prázdné složky a spusť ho.
 3. Dumpy BIOS ROM dej do jeho složky `ROM` a spusť ho znovu.
 4. Obsah jeho složky `MSX` zkopíruj na SD kartu do `/media/fat/games/MSX/`.
 5. V OSD nahraj FW pack, databázi (nepovinně) a balíček stroje.
 
-Videa krok za krokem na YouTube (anglicky): [UpdateAll ve Windows](https://youtu.be/5OkCiGpjLFI), [UpdateAll v Linuxu](https://youtu.be/Zk4FkuD2ijs) (MP4 v repozitáři: [Windows](UpdateAll/video/update_all_windows.mp4), [Linux](UpdateAll/video/update_all_linux.mp4)).
+Videa krok za krokem na YouTube (anglicky): [update_msx_packs ve Windows](https://youtu.be/5OkCiGpjLFI), [update_msx_packs v Linuxu](https://youtu.be/Zk4FkuD2ijs) (MP4 v repozitáři: [Windows](UpdateAll/video/update_msx_packs_windows.mp4), [Linux](UpdateAll/video/update_msx_packs_linux.mp4)).
 
 Soubory na SD kartě v `/media/fat/games/MSX/`:
 
 | Soubor | Povinný? | Vyrobí | Položka OSD |
 |---|---|---|---|
-| balíček stroje `.msx` (jeden na stroj, např. `<Vendor>/<Machine>.msx`) | ano, aspoň jeden | UpdateAll (`createComp.py` z [CreateMSXpack](CreateMSXpack/README.cs.md)) | Load ROM PACK |
-| FW pack `CART_FW_EN.msx` nebo `CART_FW_JP.msx` (liší se jen ROM FM-PAC) | prakticky ano: bez něj nefungují sloty pro cartridge, ani „Empty“ | UpdateAll (`createDev.py` z [CreateMSXpack](CreateMSXpack/README.cs.md)) | Load FW  PACK |
-| databáze mapperů `vampier.db` | nepovinná; potřeba pro ROM cartridge větší než 64 kB | UpdateAll (`createDB.py` z [CreateCRC](CreateCRC/README.cs.md)); hotová v `CreateCRC/vampier.db` | Load DB MAPPERS |
+| balíček stroje `.msx` (jeden na stroj, např. `<Vendor>/<Machine>.msx`) | ano, aspoň jeden | update_msx_packs (`createComp.py` z [CreateMSXpack](CreateMSXpack/README.cs.md)) | Load ROM PACK |
+| FW pack `CART_FW_EN.msx` nebo `CART_FW_JP.msx` (liší se jen ROM FM-PAC) | prakticky ano: bez něj nefungují sloty pro cartridge, ani „Empty“ | update_msx_packs (`createDev.py` z [CreateMSXpack](CreateMSXpack/README.cs.md)) | Load FW  PACK |
+| databáze mapperů `vampier.db` | nepovinná; potřeba pro ROM cartridge větší než 64 kB | update_msx_packs (`createDB.py` z [CreateCRC](CreateCRC/README.cs.md)); hotová v `CreateCRC/vampier.db` | Load DB MAPPERS |
 
-Ruční sestavení, bez UpdateAll:
+Ruční sestavení, bez update_msx_packs:
 1. Nainstaluj Python 3.
 2. Dumpy BIOS/firmware ROM dej do `tools/CreateMSXpack/ROM/` (musíš si je obstarat sám;
    v repozitáři jsou jen ROM C-BIOS a IPL ROM 1chipMSX (OCM)).

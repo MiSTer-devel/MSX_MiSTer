@@ -1,4 +1,4 @@
-# UpdateAll
+# update_msx_packs
 
 **English** | [Česky](README.cs.md)
 
@@ -12,16 +12,16 @@ the public ROMs from GitHub, keeps them up to date (itself included) and builds 
    - Windows: [python.org](https://www.python.org/downloads/), tick "Add python.exe to PATH".
    - Linux: from the package manager, e.g. `sudo apt install python3`.
 2. Make an empty folder and save one file into it:
-   - Windows: [update_all.bat](https://raw.githubusercontent.com/MiSTer-devel/MSX_MiSTer/main/tools/UpdateAll/update_all.bat)
-   - Linux, macOS: [update_all.sh](https://raw.githubusercontent.com/MiSTer-devel/MSX_MiSTer/main/tools/UpdateAll/update_all.sh)
-3. Run it: double click `update_all.bat`, or `sh update_all.sh`.
+   - Windows: [update_msx_packs.bat](https://raw.githubusercontent.com/MiSTer-devel/MSX_MiSTer/main/tools/UpdateAll/update_msx_packs.bat)
+   - Linux, macOS: [update_msx_packs.sh](https://raw.githubusercontent.com/MiSTer-devel/MSX_MiSTer/main/tools/UpdateAll/update_msx_packs.sh)
+3. Run it: double click `update_msx_packs.bat`, or `sh update_msx_packs.sh`.
 4. Put your BIOS and firmware ROM dumps into `ROM/` and run it again.
 5. Copy the contents of `MSX/` to `/media/fat/games/MSX/` on the SD card.
 
 Run it again whenever you like: it downloads only what changed on GitHub and builds the packs
 again.
 
-Step-by-step videos on YouTube: [UpdateAll on Windows](https://youtu.be/5OkCiGpjLFI), [UpdateAll on Linux](https://youtu.be/Zk4FkuD2ijs) (MP4 in the repository: [Windows](https://github.com/MiSTer-devel/MSX_MiSTer/blob/main/tools/UpdateAll/video/update_all_windows.mp4), [Linux](https://github.com/MiSTer-devel/MSX_MiSTer/blob/main/tools/UpdateAll/video/update_all_linux.mp4))
+Step-by-step videos on YouTube: [update_msx_packs on Windows](https://youtu.be/5OkCiGpjLFI), [update_msx_packs on Linux](https://youtu.be/Zk4FkuD2ijs) (MP4 in the repository: [Windows](https://github.com/MiSTer-devel/MSX_MiSTer/blob/main/tools/UpdateAll/video/update_msx_packs_windows.mp4), [Linux](https://github.com/MiSTer-devel/MSX_MiSTer/blob/main/tools/UpdateAll/video/update_msx_packs_linux.mp4))
 
 ## Folders
 
@@ -41,11 +41,11 @@ were removed from GitHub are removed locally too; other files in `tools/` stay.
 
 ## What it does
 
-1. Checks for Python (`update_all.bat` / `update_all.sh`) and on the first run downloads
-   `update_all.py`.
-2. Asks GitHub for the latest version. When `update_all.py` itself has changed, it downloads the
-   new one and starts it. Then it downloads the changed files into `tools/`; each file is checked
-   against its hash in the repository.
+1. Checks for Python (`update_msx_packs.bat` / `update_msx_packs.sh`) and on the first run
+   downloads `update_msx_packs.py`.
+2. Asks GitHub for the latest version. When `update_msx_packs.py` itself has changed, it
+   downloads the new one and starts it. Then it downloads the changed files into `tools/`; each
+   file is checked against its hash in the repository.
 3. Builds into a temporary folder:
    - `createDev.py`: the FW packs `CART_FW_EN.msx` and `CART_FW_JP.msx` (they differ only in
      the FM-PAC ROM);
@@ -59,7 +59,7 @@ Without internet it builds from the files it downloaded before.
 
 ## Options
 
-Options are passed on to `update_all.py`, e.g. `update_all.bat --offline`.
+Options are passed on to `update_msx_packs.py`, e.g. `update_msx_packs.bat --offline`.
 
 | Option | Meaning |
 |---|---|
@@ -81,3 +81,7 @@ Options are passed on to `update_all.py`, e.g. `update_all.bat --offline`.
 - **GitHub rate limit (HTTP 403):** GitHub allows 60 queries an hour without signing in; the
   script makes two or three per run. Wait a while.
 - A machine is missing in `MSX/`: see `reports/createComp_report.txt`.
+- **You have `update_all.bat` or `update_all.sh`** (the old name of the script): run it once more.
+  It downloads `update_msx_packs.*`, removes the old files and builds the packs as usual; at the
+  end Windows may say "The batch file cannot be found", which does no harm. From then on run
+  `update_msx_packs`.

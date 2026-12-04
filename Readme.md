@@ -38,9 +38,9 @@ The core needs **at least a machine pack** (ROM PACK). Everything else depends o
 
 | File | Needed? | Notes |
 |---|---|---|
-| Machine pack `<model>.msx` | **Yes** | Nothing runs without it. Built from the machine ROMs by UpdateAll (`createComp.py`). The C-BIOS machines (MSX, MSX2) and the 1chipMSX can be built without commercial ROMs, their ROMs are part of the repository. |
-| FW pack `CART_FW_EN.msx` or `CART_FW_JP.msx` | For **any cartridge** | Needed for every cartridge type, **including a plain ROM**. It holds the ROMs of the cartridges (FM-PAC BIOS, `GM2.ROM`, `VY0010.ROM`, `mfrsd.ROM`, `yrw801.rom`, ...). Built by UpdateAll (`createDev.py`). The EN and JP packs differ only in the FM-PAC ROM. A cartridge whose ROM is missing in the pack is left out of it. |
-| Mapper database `vampier.db` | Optional | Needed for ROMs larger than 64 KB and for ROMs on a special mapper. A ROM up to 64 KB runs as plain ROM without it. Built by UpdateAll from the current ROM database; ready-made file: `tools/CreateCRC/vampier.db`. |
+| Machine pack `<model>.msx` | **Yes** | Nothing runs without it. Built from the machine ROMs by update_msx_packs (`createComp.py`). The C-BIOS machines (MSX, MSX2) and the 1chipMSX can be built without commercial ROMs, their ROMs are part of the repository. |
+| FW pack `CART_FW_EN.msx` or `CART_FW_JP.msx` | For **any cartridge** | Needed for every cartridge type, **including a plain ROM**. It holds the ROMs of the cartridges (FM-PAC BIOS, `GM2.ROM`, `VY0010.ROM`, `mfrsd.ROM`, `yrw801.rom`, ...). Built by update_msx_packs (`createDev.py`). The EN and JP packs differ only in the FM-PAC ROM. A cartridge whose ROM is missing in the pack is left out of it. |
+| Mapper database `vampier.db` | Optional | Needed for ROMs larger than 64 KB and for ROMs on a special mapper. A ROM up to 64 KB runs as plain ROM without it. Built by update_msx_packs from the current ROM database; ready-made file: `tools/CreateCRC/vampier.db`. |
 | ROM images `.ROM`, disk images `.DSK`, tape images `.CAS` | Optional | `.DSK` must be a raw image of 720K, 640K, 360K or 320K. |
 | SD card image `.VHD` | 1chipMSX: yes | FAT16 **with a partition table** and `OCM-BIOS.DAT` as the first file. Optional for the MegaFlashROM SCC+ SD cartridge. |
 
@@ -48,17 +48,17 @@ Then load the packs in the OSD (**Load ROM PACK**, **Load FW PACK**, **Load DB M
 
 Coming from the core under its former name `MSX1`: move `games/MSX1` to `games/MSX` and `saves/MSX1` to `saves/MSX`, then load the three packs once more. The OSD settings start from their defaults.
 
-### Making the packs with UpdateAll
+### Making the packs with update_msx_packs
 
-The packs and the database are made by **[UpdateAll](tools/UpdateAll/README.md)**, one script for Windows, Linux and macOS:
+The packs and the database are made by **[update_msx_packs](tools/UpdateAll/README.md)**, one script for Windows, Linux and macOS:
 
 1. Install **Python 3.8** or newer.
-2. Save one file into an empty folder: [update_all.bat](https://raw.githubusercontent.com/MiSTer-devel/MSX_MiSTer/main/tools/UpdateAll/update_all.bat) (Windows) or [update_all.sh](https://raw.githubusercontent.com/MiSTer-devel/MSX_MiSTer/main/tools/UpdateAll/update_all.sh) (Linux, macOS).
-3. Run it: double click `update_all.bat`, or `sh update_all.sh`. It downloads the tools, the machine and cartridge definitions and the public ROMs from GitHub and builds the FW packs, the machine packs and `vampier.db` into its `MSX` folder.
+2. Save one file into an empty folder: [update_msx_packs.bat](https://raw.githubusercontent.com/MiSTer-devel/MSX_MiSTer/main/tools/UpdateAll/update_msx_packs.bat) (Windows) or [update_msx_packs.sh](https://raw.githubusercontent.com/MiSTer-devel/MSX_MiSTer/main/tools/UpdateAll/update_msx_packs.sh) (Linux, macOS).
+3. Run it: double click `update_msx_packs.bat`, or `sh update_msx_packs.sh`. It downloads the tools, the machine and cartridge definitions and the public ROMs from GitHub and builds the FW packs, the machine packs and `vampier.db` into its `MSX` folder.
 4. Put your BIOS ROM dumps into its `ROM` folder and run it again: every machine whose ROMs are found gets a pack.
 5. Copy the contents of `MSX` to `/media/fat/games/MSX/` on the SD card.
 
-Run it again at any time to update; it downloads only what changed. Step-by-step videos on YouTube: [UpdateAll on Windows](https://youtu.be/5OkCiGpjLFI), [UpdateAll on Linux](https://youtu.be/Zk4FkuD2ijs) (MP4 in the repository: [Windows](tools/UpdateAll/video/update_all_windows.mp4), [Linux](tools/UpdateAll/video/update_all_linux.mp4)).
+Run it again at any time to update; it downloads only what changed. Step-by-step videos on YouTube: [update_msx_packs on Windows](https://youtu.be/5OkCiGpjLFI), [update_msx_packs on Linux](https://youtu.be/Zk4FkuD2ijs) (MP4 in the repository: [Windows](tools/UpdateAll/video/update_msx_packs_windows.mp4), [Linux](tools/UpdateAll/video/update_msx_packs_linux.mp4)).
 
 Building the packs by hand (developers, special setups):
 - [Tools overview](tools/README.md)

@@ -38,9 +38,9 @@ Jádro potřebuje **alespoň balíček stroje** (ROM PACK). Zbytek závisí na t
 
 | Soubor | Potřeba? | Poznámky |
 |---|---|---|
-| Balíček stroje `<model>.msx` | **Ano** | Bez něj nic neběží. Vytvoří ho UpdateAll z ROM stroje (`createComp.py`). Stroje C-BIOS (MSX, MSX2) a 1chipMSX lze vytvořit bez komerčních ROM, jejich ROM jsou součástí repozitáře. |
-| FW balíček `CART_FW_EN.msx` nebo `CART_FW_JP.msx` | Pro **jakoukoli cartridge** | Potřeba pro každý typ cartridge, **včetně obyčejné ROM**. Obsahuje ROM cartridge (BIOS FM-PAC, `GM2.ROM`, `VY0010.ROM`, `mfrsd.ROM`, `yrw801.rom`, ...). Vytvoří ho UpdateAll (`createDev.py`). Balíčky EN a JP se liší jen ROM FM-PAC. Cartridge, jejíž ROM v balíčku chybí, se do něj nezahrne. |
-| Databáze mapperů `vampier.db` | Volitelná | Potřeba pro ROM větší než 64 KB a pro ROM se speciálním mapperem. ROM do 64 KB běží bez ní jako obyčejná ROM. Vytvoří ji UpdateAll z aktuální databáze ROM; hotový soubor: `tools/CreateCRC/vampier.db`. |
+| Balíček stroje `<model>.msx` | **Ano** | Bez něj nic neběží. Vytvoří ho update_msx_packs z ROM stroje (`createComp.py`). Stroje C-BIOS (MSX, MSX2) a 1chipMSX lze vytvořit bez komerčních ROM, jejich ROM jsou součástí repozitáře. |
+| FW balíček `CART_FW_EN.msx` nebo `CART_FW_JP.msx` | Pro **jakoukoli cartridge** | Potřeba pro každý typ cartridge, **včetně obyčejné ROM**. Obsahuje ROM cartridge (BIOS FM-PAC, `GM2.ROM`, `VY0010.ROM`, `mfrsd.ROM`, `yrw801.rom`, ...). Vytvoří ho update_msx_packs (`createDev.py`). Balíčky EN a JP se liší jen ROM FM-PAC. Cartridge, jejíž ROM v balíčku chybí, se do něj nezahrne. |
+| Databáze mapperů `vampier.db` | Volitelná | Potřeba pro ROM větší než 64 KB a pro ROM se speciálním mapperem. ROM do 64 KB běží bez ní jako obyčejná ROM. Vytvoří ji update_msx_packs z aktuální databáze ROM; hotový soubor: `tools/CreateCRC/vampier.db`. |
 | Obrazy ROM `.ROM`, disků `.DSK`, pásek `.CAS` | Volitelné | `.DSK` musí být surový obraz 720K, 640K, 360K nebo 320K. |
 | Obraz SD karty `.VHD` | 1chipMSX: ano | FAT16 **s tabulkou oddílů** a `OCM-BIOS.DAT` jako prvním souborem. Volitelný pro cartridge MegaFlashROM SCC+ SD. |
 
@@ -48,17 +48,17 @@ Balíčky pak načtěte v OSD (**Load ROM PACK**, **Load FW PACK**, **Load DB MA
 
 Přechod z jádra pod dřívějším jménem `MSX1`: přesuňte `games/MSX1` do `games/MSX` a `saves/MSX1` do `saves/MSX` a tři balíčky načtěte ještě jednou. Nastavení v OSD začíná na výchozích hodnotách.
 
-### Tvorba balíčků pomocí UpdateAll
+### Tvorba balíčků pomocí update_msx_packs
 
-Balíčky a databázi vytvoří **[UpdateAll](tools/UpdateAll/README.cs.md)**, jeden skript pro Windows, Linux i macOS:
+Balíčky a databázi vytvoří **[update_msx_packs](tools/UpdateAll/README.cs.md)**, jeden skript pro Windows, Linux i macOS:
 
 1. Nainstalujte **Python 3.8** nebo novější.
-2. Do prázdné složky uložte jeden soubor: [update_all.bat](https://raw.githubusercontent.com/MiSTer-devel/MSX_MiSTer/main/tools/UpdateAll/update_all.bat) (Windows) nebo [update_all.sh](https://raw.githubusercontent.com/MiSTer-devel/MSX_MiSTer/main/tools/UpdateAll/update_all.sh) (Linux, macOS).
-3. Spusťte ho: dvojklik na `update_all.bat`, nebo `sh update_all.sh`. Stáhne z GitHubu nástroje, definice strojů a cartridge a veřejné ROM a do své složky `MSX` sestaví FW balíčky, balíčky strojů a `vampier.db`.
+2. Do prázdné složky uložte jeden soubor: [update_msx_packs.bat](https://raw.githubusercontent.com/MiSTer-devel/MSX_MiSTer/main/tools/UpdateAll/update_msx_packs.bat) (Windows) nebo [update_msx_packs.sh](https://raw.githubusercontent.com/MiSTer-devel/MSX_MiSTer/main/tools/UpdateAll/update_msx_packs.sh) (Linux, macOS).
+3. Spusťte ho: dvojklik na `update_msx_packs.bat`, nebo `sh update_msx_packs.sh`. Stáhne z GitHubu nástroje, definice strojů a cartridge a veřejné ROM a do své složky `MSX` sestaví FW balíčky, balíčky strojů a `vampier.db`.
 4. Dumpy BIOS ROM dejte do jeho složky `ROM` a spusťte ho znovu: balíček dostane každý stroj, ke kterému najde ROM.
 5. Obsah `MSX` zkopírujte na SD kartu do `/media/fat/games/MSX/`.
 
-Pro aktualizaci ho stačí kdykoli spustit znovu; stáhne jen to, co se změnilo. Videa krok za krokem na YouTube (anglicky): [UpdateAll ve Windows](https://youtu.be/5OkCiGpjLFI), [UpdateAll v Linuxu](https://youtu.be/Zk4FkuD2ijs) (MP4 v repozitáři: [Windows](tools/UpdateAll/video/update_all_windows.mp4), [Linux](tools/UpdateAll/video/update_all_linux.mp4)).
+Pro aktualizaci ho stačí kdykoli spustit znovu; stáhne jen to, co se změnilo. Videa krok za krokem na YouTube (anglicky): [update_msx_packs ve Windows](https://youtu.be/5OkCiGpjLFI), [update_msx_packs v Linuxu](https://youtu.be/Zk4FkuD2ijs) (MP4 v repozitáři: [Windows](tools/UpdateAll/video/update_msx_packs_windows.mp4), [Linux](tools/UpdateAll/video/update_msx_packs_linux.mp4)).
 
 Ruční sestavení balíčků (vývojáři, zvláštní sestavy):
 - [Přehled nástrojů](tools/README.cs.md)

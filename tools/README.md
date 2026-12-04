@@ -6,7 +6,7 @@ Helper tools of the MSX core for MiSTer. Back to the [main Readme](../Readme.md)
 
 | Tool | What it is for | Who needs it |
 |---|---|---|
-| [UpdateAll](UpdateAll/README.md) | One script: downloads the tools and definitions, builds all packs and the database | users |
+| [update_msx_packs](UpdateAll/README.md) | One script: downloads the tools and definitions, builds all packs and the database | users |
 | [CreateMSXpack](CreateMSXpack/README.md) | Builds the machine packs and the FW pack | users and developers |
 | [CreateCRC](CreateCRC/README.md) | Builds the mapper database for ROM cartridges | developers (users take the ready-made `vampier.db`) |
 | [CreateKeyMap](CreateKeyMap/README.md) | Builds the PS/2 to MSX keyboard tables | developers |
@@ -18,24 +18,24 @@ Helper tools of the MSX core for MiSTer. Back to the [main Readme](../Readme.md)
 
 ## Quick start for users
 
-Use [UpdateAll](UpdateAll/README.md):
+Use [update_msx_packs](UpdateAll/README.md):
 1. Install Python 3.8 or newer.
-2. Save `update_all.bat` (Windows) or `update_all.sh` (Linux, macOS) into an empty folder and run it.
+2. Save `update_msx_packs.bat` (Windows) or `update_msx_packs.sh` (Linux, macOS) into an empty folder and run it.
 3. Put your BIOS ROM dumps into its `ROM` folder and run it again.
 4. Copy the contents of its `MSX` folder to `/media/fat/games/MSX/` on the SD card.
 5. In the OSD load the FW pack, the database (optional) and the machine pack.
 
-Step-by-step videos on YouTube: [UpdateAll on Windows](https://youtu.be/5OkCiGpjLFI), [UpdateAll on Linux](https://youtu.be/Zk4FkuD2ijs) (MP4 in the repository: [Windows](UpdateAll/video/update_all_windows.mp4), [Linux](UpdateAll/video/update_all_linux.mp4)).
+Step-by-step videos on YouTube: [update_msx_packs on Windows](https://youtu.be/5OkCiGpjLFI), [update_msx_packs on Linux](https://youtu.be/Zk4FkuD2ijs) (MP4 in the repository: [Windows](UpdateAll/video/update_msx_packs_windows.mp4), [Linux](UpdateAll/video/update_msx_packs_linux.mp4)).
 
 The files on the SD card in `/media/fat/games/MSX/`:
 
 | File | Required? | Made by | OSD item |
 |---|---|---|---|
-| machine pack `.msx` (one per machine, e.g. `<Vendor>/<Machine>.msx`) | yes, at least one | UpdateAll (`createComp.py` from [CreateMSXpack](CreateMSXpack/README.md)) | Load ROM PACK |
-| FW pack `CART_FW_EN.msx` or `CART_FW_JP.msx` (they differ only in the FM-PAC ROM) | practically yes: without it cartridge slots do not work, not even "Empty" | UpdateAll (`createDev.py` from [CreateMSXpack](CreateMSXpack/README.md)) | Load FW  PACK |
-| mapper database `vampier.db` | optional; needed for ROM cartridges larger than 64 kB | UpdateAll (`createDB.py` from [CreateCRC](CreateCRC/README.md)); ready-made in `CreateCRC/vampier.db` | Load DB MAPPERS |
+| machine pack `.msx` (one per machine, e.g. `<Vendor>/<Machine>.msx`) | yes, at least one | update_msx_packs (`createComp.py` from [CreateMSXpack](CreateMSXpack/README.md)) | Load ROM PACK |
+| FW pack `CART_FW_EN.msx` or `CART_FW_JP.msx` (they differ only in the FM-PAC ROM) | practically yes: without it cartridge slots do not work, not even "Empty" | update_msx_packs (`createDev.py` from [CreateMSXpack](CreateMSXpack/README.md)) | Load FW  PACK |
+| mapper database `vampier.db` | optional; needed for ROM cartridges larger than 64 kB | update_msx_packs (`createDB.py` from [CreateCRC](CreateCRC/README.md)); ready-made in `CreateCRC/vampier.db` | Load DB MAPPERS |
 
-Building by hand, without UpdateAll:
+Building by hand, without update_msx_packs:
 1. Install Python 3.
 2. Put the BIOS/firmware ROM dumps into `tools/CreateMSXpack/ROM/` (you must supply them yourself;
    only the C-BIOS ROMs and the 1chipMSX (OCM) IPL ROM are included).

@@ -4,7 +4,7 @@
 
 Tools that build the configuration files ("packs") the MSX core needs to start. Back to the [project readme](../../Readme.md).
 
-Most users do not run these tools by hand: [UpdateAll](../UpdateAll/README.md) downloads them and builds all packs.
+Most users do not run these tools by hand: [update_msx_packs](../UpdateAll/README.md) downloads them and builds all packs.
 
 ## What it produces and why
 

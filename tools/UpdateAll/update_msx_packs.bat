@@ -1,10 +1,10 @@
 @echo off
 rem MSX core for MiSTer: downloads the pack tools and builds the SD card files (see README.md).
-rem Checks for Python 3.8+, fetches update_all.py on the first run, then runs it.
-rem No labels or goto: the file may be replaced by update_all.py while it runs.
+rem Checks for Python 3.8+, fetches update_msx_packs.py on the first run, then runs it.
+rem No labels or goto: the file may be replaced by update_msx_packs.py while it runs.
 setlocal
 cd /d "%~dp0"
-set "URL=https://raw.githubusercontent.com/MiSTer-devel/MSX_MiSTer/main/tools/UpdateAll/update_all.py"
+set "URL=https://raw.githubusercontent.com/MiSTer-devel/MSX_MiSTer/main/tools/UpdateAll/update_msx_packs.py"
 
 rem Started by a double click: keep the window open at the end.
 set "HOLD=0"
@@ -21,9 +21,9 @@ if not defined PY (
     exit /b 1
 )
 
-if not exist update_all.py (
-    echo Downloading update_all.py
-    %PY% -c "import sys, urllib.request as u; u.urlretrieve(sys.argv[1], 'update_all.py')" "%URL%"
+if not exist update_msx_packs.py (
+    echo Downloading update_msx_packs.py
+    %PY% -c "import sys, urllib.request as u; u.urlretrieve(sys.argv[1], 'update_msx_packs.py')" "%URL%"
     if errorlevel 1 (
         echo ERROR: cannot download %URL%
         if "%HOLD%"=="1" pause
@@ -33,7 +33,7 @@ if not exist update_all.py (
 
 rem One block: cmd reads it whole before running it.
 (
-    %PY% update_all.py %*
+    %PY% update_msx_packs.py %*
     if errorlevel 1 (
         if "%HOLD%"=="1" pause
         exit /b 1
