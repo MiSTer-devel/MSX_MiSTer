@@ -29,3 +29,4 @@ set_global_assignment -name SYSTEMVERILOG_FILE [file join $::quartus(qip_path) k
 set_global_assignment -name SYSTEMVERILOG_FILE [file join $::quartus(qip_path) yamanooto.sv                       ]
 set_global_assignment -name SYSTEMVERILOG_FILE [file join $::quartus(qip_path) halnote.sv                         ]
 set_global_assignment -name SYSTEMVERILOG_FILE [file join $::quartus(qip_path) frael.sv                           ]
+set_global_assignment -name SYSTEMVERILOG_FILE [file join $::quartus(qip_path) msxmusic_wx.sv                     ]
