@@ -1,0 +1,49 @@
+<?xml version="1.0" ?>
+<!-- Victor HC-90A (MSX2), converted from openMSX share/machines.
+     Not in the core: PrinterPort, MSX-RS232, VictorHC9xSystemControl, Mirror (FDC registers in slot 0-1, system control in slot 3). -->
+<msxConfig>
+  <cpu>Z80</cpu>                   <!-- Z80 --> 
+  <wait_count>1</wait_count>       <!-- 0 - 3 -->  
+  <cpu_frequency>0</cpu_frequency> <!-- 0-3.58, 1-5.39, 2-10.7-->  
+  <device mask="0xFC" port="0x98" VDP_ID="V9938">V99xx</device>
+  <device mask="0xF8" port="0xA0" system="true">PSG</device>
+  <device mask="0xF8" port="0xA8">PPI</device>
+  <device mask="0xFE" port="0xB4">RTC</device>
+  <device mask="0xFE" port="0xD8" ROM_SHA1="db03211b7db46899df41db2b1dfbec972109a967">KANJI</device>
+  <kbd_layout>/yX/cWdlZv//ZP//cHMh////YP9hRgH///9XUCZUAv//MFUxMgQD//+AUzNRRwX//0MnNTRWBv///0I3UgcQ//8iQDZEABH//yMkQRdFEv///yD/FRP//2Ngdxb/FP//////////df///////////////////3L/dv//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////Yv//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////hIH///+Cg4b/h4X///////90//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8=</kbd_layout>
+  <primary slot="0">
+    <secondary slot="0">
+      <block start="0" count="2">  <!-- MSX BIOS with BASIC ROM -->
+        <memory SHA1="0081ea0d25bc5cd8d70b60ad8cfdc7307812c0fd" filename="C023 MSX2BASIC TMM23256.BIN">ROM</memory>
+      </block>
+    </secondary>
+    <secondary slot="1">
+      <block start="0" count="1">  <!-- MSX Sub ROM -->
+        <memory SHA1="b8e30d604d319d511cbfbc61e5d8c38fbb9c5a33" filename="MSX2BASICEXT TMM23128P.BIN">ROM</memory>
+      </block>
+    </secondary>
+    <secondary slot="2">
+      <block start="0">  <!-- Main RAM -->
+        <memory size="262144" pattern="1">RAM</memory>
+        <mapper>MSX2_RAM</mapper>
+        <device mask="0xFC" port="0xFC" size="262144">MEM_MAPPER</device>
+      </block>
+    </secondary>
+  </primary>
+  <primary slot="3">
+    <secondary slot="0">
+      <block start="1" count="1">  <!-- Memory Mapped FDC -->
+        <memory SHA1="c991440778d5dc9ba54cc0e0f8e032d2f451366f" filename="IC052 RS232C FDD JVC024C 27C256.BIN" skip="0x4000" size="16384">ROM</memory>
+        <device style="Victor" fdd_count="1">WD2793</device>
+      </block>
+    </secondary>
+  </primary>
+  <!-- Location of external slots at the end of the XML definition -->
+  <primary slot="1">
+    <secondary slot="0">
+      <block start="0">
+        <cart>A</cart>
+      </block>
+    </secondary>
+  </primary>
+</msxConfig>
