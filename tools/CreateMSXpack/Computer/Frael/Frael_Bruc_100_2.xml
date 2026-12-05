@@ -13,6 +13,9 @@
     <secondary slot="0">
       <block start="0" count="2">  <!-- Frael BIOS with BASIC or Firmware ROM -->
         <memory SHA1="88611b54cdbb79aa5380570f3dfef8b3a1cc2057" filename="bruc100_2_basic-bios1.rom">ROM</memory>
+        <memory SHA1="85ab6946950d4e329d5703b5defcce46cd96a50e" filename="bruc100_2_firmware.rom">ROM</memory>   <!-- firmware 1.3 -->
+        <mapper>FRAEL</mapper>   <!-- port 90h bit 7: 0 BIOS, 1 firmware -->
+        <device mask="0xFF" port="0x90">LATCH_PORT</device>
       </block>
     </secondary>
   </primary>

@@ -100,8 +100,8 @@ Poznámky k tabulkám:
 ## Frael
 | Model | Gen. | Popis | Klíčový vestavěný hardware |
 |---|---|---|---|
-| [BRUC 100 (v1)](https://www.msx.org/wiki/Frael_Bruc_100) † | MSX1 | První verze tohoto italského stroje, většinou kompatibilního s MSX. | 64 KB RAM, bez slotů pro cartridge, chybí: přepínání ROM firmwaru |
-| [BRUC 100 (v2)](https://www.msx.org/wiki/Frael_Bruc_100) † | MSX1 | Druhá verze tohoto italského stroje, většinou kompatibilního s MSX. | 64 KB RAM, chybí: přepínání ROM firmwaru |
+| [BRUC 100 (v1)](https://www.msx.org/wiki/Frael_Bruc_100) † | MSX1 | První verze tohoto italského stroje, většinou kompatibilního s MSX. | 64 KB RAM, bez slotů pro cartridge, ROM firmwaru přepínaná portem 90h (úvodní logo a menu) |
+| [BRUC 100 (v2)](https://www.msx.org/wiki/Frael_Bruc_100) † | MSX1 | Druhá verze tohoto italského stroje, většinou kompatibilního s MSX. | 64 KB RAM, ROM firmwaru přepínaná portem 90h (úvodní logo a menu) |
 
 ## Fujitsu
 | Model | Gen. | Popis | Klíčový vestavěný hardware |

@@ -100,8 +100,8 @@ Notes on the tables:
 ## Frael
 | Model | Gen | Description | Key built-in hardware |
 |---|---|---|---|
-| [BRUC 100 (v1)](https://www.msx.org/wiki/Frael_Bruc_100) † | MSX1 | First version of this mostly MSX-compatible Italian machine. | 64 KB RAM, no cartridge slots, not emulated: firmware ROM switch |
-| [BRUC 100 (v2)](https://www.msx.org/wiki/Frael_Bruc_100) † | MSX1 | Second version of this mostly MSX-compatible Italian machine. | 64 KB RAM, not emulated: firmware ROM switch |
+| [BRUC 100 (v1)](https://www.msx.org/wiki/Frael_Bruc_100) † | MSX1 | First version of this mostly MSX-compatible Italian machine. | 64 KB RAM, no cartridge slots, firmware ROM switched by port 90h (boot logo and menu) |
+| [BRUC 100 (v2)](https://www.msx.org/wiki/Frael_Bruc_100) † | MSX1 | Second version of this mostly MSX-compatible Italian machine. | 64 KB RAM, firmware ROM switched by port 90h (boot logo and menu) |
 
 ## Fujitsu
 | Model | Gen | Description | Key built-in hardware |

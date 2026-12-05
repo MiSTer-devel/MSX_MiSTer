@@ -28,7 +28,7 @@ CreateCRC: vampier.db (CRC32 -> FW ID)                                          
 | `conf.json` | `conf_t` | typy záznamů (BLOCK 0, DEVICE 1, KEYBOARD_LAYOUT 2, CARTRIGE 3, END 7) |
 | `block.json` | `block_t` | typy bloků 0-11 |
 | `device.json` | `device_t` (5 bitů) | názvy zařízení 0-26 (MEM_MAPPER = `DEV_MSX2_RAM`, TMS99xx = `DEV_VDP_TMS`, V99xx = `DEV_VDP_V99xx`) |
-| `mapper.json` | `mapper_typ_t` (6 bitů) | názvy mapperů 0-46 (psaní `GENRIC_16KB`/`GENRIC_8KB` je shodné s RTL) |
+| `mapper.json` | `mapper_typ_t` (6 bitů) | názvy mapperů 0-47 (psaní `GENRIC_16KB`/`GENRIC_8KB` je shodné s RTL) |
 | `cart_device.json` | `cart_typ_t` | FW ID: 0-14 cartridge z nabídky, 20-60 mappery ROM vybírané podle DB |
 | `deviceParams.json` | použití `io_device.param` v modulu každého zařízení | pojmenované parametry zařízení, viz oddíl 2.6 |
 
@@ -91,7 +91,7 @@ Potomci, každý nejvýše jednou na blok (kromě `<device>`, který se smí opa
 
 | Potomek | Atributy a obsah | Účinek |
 |---|---|---|
-| `<memory>ROM</memory>` | `SHA1` (malá hexadecimální písmena, povinný), `filename` (informativní, vypíše se ve zprávě „not found“), `skip` a `size` (bajty, desítkově nebo hexadecimálně, vyříznou úsek z dumpu), `exactFilename` (cesta, obchází hledání podle SHA1; podporováno, nepoužito) | blok ROM. V packu je doplněn FF na násobek 16 kB |
+| `<memory>ROM</memory>` | `SHA1` (malá hexadecimální písmena, povinný), `filename` (informativní, vypíše se ve zprávě „not found“), `skip` a `size` (bajty, desítkově nebo hexadecimálně, vyříznou úsek z dumpu), `exactFilename` (cesta, obchází hledání podle SHA1; podporováno, nepoužito) | blok ROM. V packu je doplněn FF na násobek 16 kB. Více `<memory>ROM</memory>` v jednom bloku tvoří jednu ROM, jednu za druhou; každá další ROM se místo doplnění FF opakuje na násobek 16 kB (Frael Bruc 100: BIOS 32 kB, za ním firmware pro mapper `FRAEL`) |
 | `<memory>RAM</memory>` | `size` (bajty, výchozí = stránky x 16 kB), `pattern` (výplň, výchozí 1) | blok RAM. 4 MB se kóduje jako 0. `size="8192"` v bloku o jedné stránce: 8 kB v horní polovině stránky, dolní polovina nezapojená (Casio PV-7: E000-FFFF). Vzory výplně: 1 = FF, 2 = 00, 3/4/5 = pruhy jako po zapnutí DRAM (0 = „data z DDR“, pro RAM nepoužívat). Počítače používají 1-5 |
 | `<shared_memory>` | text `ROM` = jen pro čtení, cokoli jiného čtení/zápis; `slot`, `subslot`, `block` (zdroj), `offset`, `size` (bajty) | okno do paměti jiného bloku. Zdrojový blok už musí v packu existovat. `offset` a `size` se použijí v celých 16kB jednotkách (zaokrouhleno dolů) |
 | `<mapper>NAME</mapper>` | název z `mapper.json`; volitelný `param` 0-3, `firmware_switch="1"` | záznam MAPPER. `firmware_switch`: blok je za přepínačem firmwaru stroje a při vypnuté volbě OSD Firmware switch je prázdný (Sanyo PHC-77, MSX-Write); volba se pak u stroje v OSD ukáže. `param` používá `DRAM` (která 16kB stránka horních 64 kB RAM), `MSXDOS2` (registr banky: 0 6000-6FFF, 1 7FF0, 2 7FFE) a `PANASONIC` (1 = SRAM zrcadlená přes banky 80h-87h, FS-A1WX / WSX). Blok ROM bez mapperu je v jádře lineární (`MAPPER_OFFSET`) |
@@ -109,7 +109,7 @@ Počítač má nejvýše jedno `<sram>` (položka 3 lookup_SRAM). Paměť RTC, 2
 - Jádro má **jednu pozici FDC** (a jeden TC8566AF). Druhý FDC na obsazené pozici vyvolá chybu OSD `FDC already in machine`.
 - **Vnitřní FDC má přednost před FDC cartridge.** Má-li počítač FDC a uživatel zvolí FDC cartridge ve slotu A, zavaděč tiše zopakuje načtení bez cartridge A. Není to chyba.
 - FDC jako cartridge ve slotu (`VY0010`) je možné **jen ve slotu A** (FW pack ho nastavuje s 1 mechanikou). Ve slotu B, nebo když pozice FDC není v jádře sestavena, je chyba `Device not in this core build`.
-- Limity počtu kopií zařízení (`MSX::N_*` v `rtl/package.sv`, počítá se přes počítač i obě cartridge): OPLL 2, OPM 1, SCC 2, PSG 2, DAC 2, LATCH_PORT 2, MEM_MAPPER 2, RESET_STATUS 1, OPL4 1, pozice FDC 1, TC8566AF 1; ostatní 1. Překročení limitu dá `DEVICE MISSING`.
+- Limity počtu kopií zařízení (`MSX::N_*` v `rtl/package.sv`, počítá se přes počítač i obě cartridge): OPLL 2, OPM 1, SCC 2, PSG 2, DAC 2, LATCH_PORT 3, MEM_MAPPER 2, RESET_STATUS 1, OPL4 1, pozice FDC 1, TC8566AF 1; ostatní 1. Překročení limitu dá `DEVICE MISSING`.
 
 ### 2.6 Kódování parametrů zařízení (`deviceParams.json`)
 

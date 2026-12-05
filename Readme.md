@@ -218,7 +218,7 @@ Cartridge ROMs are assigned to a mapper by the CRC32 database (`vampier.db`, bui
 
 ROM types of the database without a configuration in the core are not written into `vampier.db` (e.g. MatraCompilation, Namco, Manbow2, the Halnote cartridge). Such a ROM up to 64 KB runs as plain ROM, a bigger one stops with *Not find CRC32 in DB*. The full list with counts is in [tools/CreateCRC/report.md](tools/CreateCRC/report.md). Also not supported: MU-PACK.
 
-Machine-internal mappers (National FS-4600F, Yamaha SFG, Panasonic turbo R, the Halnote firmware mapper of the Sony HB-F1XDJ / HB-F1XV, memory mapper, ESE RAM) come from the machine definition and are not selectable.
+Machine-internal mappers (National FS-4600F, Yamaha SFG, Panasonic turbo R, the Halnote firmware mapper of the Sony HB-F1XDJ / HB-F1XV, the firmware switch of the Frael Bruc 100, memory mapper, ESE RAM) come from the machine definition and are not selectable.
 
 ## Supported Expansion Cartridges
 The OSD offers the following types in **Slot1** and **Slot2**:
