@@ -19,7 +19,8 @@ There are two test levels:
 - **Level 2 (controller):** the controller registers directly. It covers seek, index or
   rotation, reading IDs, sector reads and writes, reading a track, formatting, error states
   and timing.
-  - WD2793 with the Philips/Sony or National glue: tests W01–W22.
+  - WD2793 with the Philips/Sony, National, Canon, Sanyo, Toshiba or Victor glue (openMSX
+    `connectionstyle`): tests W01–W23.
   - TC8566AF (Panasonic FS-A1F/FX/WX/WSX, turbo R) at 7FF8h, or 7FF2h on the turbo R:
     tests T01–T25.
 
@@ -55,7 +56,8 @@ made with Python 3 and no extra packages.
    its menu.
 
 On the Panasonic FS-A1F, hold Delete during the reset if the A1 Cockpit starts instead of
-the ROM.
+the ROM. On the Sanyo PHC-77 the OSD **Firmware switch** must be Off, otherwise the built-in
+MSX-Write takes the `H.STKE` hook.
 
 Single sided drives need a 360K or 320K disk. These are the Philips VG-8230/8235/8240, Sony
 HB-701FD, Sanyo MPC-25FS, Spectravideo SVI-738 and Philips VY-0010. A double sided disk in
@@ -192,7 +194,8 @@ speed.
 | W19 WTRKPLUS | Write Track with spt + 1 sectors | DSK: spt sectors, the extra one not found; HFE/DMK: spt + 1 |
 | W20 FMTSTEP | Seek without verify, then Write Track at once | the drive has the track ready, the data match |
 | W21 ROMWIN | (National) what 7FFAh returns after 5Ah was written to the sector register | INFO |
-| W22 DSKCHG | (Philips/Sony) 7FFDh bit 2, read twice | INFO |
+| W22 DSKCHG | (Philips/Sony, Canon, Toshiba) disk changed bit, read twice: Philips/Sony 7FFDh bit 2, Canon 7FFCh bit 4, Toshiba 7FF6h bit 0 | INFO |
+| W23 CTRLREG | The glue's own registers: Philips/Sony side and drive register, National and Sanyo flags, Canon, Toshiba and Victor control readback, Victor system control 7FFDh | as in openMSX (other flag bits 1, 7FFDh bit 7 = 1, bit 6 = 0); values: last failing offset and value |
 
 The checks of writes (W15, W18–W20) read only after the head moved to another track and came
 back. They see what the medium stored, not what the drive still holds.

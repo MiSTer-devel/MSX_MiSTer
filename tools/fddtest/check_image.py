@@ -17,14 +17,15 @@ import sys
 import make_images as mi
 
 RESULTS = ["OK", "FAIL", "--", "INFO"]
-GLUES = ["unknown", "WD2793 Philips/Sony", "WD2793 National", "TC8566AF 7FF8", "TC8566AF 7FF2"]
+GLUES = ["unknown", "WD2793 Philips/Sony", "WD2793 National", "TC8566AF 7FF8", "TC8566AF 7FF2",
+         "WD2793 Canon", "WD2793 Sanyo", "WD2793 Toshiba", "WD2793 Victor"]
 NAMES = {
     0x01: "WPCHK", 0x02: "READALL", 0x03: "RANDOM", 0x04: "WRITE", 0x08: "CHECK",
     0x21: "RESTORE", 0x22: "INDEX", 0x23: "SEEK", 0x24: "SEEKEND", 0x25: "RADDR",
     0x26: "READ", 0x27: "MREAD", 0x28: "RNF", 0x29: "TRKREG", 0x2A: "SIDECMP",
     0x2B: "LOST", 0x2C: "FORCE", 0x2D: "SIDESW", 0x2E: "WRSEC", 0x2F: "WRDEL",
     0x30: "MWRITE", 0x31: "WPWRITE", 0x32: "WTRACK", 0x33: "WTRKPLUS", 0x34: "FMTSTEP",
-    0x35: "ROMWIN", 0x36: "DSKCHG",
+    0x35: "ROMWIN", 0x36: "DSKCHG", 0x37: "CTRLREG",
     0x41: "RECAL", 0x42: "DRVST", 0x43: "ROTATE", 0x44: "SEEK", 0x45: "SEEKEND",
     0x46: "READID", 0x47: "READ", 0x48: "MREAD", 0x49: "MTREAD", 0x4A: "RDTRACK",
     0x4B: "RNF", 0x4C: "HEADCMP", 0x4D: "WRONGCYL", 0x4E: "OVERRUN", 0x4F: "INVALID",
