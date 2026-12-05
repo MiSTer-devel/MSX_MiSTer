@@ -43,6 +43,12 @@
 // Always: HS and VS on the video output must not stop (CRT sync), also while the pack loads.
 // +reset_ms=<ms>: Reset from the OSD (status[21], 1 ms) at that time; +expect counts only once the
 // screen has been without it after the reset.
+// +nvtest=<machine ID>: SRAM save with a HPS that supports it (pack with ID records and an RTC):
+// the RTC memory comes from the image, the OSD button saves it, the next upload loads it again.
+// +nvs1985: the machine has an S1985, its backup RAM is the sector after the RTC.
+// +nvflash (with +nvtest, +fw, +db, +rom): the ROM in slot A is a flash cartridge whose INIT
+// programs 5Ah at chip address 10005h; SRAM Save writes its image (flash header, block 1), the
+// next upload brings the byte back into the fresh flash.
 // Run: wsl.exe -- bash rtl/tb/run_machine_boot.sh <machine.msx> <image.dsk> [expected text]
 module machine_boot_tb;
 wire            uart_txd;
@@ -84,6 +90,11 @@ wire    [7:0] ddr3_dout, ddr3_din;
 block_device_if block_device_FDD[2*MSX::N_FDC]();
 block_device_if block_device_SD();
 logic    [24:0] ps2_mouse = '0;                          // +mouse_ms: {toggle, dy, dx, flags}
+block_device_if block_device_NV[3]();                   // SRAM save images
+logic   [15:0] ext_din = '0;                            // EXT_BUS of hps_io (SRAM save commands)
+logic          ext_strobe = 0, ext_enable = 0;
+wire    [15:0] ext_dout;
+wire           ext_dout_en;
 logic    [10:0] ps2_key = '0;                           // +key: {toggle, down, extended, code}
 ext_sd_card_if  ext_SD_card_bus();
 memory_bus_if   sd_ch1(), sd_ch2(), sd_ch3();
@@ -97,6 +108,8 @@ msx_system sys (
     .ioctl_addr(ioctl_addr), .rtc(65'd0), .sdram_sz(16'h8002), .uart_speed(32'd115200),
     .img_readonly(1'b0), .img_size(64'd0), .sd_img_mounted(1'b0),
     .block_device_FDD(block_device_FDD), .msx_config(msx_config),
+    .block_device_NV(block_device_NV), .hps_ext_din(ext_din), .hps_ext_strobe(ext_strobe), .hps_ext_enable(ext_enable),
+    .hps_ext_dout(ext_dout), .hps_ext_dout_en(ext_dout_en),
     .video_bus(video_bus), .audio_L(audio_L), .audio_R(audio_R), .uart_rxd(1'b1), .uart_txd(uart_txd), .tape_adc(1'b0),
     .led_pause(led_pause), .pause(pause), .osd_status(osd_status),
     .ext_SD_card_bus(ext_SD_card_bus),
@@ -235,7 +248,7 @@ always @(posedge clk_core) if (!reset) begin
 end
 
 // ------------------------------------------------------------------ floppy images: blockDevMux + HPS
-localparam int VDNUM = 1 + 2*MSX::N_FDC;
+localparam int VDNUM = 4 + 2*MSX::N_FDC;
 localparam int VD    = 1;                               // drive 1 of FDC position 0 (msx_config.fdd[0])
 wire [31:0] sd_lba[VDNUM];
 wire  [5:0] sd_blk_cnt[VDNUM];
@@ -247,13 +260,15 @@ wire   [7:0] sd_buff_din[VDNUM];
 logic        sd_buff_wr = 0;
 logic [VDNUM-1:0] img_mounted = '0;
 logic [63:0] img_size = '0;
+logic        img_ro = 1'b0;
 
-blockDevMux #(.VDNUM(VDNUM)) bdmux (
+blockDevMux #(.VDNUM(VDNUM), .NVNUM(3)) bdmux (
     .clk(clk_core), .reset(reset), .msx_config(msx_config),
     .sd_lba(sd_lba), .sd_blk_cnt(sd_blk_cnt), .sd_rd(sd_rd), .sd_wr(sd_wr), .sd_ack(sd_ack),
     .sd_buff_addr(sd_buff_addr), .sd_buff_dout(sd_buff_dout), .sd_buff_din(sd_buff_din),
     .sd_buff_wr(sd_buff_wr), .img_mounted(img_mounted), .img_size(img_size),
-    .img_readonly(1'b0), .block_device_FDD(block_device_FDD), .block_device_SD(block_device_SD)
+    .img_readonly(img_ro), .block_device_FDD(block_device_FDD), .block_device_SD(block_device_SD),
+    .block_device_NV(block_device_NV)
 );
 assign block_device_SD.rd = 1'b0;  assign block_device_SD.wr = 1'b0;  assign block_device_SD.lba = '0;
 assign block_device_SD.blk_cnt = '0;  assign block_device_SD.buff_din = '0;
@@ -298,6 +313,203 @@ initial forever begin                                   // HPS: one request at a
         @(posedge clk_core); sd_ack[VD] <= 1'b0;
     end
 end
+
+// ------------------------------------------------------------------ SRAM save: HPS with support/msx
+// +nvtest=<machine ID>: Main says hello before the pack, reads the description (EXT_BUS 0x70),
+// mounts one image per owner from nv_files (saves/MSX1/<kind>/<name>), acks (0x71) and serves the
+// sectors (a missing file is created by the write of sector 0, a file grows).
+localparam int NVB = 1 + 2*MSX::N_FDC;                  // VD of owner 0
+bit           nv_main = 0;
+bit           nv_s1985 = 0, nv_flash = 0;
+initial begin nv_s1985 = $test$plusargs("nvs1985"); nv_flash = $test$plusargs("nvflash"); end
+byte unsigned nv_files[string][$];
+string        nv_mnt[3] = '{"", "", ""};
+int           nv_reads[3] = '{0, 0, 0}, nv_writes[3] = '{0, 0, 0}, nv_acks = 0;
+int           nv_kind[3], nv_vd[3], nv_sect[3];
+string        nv_idstr[3];
+logic   [7:0] nv_gen_seen = 0;
+bit           nv_have = 0, hps_busy = 0;
+int           nv_msgs = 0;                              // "SRAM saved" (info 25) as hps_io sees it
+logic         info_q = 0;
+always @(posedge clk_core) begin info_q <= info_req; if (info_req && !info_q && info == 8'd25) nv_msgs++; end
+
+task automatic ext_cmd(input logic [15:0] cmd, input int n, input logic [15:0] wdata, output logic [15:0] rd[$]);
+    rd = {};
+    @(posedge clk_core); ext_enable <= 1'b1;
+    for (int k = 0; k <= n; k++) begin
+        repeat (3) @(posedge clk_core);
+        ext_din <= k == 0 ? cmd : wdata; ext_strobe <= 1'b1;
+        @(posedge clk_core); ext_strobe <= 1'b0;
+        // as hps_io: the HPS gets what the core set at the strobe of this same word
+        repeat (2) @(posedge clk_core);
+        rd.push_back(ext_dout_en ? ext_dout : 16'h0000);
+    end
+    repeat (3) @(posedge clk_core); ext_enable <= 1'b0;
+    repeat (3) @(posedge clk_core);
+endtask
+
+task automatic nv_poll();
+    logic [15:0] r[$];
+    logic  [7:0] g;
+    string       path[3];
+    ext_cmd(16'h70, 62, 16'h0000, r);
+    if (r[1] != 16'h4E56 || r[2][7:0] != 8'd3) return;
+    g = r[2][15:8];
+    if (nv_have && g == nv_gen_seen) return;
+    for (int o = 0; o < 3; o++) begin
+        int b;
+        string id;
+        b = 3 + 20 * o;
+        id = "";
+        nv_kind[o] = int'(r[b][7:0]); nv_vd[o] = int'(r[b][15:8]); nv_sect[o] = int'(r[b + 1]);
+        for (int k = 0; k < 16; k++) begin
+            if (r[b + 4 + k][7:0] != 0) id = {id, string'(r[b + 4 + k][7:0])};
+            if (r[b + 4 + k][15:8] != 0) id = {id, string'(r[b + 4 + k][15:8])};
+        end
+        nv_idstr[o] = id;
+        case (nv_kind[o])
+            1: path[o] = {"machine/", id};
+            2: path[o] = $sformatf("rom/%08X", {r[b + 3], r[b + 2]});
+            3: path[o] = {"cart/", id, o == 2 ? "_B" : "_A"};
+            default: path[o] = "";
+        endcase
+        for (int p = 0; p < o; p++) if (path[o] != "" && path[o] == path[p]) path[o] = "";
+    end
+    for (int o = 0; o < 3; o++) begin
+        nv_mnt[o] = path[o];
+        @(posedge clk_core);
+        img_size = path[o] != "" && nv_files.exists(path[o]) ? 64'(nv_files[path[o]].size()) : 64'd0;
+        img_ro   = path[o] == "";
+        img_mounted[nv_vd[o]] = 1'b1;
+        repeat (4) @(posedge clk_core);
+        img_mounted = '0; img_ro = 1'b0;
+    end
+    ext_cmd(16'h71, 1, {8'h00, g}, r);
+    nv_gen_seen = g; nv_have = 1; nv_acks++;
+    $display("%0t HPS: SRAM gen %0d mounted: '%s' '%s' '%s'", $time, g, path[0], path[1], path[2]);
+endtask
+
+initial forever begin                                   // Main: msx_poll
+    repeat (20000) @(posedge clk_core);
+    if (nv_main && !hps_busy) begin hps_busy = 1; nv_poll(); hps_busy = 0; end
+end
+
+initial forever begin                                   // sectors of the SRAM images
+    @(posedge clk_core);
+    for (int o = 0; o < 3; o++) if (!hps_busy && (sd_rd[NVB + o] || sd_wr[NVB + o])) begin
+        automatic bit    w = sd_wr[NVB + o];
+        automatic int    lba = int'(sd_lba[NVB + o]);
+        automatic string p = nv_mnt[o];
+        hps_busy = 1;
+        repeat (200) @(posedge clk_core);
+        sd_ack[NVB + o] <= 1'b1;
+        if (w && p != "" && !nv_files.exists(p) && lba == 0) nv_files[p] = {};
+        for (int i = 0; i < 512; i++) begin
+            automatic int a = lba * 512 + i;
+            sd_buff_addr <= 14'(i);
+            if (!w) begin
+                sd_buff_dout <= (p != "" && nv_files.exists(p) && a < nv_files[p].size()) ? nv_files[p][a] : 8'h00;
+                sd_buff_wr   <= 1'b1;
+            end
+            @(posedge clk_core); sd_buff_wr <= 1'b0;
+            repeat (2) @(posedge clk_core);
+            if (w && p != "" && nv_files.exists(p) && a <= nv_files[p].size()) begin
+                if (a == nv_files[p].size()) nv_files[p].push_back(sd_buff_din[NVB + o]);
+                else nv_files[p][a] = sd_buff_din[NVB + o];
+            end
+        end
+        if (w) nv_writes[o]++; else nv_reads[o]++;
+        sd_ack[NVB + o] <= 1'b0;
+        repeat (4) @(posedge clk_core);
+        hps_busy = 0;
+    end
+end
+
+function automatic logic [7:0] nv_pat(int i); return 8'((i * 7 + 3) & 15); endfunction
+
+// RTC memory of the machine through the SRAM save: loaded at the upload, saved by the OSD button,
+// loaded again at the next upload
+task automatic nv_scenario(input string id, input bit s19, inout int errors);
+    string f;
+    int bad, sects;
+    f = {"machine/", id};
+    bad = 0;
+    sects = s19 ? 3 : 2;
+    if (nv_kind[0] != 1 || nv_vd[0] != NVB || nv_sect[0] != sects || nv_idstr[0] != id || nv_kind[1] != 0 || nv_kind[2] != 0) begin
+        errors++; $display("FAIL SRAM description: kinds %0d %0d %0d, VD %0d, %0d sectors, ID '%s'", nv_kind[0], nv_kind[1], nv_kind[2], nv_vd[0], nv_sect[0], nv_idstr[0]);
+    end else $display("%0t SRAM description: machine '%s', VD %0d, %0d sectors", $time, nv_idstr[0], nv_vd[0], nv_sect[0]);
+    for (int i = 0; i < 64; i++) if (sys.MSX.devices.dev_rtc.rtc_i.u_mem.blkram[i] !== nv_pat(i)) bad++;
+    if (bad != 0 || nv_reads[0] != sects) begin errors++; $display("FAIL RTC memory loaded: %0d of 64 bytes differ, %0d sectors read", bad, nv_reads[0]); end
+    else $display("%0t RTC memory loaded from %s", $time, f);
+    if (s19) begin
+        bad = 0;
+        for (int i = 0; i < 16; i++) if (sys.MSX.devices.dev_s1985.sram[i] !== nv_pat(i + 5)) bad++;
+        if (bad != 0) begin errors++; $display("FAIL S1985 backup RAM loaded: %0d of 16 bytes differ", bad); end
+        else $display("%0t S1985 backup RAM loaded", $time);
+        sys.MSX.devices.dev_s1985.sram[9] = 8'hC3;
+    end
+    if (status_menumask[10]) begin errors++; $display("FAIL SRAM Save hidden in the OSD"); end
+
+    sys.MSX.devices.dev_rtc.rtc_i.u_mem.blkram[40] = 8'h0A;
+    status[38] = 1; repeat (2000) @(posedge clk_core); status[38] = 0;
+    repeat (20) begin wait (!sys.nv_pause); repeat (5000) @(posedge clk_core); end
+    if (nv_writes[0] != sects || nv_files[f].size() != sects * 512 || nv_files[f][512 + 40] != 8'h0A || nv_files[f][0] != 8'h4D
+        || (s19 && nv_files[f][1024 + 9] != 8'hC3)) begin
+        errors++; $display("FAIL SRAM Save: %0d sectors written, file %0d B, byte 40 = %02h", nv_writes[0], nv_files[f].size(), nv_files[f][512 + 40]);
+    end else $display("%0t SRAM Save: %s written", $time, f);
+    if (nv_msgs != 1) begin errors++; $display("FAIL SRAM Save: %0d 'SRAM saved' messages", nv_msgs); end
+
+    sys.MSX.devices.dev_rtc.rtc_i.u_mem.blkram[40] = 8'h00;
+    if (s19) sys.MSX.devices.dev_s1985.sram[9] = 8'h00;
+    ioctl_index = 16'd1; ioctl_download = 1;
+    @(posedge clk_core); ioctl_addr = 27'(pack.size());
+    @(posedge clk_core); ioctl_download = 0; ioctl_addr = ioctl_addr + 1'd1;
+    wait (sys.upload); wait (!sys.upload); wait (!reset);
+    if (sys.MSX.devices.dev_rtc.rtc_i.u_mem.blkram[40] !== 8'h0A || nv_gen_seen != 8'd2) begin
+        errors++; $display("FAIL second upload: byte 40 = %02h, gen %0d", sys.MSX.devices.dev_rtc.rtc_i.u_mem.blkram[40], nv_gen_seen);
+    end else $display("%0t second upload: RTC memory loaded again (gen %0d)", $time, nv_gen_seen);
+    if (s19 && sys.MSX.devices.dev_s1985.sram[9] !== 8'hC3) begin
+        errors++; $display("FAIL second upload: S1985 byte 9 = %02h", sys.MSX.devices.dev_s1985.sram[9]);
+    end
+endtask
+
+task automatic nv_flash_scenario(inout int errors);
+    string f;
+    int unsigned a;
+    int t, w0;
+    logic [7:0] g0;
+    f = nv_mnt[1];
+    if (nv_kind[1] != 2 || nv_sect[1] != 16385 || !sys.flash_area[0].en || sys.flash_area[0].lo != 0) begin
+        errors++; $display("FAIL flash description: kind %0d, %0d sectors, flash_area en %b lo %06h", nv_kind[1], nv_sect[1], sys.flash_area[0].en, sys.flash_area[0].lo);
+        return;
+    end
+    $display("%0t flash cartridge: %s, memory %07h", $time, f, sys.flash_area[0].addr);
+    a = 32'(sys.flash_area[0].addr) + 32'h10005 - (32'd1 << MSX::BRAM_WIDTH);
+    t = 0;
+    while (sdram[25'(a)] != 8'h5A && t < 6000) begin repeat (MSX::CLK_CORE_HZ / 1000) @(posedge clk_core); t++; end
+    if (sdram[25'(a)] != 8'h5A) begin errors++; $display("FAIL flash: chip 10005h = %02h after %0d ms", sdram[25'(a)], t); return; end
+    $display("%0t flash: the ROM programmed chip 10005h after %0d ms", $time, t);
+
+    w0 = nv_writes[1];
+    status[38] = 1; repeat (2000) @(posedge clk_core); status[38] = 0;
+    t = 0;
+    while (nv_writes[1] - w0 < 129 && t < 20000) begin repeat (1000) @(posedge clk_core); t++; end
+    repeat (20000) @(posedge clk_core);
+    if (nv_writes[1] - w0 != 129 || !nv_files.exists(f) || nv_files[f].size() != 129 * 512 || nv_files[f][3] != "F"
+        || nv_files[f][16] != 8'h02 || nv_files[f][17] != 8'h00 || nv_files[f][512 + 5] != 8'h5A || nv_files[f][512 + 6] != 8'hFF) begin
+        errors++; $display("FAIL flash SRAM Save: %0d sectors written, file %0d B", nv_writes[1] - w0, nv_files.exists(f) ? nv_files[f].size() : -1);
+    end else $display("%0t flash SRAM Save: %s, header and block 1 written", $time, f);
+
+    g0 = nv_gen_seen;
+    ioctl_index = 16'd1; ioctl_download = 1;
+    @(posedge clk_core); ioctl_addr = 27'(pack.size());
+    @(posedge clk_core); ioctl_download = 0; ioctl_addr = ioctl_addr + 1'd1;
+    wait (sys.upload); wait (!sys.upload); wait (!reset);
+    a = 32'(sys.flash_area[0].addr) + 32'h10005 - (32'd1 << MSX::BRAM_WIDTH);
+    if (sdram[25'(a)] != 8'h5A || sdram[25'(a + 1)] != 8'hFF || nv_gen_seen != g0 + 8'd1) begin
+        errors++; $display("FAIL flash second upload: chip 10005h = %02h, 10006h = %02h, gen %0d", sdram[25'(a)], sdram[25'(a + 1)], nv_gen_seen);
+    end else $display("%0t flash second upload: chip 10005h loaded from the image (gen %0d)", $time, nv_gen_seen);
+endtask
 
 // ------------------------------------------------------------------ monitors
 // +kanjilog: memory reads of the Kanji device (address of the device, merged bus address), 80
@@ -881,7 +1093,7 @@ endtask
 
 // ------------------------------------------------------------------ run
 initial begin
-    string pack_name, dsk_name, expect_txt = "", last = "", now, dump, fname;
+    string pack_name, dsk_name, expect_txt = "", last = "", now, dump, fname, nv_id = "";
     int frame_ms = 0, frame_every = 0, frame_n = 10;
     int fd, c, errors = 0, run_ms = 15000, found_ms = -1, key_ms = 8000, pause_ms = -1, mouse_ms = -1, fw = 0, m1_paused = 0;
     int slota = 0, slotb = 0, r800speed = 0, want_err = 0, osd_ms = -1, reset_ms = -1, key_from = 0, key2_from = -1, key2_every = 0, key2_until = 0, k2 = 0, key3_from = -1, key3_ms = 0, reglog_ms = -1;
@@ -942,6 +1154,23 @@ initial begin
     repeat (8) @(posedge clk_core);
     rst_core_async = 0;
     sync_on = 1;
+    if ($value$plusargs("nvtest=%s", nv_id)) begin       // HPS with SRAM support: hello, image of the machine
+        logic [15:0] r[$];
+        string f, h;
+        f = {"machine/", nv_id};
+        h = "MSXNVRAM";
+        nv_main = 1;
+        ext_cmd(16'h72, 0, 16'h0000, r);
+        nv_files[f] = {};
+        for (int i = 0; i < 1024; i++) nv_files[f].push_back(8'h00);
+        for (int i = 0; i < 8; i++) nv_files[f][i] = h[i];
+        nv_files[f][8] = 8'd1; nv_files[f][11] = 8'd1;   // version, RTC
+        for (int i = 0; i < 64; i++) nv_files[f][512 + i] = nv_pat(i);
+        if (nv_s1985) begin
+            nv_files[f][13] = 8'd1;
+            for (int i = 0; i < 512; i++) nv_files[f].push_back(i < 16 ? nv_pat(i + 5) : 8'h00);
+        end
+    end
     // HPS downloads as at the core start (FW pack, mapper DB), the MSX pack, then the ROM (OSD)
     if (fwpk.size() > 0) begin
         ioctl_index = 16'd2; ioctl_download = 1;
@@ -990,6 +1219,14 @@ initial begin
         $finish;
     end else if (sys.error != ERR_NONE) begin $display("FAILED machine_boot_tb: pack error"); $finish; end
     turbor_pause = sys.io_device[DEV_TURBOR_PAUSE][0].enable;
+    if (nv_main) begin
+        wait (!reset);
+        if (nv_flash) nv_flash_scenario(errors);
+        else nv_scenario(nv_id, nv_s1985, errors);
+        if (errors == 0) $display("PASS machine_boot_tb SRAM save");
+        else             $display("FAILED machine_boot_tb: %0d errors", errors);
+        $finish;
+    end
     if (!no_disk && !msx_config.fdd[VD - 1]) begin errors++; $display("FAIL msx_config.fdd[%0d] = 0: VD %0d not enabled", VD - 1, VD); end
 
     // key down once the keyboard map of the pack is loaded
@@ -1132,6 +1369,7 @@ initial begin
     $display("OSD: Mount Drive 1 %0s, Mount Drive 2 %0s (menu mask %04h)",
              status_menumask[4] ? "on" : "off", status_menumask[5] ? "on" : "off", status_menumask);
     if (!no_disk && !status_menumask[4]) begin errors++; $display("FAIL disk given, but Mount Drive 1 hidden in the OSD"); end
+    if (!nv_main && !status_menumask[10]) begin errors++; $display("FAIL SRAM Save shown in the OSD, but Main did not say hello"); end
     if (sys.io_device[DEV_S1990][0].enable)
         $display("turbo R: S1990 E5 writes %0d, A7 writes %0d, main RAM via main_cs: %0d reads, %0d writes", s1990_wr, a7_wr, main_rd, main_wr);
 

@@ -22,7 +22,12 @@ module dev_rtc (
     input  MSX::io_device_t io_device[3],
     input            [64:0] rtc_time,
     input                   sram_init,          // backup memory to FFh (pack load)
-    output            [7:0] data
+    output            [7:0] data,
+    input             [5:0] nv_addr,          // SRAM save (nvram)
+    input                   nv_we,
+    input             [7:0] nv_din,
+    output            [7:0] nv_q,
+    output                  nv_wr             // CPU wrote the backup memory
 );
 
     
@@ -46,7 +51,12 @@ module dev_rtc (
         .adr(cpu_bus.addr),
         .dbi(q),
         .dbo(cpu_bus.data),
-        .mem_init(sram_init)
+        .mem_init(sram_init),
+        .nv_addr(nv_addr),
+        .nv_we(nv_we),
+        .nv_din(nv_din),
+        .nv_q(nv_q),
+        .mem_wr(nv_wr)
     );
 
 endmodule

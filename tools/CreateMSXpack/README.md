@@ -372,6 +372,8 @@ the repository and your own dumps then do not have to be in one folder.
 
 Both tools print their options with `--help`.
 
+A machine pack carries the name of its machine (the XML file name), under which the core saves the SRAM of the machine (`saves/MSX/machine/<name>.sav`). A core from before the SRAM saving does not take such a pack (error NOT SUPPORTED CONF); keep the packs and the core of the same release.
+
 ### createComp.py options
 
 ```

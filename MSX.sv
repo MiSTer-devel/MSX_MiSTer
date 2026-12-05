@@ -34,7 +34,7 @@ assign AUDIO_MIX = 0;
 assign LED_POWER = 0;
 assign BUTTONS   = 0;
 
-localparam VDNUM = 1 + 2*MSX::N_FDC;      // SD card + 2 drives per FDC position
+localparam VDNUM = 4 + 2*MSX::N_FDC;      // SD card, 2 drives per FDC position, 3 SRAM save images
 
 /////////////////   CLOCKS   /////////////////
 wire clk_core, clk_sdram, locked_sdram;
@@ -81,9 +81,9 @@ reset_sync rst_sync_sdram (.clk(clk_sdram), .arst(~locked_sdram),          .rst(
 //  [25]     vertical crop
 //  [26]     firmware switch (turbo R, machines with the Matsushita switched I/O)
 //  [27]     pause when OSD open
+//  [28]     SRAM autosave when the OSD opens (0 = on)
 //  [32:29]  slot B cartridge type (not OCM)
 //  [38]     SRAM save
-//  [39]     SRAM load
 //  [40]     tape input (file / ADC)
 //  [41]     border
 //  [42]     tape monitor (0 = on)
@@ -97,7 +97,7 @@ reset_sync rst_sync_sdram (.clk(clk_sdram), .arst(~locked_sdram),          .rst(
 //  [56:55]  R800 speed: real / T-states / 10.7 MHz
 //  [83:57]  Audio page: volume of PSG, SCC, MSX-MUSIC, SFG, MoonSound, PCM, DAC, key click,
 //           tape, 3 bit each (MSX::volume_t)
-// Free: [28], [37:35], [127:84]
+// Free: [37:35], [39], [127:84]
 // status_menumask: [12:0] msx_system, [13] MT32-pi found, [14] toggles on its mode report
 // (the OSD is redrawn when the mask changes)
 `include "build_id.v"
@@ -116,7 +116,7 @@ localparam CONF_STR = {
    "h5S2,DSK,Mount Drive 2;",
    "H3-;",
    CONF_STR_SLOT_A,
-   "H1FS3,ROM,Load,32000000;",
+   "H1F3,ROM,Load,32000000;",
    "H3-;",
    CONF_STR_SLOT_B,
    "H2F4,ROM,Load,33000000;",
@@ -124,8 +124,8 @@ localparam CONF_STR = {
    "h0SC0,VHD,Load SD card;",
    "h3O[12],Reset after Mount,No,Yes;",
    "HA-;",
+   "HAO[28],SRAM Autosave,On,Off;",
    "HAR[38],SRAM Save;",
-   "HAR[39],SRAM Load;",
    // OCM (h3): same options and order as MSX-old_MiSTer
    "h3-;",
    "h3O[15],CPU speed,Normal,Turbo(+F11);",
@@ -190,7 +190,9 @@ localparam CONF_STR = {
    // 13-24: mode reported by the MT32-pi (midi_port INFO_BASE)
    "MT32-pi: SoundFont #0,MT32-pi: SoundFont #1,MT32-pi: SoundFont #2,MT32-pi: SoundFont #3,",
    "MT32-pi: SoundFont #4,MT32-pi: SoundFont #5,MT32-pi: SoundFont #6,MT32-pi: SoundFont #7,",
-   "MT32-pi: MT-32 v1,MT32-pi: MT-32 v2,MT32-pi: CM-32L,MT32-pi: Unknown mode;",
+   "MT32-pi: MT-32 v1,MT32-pi: MT-32 v2,MT32-pi: CM-32L,MT32-pi: Unknown mode,",
+   // 25: nvram (msx_system)
+   "SRAM saved;",
    // config version: a new number drops the saved OSD settings (MSX_v1.CFG). Last before V:
    // the Main counts it as a menu item when it maps a selection, but does not draw it
    "v,1;",
@@ -228,13 +230,14 @@ wire             img_readonly;
 wire      [15:0] sdram_sz;
 wire      [64:0] rtc;
 wire      [31:0] uart_speed;
+wire      [35:0] EXT_BUS;                  // SRAM save commands (msx_system, rtl/nvram_hps.sv)
 wire       [7:0] uart_mode;
 
 hps_io #(.CONF_STR(CONF_STR),.VDNUM(VDNUM)) hps_io
 (
    .clk_sys(clock_bus.clk),
    .HPS_BUS(HPS_BUS),
-   .EXT_BUS(),
+   .EXT_BUS(EXT_BUS),
    .gamma_bus(gamma_bus),
    .forced_scandoubler(forced_scandoubler),
    .buttons(buttons),
@@ -269,18 +272,20 @@ hps_io #(.CONF_STR(CONF_STR),.VDNUM(VDNUM)) hps_io
    .uart_speed(uart_speed)
 );
 
-// HPS image slots: 1..6 floppy drives, 0 virtual SD card
+// HPS image slots: 0 virtual SD card, 1..2*N_FDC floppy drives, then the SRAM save images
 block_device_if block_device_FDD[2*MSX::N_FDC]();
 block_device_if block_device_SD();
+block_device_if block_device_NV[3]();
 MSX::msx_config_t msx_config;
 
-blockDevMux #(.VDNUM(VDNUM)) blockDevMux
+blockDevMux #(.VDNUM(VDNUM), .NVNUM(3)) blockDevMux
 (
    .clk(clock_bus.clk),
    .reset(reset),
    .msx_config(msx_config),
    .block_device_FDD(block_device_FDD),
    .block_device_SD(block_device_SD),
+   .block_device_NV(block_device_NV),
    .sd_rd(sd_rd),
    .sd_wr(sd_wr),
    .sd_ack(sd_ack),
@@ -343,6 +348,12 @@ msx_system msx_system
    .sd_img_mounted(block_device_SD.img_mounted),
    .osd_status(OSD_STATUS),
    .block_device_FDD(block_device_FDD),
+   .block_device_NV(block_device_NV),
+   .hps_ext_din(EXT_BUS[31:16]),
+   .hps_ext_strobe(EXT_BUS[33]),
+   .hps_ext_enable(|EXT_BUS[35:34]),
+   .hps_ext_dout(EXT_BUS[15:0]),
+   .hps_ext_dout_en(EXT_BUS[32]),
    .msx_config(msx_config),
    .video_bus(video_core),
    .audio_L(core_audio_l),

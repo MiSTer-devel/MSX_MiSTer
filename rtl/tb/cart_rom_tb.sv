@@ -3,6 +3,8 @@
 // plain ROM, read linearly and placed by its MSX header (FW pack configurations 0x0000 /
 // 0x4000 / 0x8000); a ROM above 64 kB still needs the database. A database entry still wins.
 // Two ROMs with SRAM in slots A and B each get their own SRAM; blocks without SRAM see none (C9).
+// Flash cartridges (ASCII16-X, KUC, Yamanooto, MegaFlashROM SCC+ SD) report the memory of their
+// flash chip in flash_area (SRAM save of the flash).
 // DDR3 as the HPS fills it: every file whole at its OSD address (CONF_STR of MSX.sv, given by
 // run_cart_rom.sh), the later download wins where two overlap. A ROM A over 5 MB must not
 // destroy ROM B, a ROM over the area of its slot is refused (C8). Without an SDRAM module
@@ -98,6 +100,9 @@ MSX::msx_config_t        msx_config;
 error_t                  error;
 logic             [15:0] sdram_sz = '0;    // hps_io: unset
 wire                     upload, load_sram, upload_reset;
+wire             [255:0] machine_id;
+wire              [31:0] rom_crc[2];
+MSX::flash_area_t        flash_area[4];
 
 memory_upload dut (
     .clk(clk), .upload(upload), .ioctl_download(ioctl_download), .ioctl_index(ioctl_index),
@@ -115,6 +120,12 @@ memory_upload dut (
     .sdram_sz(sdram_sz),
 `endif
     .msx_config(msx_config), .load_sram(load_sram), .error(error), .reset(upload_reset)
+`ifndef NO_NV_ID
+    , .machine_id(machine_id), .rom_crc(rom_crc)
+`endif
+`ifndef NO_FLASH_AREA
+    , .flash_area(flash_area)
+`endif
 );
 
 assign mem.sdram_ready = 1'b1;
@@ -167,6 +178,26 @@ task automatic check_held(input string what, input error_t err);
     if (!upload_reset || error !== err) begin
         errors++; $display("FAIL %s: after error %0d the reset is %b, error %0d", what, err, upload_reset, error);
     end
+endtask
+
+// flash_area[n] = {en, memory, chip address, size}; the other entries off
+task automatic check_flash_area(input string what, input int n, input int unsigned addr, input int unsigned lo,
+                                input int unsigned size8k, input int n2 = -1, input int unsigned addr2 = 0,
+                                input int unsigned lo2 = 0, input int unsigned size2 = 0);
+`ifndef NO_FLASH_AREA
+    for (int k = 0; k < 4; k++) begin
+        MSX::flash_area_t f = flash_area[k];
+        if (k == n || k == n2) begin
+            int unsigned ea = k == n ? addr : addr2, el = k == n ? lo : lo2, es = k == n ? size8k : size2;
+            if (!f.en || 32'(f.addr) != ea || 32'(f.lo) != el || 32'(f.size) != es) begin
+                errors++; $display("FAIL %s: flash_area[%0d] en %b memory %07h chip %06h size %0d x 8 kB (expected %07h %06h %0d)",
+                                   what, k, f.en, f.addr, f.lo, f.size, ea, el, es);
+            end
+        end else if (f.en) begin
+            errors++; $display("FAIL %s: flash_area[%0d] on (memory %07h)", what, k, f.addr);
+        end
+    end
+`endif
 endtask
 
 task automatic make_rom(input int size, input int hdr, input logic [15:0] init);
@@ -263,6 +294,7 @@ task automatic check_ascii16x(input string what);
             errors++; $display("FAIL %s: block %0d memory %07h inside the flash", what, i, a);
         end
     end
+    check_flash_area(what, 0, base, 0, FLASH / 8192);
     $display("ok   %s", what);
 endtask
 
@@ -300,6 +332,7 @@ task automatic check_kuc(input string what);
     else if (io_device[DEV_DAC][dac].param[0] !== 1'b1) begin
         errors++; $display("FAIL %s: DAC param %02h (expected bit 0: written by the mapper)", what, io_device[DEV_DAC][dac].param);
     end
+    check_flash_area(what, 0, lookup_RAM[b.ref_ram].addr, 0, 1024);
     if (errors == err0) $display("ok   %s", what);
 endtask
 
@@ -340,6 +373,7 @@ task automatic check_yamanooto(input string what);
     if (!io_device[DEV_PSG][0].enable || io_device[DEV_PSG][0].param[0] !== 1'b1) begin
         errors++; $display("FAIL %s: system PSG lost (enable %b param %02h)", what, io_device[DEV_PSG][0].enable, io_device[DEV_PSG][0].param);
     end
+    check_flash_area(what, 0, lookup_RAM[b.ref_ram].addr, 0, 1024);
     if (errors == err0) $display("ok   %s", what);
 endtask
 
@@ -372,6 +406,15 @@ task automatic check_machine_sram(input string what, input string name);
     if (n3 == 0) begin errors++; $display("FAIL %s: no block points to entry 3", what); end
     for (int unsigned k = 0; k < sz; k += 97)
         if (!ram.exists(a + k) || ram[a + k] !== 8'hFF) begin errors++; $display("FAIL %s: SRAM byte %0d not FF", what, k); break; end
+`ifndef NO_NV_ID
+    begin                                   // ID records: the pack file name (+pack2_id=<expected>)
+        string want, got = "";
+        for (int i = 0; i < 32 && machine_id[8*i +: 8] != 0; i++) got = {got, string'(machine_id[8*i +: 8])};
+        if ($value$plusargs("pack2_id=%s", want) && got != want) begin
+            errors++; $display("FAIL %s: machine ID '%s', expected '%s'", what, got, want);
+        end else $display("ok   machine ID '%s'", got);
+    end
+`endif
     if (errors == err0) $display("ok   %s: %0d kB at %07h, %0d blocks", what, sz / 1024, a, n3);
 endtask
 
@@ -413,6 +456,11 @@ task automatic check_sram_ab(input string what);
     if (lookup_SRAM[ra].addr == lookup_SRAM[rb].addr) begin
         errors++; $display("FAIL %s: SRAM of A and B at the same address %07h", what, lookup_SRAM[ra].addr);
     end
+`ifndef NO_NV_ID
+    if (rom_crc[0] !== ca || rom_crc[1] !== cb) begin
+        errors++; $display("FAIL %s: rom_crc %08h / %08h, expected %08h / %08h", what, rom_crc[0], rom_crc[1], ca, cb);
+    end
+`endif
     if (errors == err0) $display("ok   %s (SRAM entries %0d and %0d)", what, ra, rb);
     rom_b = {};
     download(4, 0, 1);
@@ -447,6 +495,33 @@ task automatic check_msx_midi(input string what);
     cart_conf[0].typ = CART_TYP_EMPTY; cart_conf[1].typ = CART_TYP_EMPTY;
     download(1, pack.size(), 1);
     if (io_device[DEV_MSX_MIDI][0].enable) begin errors++; $display("FAIL %s: device left enabled without the cartridge", what); end
+    cart_conf[0].typ = CART_TYP_ROM; cart_conf[1].typ = CART_TYP_ROM;
+    if (errors == err0) $display("ok   %s", what);
+endtask
+
+// MegaFlashROM SCC+ SD in slot A: the flash is the memory of subslot 1 (chip 10000h) and of
+// subslot 3 (chip 700000h); a ROM loaded after it in slot A has its own flash or none
+task automatic check_mfrsd(input string what);
+    int err0 = errors, s1 = -1, s3 = -1;
+    rom = {}; rom_b = {};
+    download(3, 0, 0); download(4, 0, 0);
+    cart_conf[0].typ = CART_TYP_MFRSD;
+    cart_conf[1].typ = CART_TYP_EMPTY;
+    download(1, pack.size(), 1);
+    snapshot();
+    if (error !== ERR_NONE) begin errors++; $display("FAIL %s: error %0d", what, error); end
+    else begin
+        for (int i = 0; i < 64; i++) begin
+            if (slot_layout[i].mapper == MAPPER_MFRSD1 && s1 < 0) s1 = i;
+            if (slot_layout[i].mapper == MAPPER_MFRSD3 && s3 < 0) s3 = i;
+        end
+        if (s1 < 0 || s3 < 0) begin errors++; $display("FAIL %s: subslot 1 / 3 blocks %0d %0d", what, s1, s3); end
+        else check_flash_area(what, 0, lookup_RAM[slot_layout[s1].ref_ram].addr, 32'h10000, lookup_RAM[slot_layout[s1].ref_ram].size,
+                              1, lookup_RAM[slot_layout[s3].ref_ram].addr, 32'h700000, 128);
+    end
+    cart_conf[0].typ = CART_TYP_EMPTY;
+    download(1, pack.size(), 1);
+    check_flash_area({what, ": cartridge removed"}, -1, 0, 0, 0);
     cart_conf[0].typ = CART_TYP_ROM; cart_conf[1].typ = CART_TYP_ROM;
     if (errors == err0) $display("ok   %s", what);
 endtask
@@ -583,6 +658,8 @@ initial begin
     check_rom_areas("ROM A of 5.25 MB beside ROM B, ROM A of 17 MB");
 
     check_msx_midi("MSX-MIDI cartridge in slot A, not in both");
+
+    check_mfrsd("MegaFlashROM SCC+ SD in slot A: flash of subslots 1 and 3");
 
     // --- SRAM in the machine definition (+pack2=<pack with an SRAM block>, e.g. FS-A1ST)
     begin

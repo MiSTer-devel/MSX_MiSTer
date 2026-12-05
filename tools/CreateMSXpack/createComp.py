@@ -184,6 +184,19 @@ def create_msx_config_header(config, outfile):
     data = struct.pack('BBBBBBBB', ord('M'), ord('S'), ord('x'), conf, ENGINE_FLAGS[engine], 0, 0, 0)
     outfile.write(data)
 
+def create_msx_config_id(machine_id, outfile, constants):
+    """
+    Writes the machine ID (name of its SRAM save file, up to 32 characters) as ID records:
+    type, offset of the first character, 6 characters (zero padded).
+    """
+    data = str(machine_id).encode('ascii', 'replace')
+    if len(data) > 32:
+        print(f"Machine ID '{machine_id}' cut to 32 characters")
+        data = data[:32]
+    for off in range(0, len(data), 6):
+        chunk = data[off:off + 6].ljust(6, b'\0')
+        outfile.write(struct.pack('BB6s', constants['conf']['ID'], off, chunk))
+
 def add_block_type_to_file(address, typ, params, outfile, constants):
     """
     Writes a one block configuration to the output file
@@ -583,6 +596,8 @@ def create_msx_config(config, file_name, path, files_with_sha1, constants, outpt
 
     try:
         create_msx_config_header(config, outfile)
+        # <id> of the XML, else the XML file name: SRAM save file of the machine
+        create_msx_config_id(config.get('id', (file_name, {}))[0], outfile, constants)
         # Devices with memory in a shared block go after the slots: the block must exist first
         devices = config.get('devices', [])
         create_msx_config_device([d for d in devices if 'shared_slot' not in d[1]], outfile, files_with_sha1, constants)

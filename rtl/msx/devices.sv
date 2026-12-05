@@ -68,7 +68,10 @@ module devices  #(parameter sysCLK)
     output                  ocm_slot1_mode,
     output [1:0]            ocm_slot2_mode,
     output                  ocm_ipl_en,             // OCM IPL ROM visible (before BIOS load)
-    output                  ocm_slot0_mode          // OCM: 1 = slot 0 expanded (1 without OCM)
+    output                  ocm_slot0_mode,         // OCM: 1 = slot 0 expanded (1 without OCM)
+    input  MSX::nvram_dev_t nvram_dev,              // SRAM save: RTC memory, Matsushita SRAM, S1985
+    output            [7:0] nvram_q,                // 1 clk after the address
+    output                  nvram_wr                // the CPU wrote one of them
 );
 
     MSX::video_t            video_bus_tms, video_bus_v99;
@@ -265,6 +268,12 @@ module devices  #(parameter sysCLK)
     // Turbo of the machine: OCM, Matsushita switched I/O (5.37 MHz) or CIEL (7.16 MHz)
     MSX::cpu_speed_t ocm_speed, matsushita_speed, ciel_speed;
     wire  [7:0] matsushita_data, ciel_turbo_data, s1985_data;
+    wire  [7:0] matsushita_nv_q, rtc_nv_q, s1985_nv_q;
+    wire        matsushita_nv_wr, rtc_nv_wr, s1985_nv_wr;
+    logic [1:0] nvram_sel_q;
+    always_ff @(posedge clock_bus.clk) nvram_sel_q <= nvram_dev.sel;
+    assign nvram_q  = nvram_sel_q == 2'd2 ? s1985_nv_q : nvram_sel_q == 2'd1 ? matsushita_nv_q : rtc_nv_q;
+    assign nvram_wr = matsushita_nv_wr || rtc_nv_wr || s1985_nv_wr;
     dev_matsushita dev_matsushita (
         .cpu_bus(cpu_bus),
         .io_device(io_device[DEV_MATSUSHITA]),
@@ -272,7 +281,12 @@ module devices  #(parameter sysCLK)
         .sram_init(sram_init),
         .firmware_sw(msx_user_config.firmware_sw),
         .data(matsushita_data),
-        .cpu_speed(matsushita_speed)
+        .cpu_speed(matsushita_speed),
+        .nv_addr(nvram_dev.addr),
+        .nv_we(nvram_dev.we && nvram_dev.sel == 2'd1),
+        .nv_din(nvram_dev.din),
+        .nv_q(matsushita_nv_q),
+        .nv_wr(matsushita_nv_wr)
     );
     dev_ciel_turbo dev_ciel_turbo (
         .cpu_bus(cpu_bus),
@@ -284,7 +298,12 @@ module devices  #(parameter sysCLK)
         .cpu_bus(cpu_bus),
         .io_device(io_device[DEV_S1985]),
         .sram_init(sram_init),
-        .data(s1985_data)
+        .data(s1985_data),
+        .nv_addr(nvram_dev.addr[3:0]),
+        .nv_we(nvram_dev.we && nvram_dev.sel == 2'd2),
+        .nv_din(nvram_dev.din),
+        .nv_q(s1985_nv_q),
+        .nv_wr(s1985_nv_wr)
     );
     assign cpu_speed = ocm_speed.en        ? ocm_speed        :
                        matsushita_speed.en ? matsushita_speed : ciel_speed;
@@ -324,7 +343,12 @@ module devices  #(parameter sysCLK)
         .io_device(io_device[DEV_RTC]),
         .rtc_time(rtc_time),
         .sram_init(sram_init),
-        .data(rtc_data)
+        .data(rtc_data),
+        .nv_addr(nvram_dev.addr[5:0]),
+        .nv_we(nvram_dev.we && nvram_dev.sel == 2'd0),
+        .nv_din(nvram_dev.din),
+        .nv_q(rtc_nv_q),
+        .nv_wr(rtc_nv_wr)
     );
 
     wire [7:0] psg_data;

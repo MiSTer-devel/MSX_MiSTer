@@ -43,7 +43,8 @@ module msx_slots (
     input                       ocm_slot0_mode,    // OCM: 0 = slot 0 primary (cmd 249), 1 otherwise
     output                      ocm_mmc_on,
     output                      psg_echo,           // Yamanooto: its PSG also on A0h-A1h
-    output                      sd_wait            // CPU wait: SD SPI busy (MegaSD, MFRSD)
+    output                      sd_wait,           // CPU wait: SD SPI busy (MegaSD, MFRSD)
+    output                [3:0] sram_wr            // CPU writes the SRAM of lookup_SRAM entry n (SRAM save)
 );
 
     memory_bus_if memory_bus_mappers();
@@ -142,6 +143,7 @@ module msx_slots (
     assign memory_bus.sram_cs = '0;
 
     assign memory_bus_mappers.q = memory_bus.q;
+    assign sram_wr = (~subslot_cs && memory_bus_mappers.sram_cs && ~memory_bus_mappers.rnw) ? 4'b0001 << active_block.ref_sram : 4'b0000;
 
     assign block_info.rom_size   = 25'(ram_blocks) << 13;
     assign block_info.sram_size  = sram_size;

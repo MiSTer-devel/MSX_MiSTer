@@ -47,6 +47,7 @@ Kořenový prvek `<msxConfig>`. Čísla mohou být desítková nebo hexadecimál
 | `<cpu_frequency>` | 0, 1, 2, 3 | takt Z80 po resetu: 0 = 3,58, 1 = 5,37, 2 = 10,7, 3 = 7,16 MHz. Všechny počítače používají `0`; turbo se přepíná za běhu zařízením (`MATSUSHITA`, `CIEL_TURBO`, `OCM_BOOT`, `S1990`) |
 | `<engine>` | `S3527`, `S1985`, `T7775`, `T7937`, `T9763`, `T9769` | MSX-Engine počítače (nepovinné, atribut `subtype` je jen informativní), bajt 4 hlavičky. Obvody Toshiba obsahují CMOS Z80: `OUT (C),0` zapíše FFh a SCF / CCF nemění příznak Y (bit 0). `T9769` navíc přidá jeden čekací stav ke každému přístupu na porty VDP 98h-9Bh (bit 1). Obvody Yamaha nic nemění. Neznámý název zpracování počítače zastaví |
 | `<device>` | název zařízení | I/O zařízení nejvyšší úrovně, viz 2.2 |
+| `<id>` | text, nejvýše 32 znaků | jméno souboru, do kterého se ukládá SRAM stroje (`saves/MSX/machine/<id>.sav`). Nepovinné: bez něj se použije jméno souboru XML. Záznamy ID jsou hned za hlavičkou |
 | `<kbd_layout>` | base64 | 512bajtová mapa kláves z [../CreateKeyMap/README.md](../CreateKeyMap/README.md), stane se záznamem KEYBOARD_LAYOUT. Každý současný počítač vkládá `key_map_eu.bin` |
 | `<primary slot="0..3">` | strom slotů | primární slot, viz 2.3 |
 
@@ -94,14 +95,14 @@ Potomci, každý nejvýše jednou na blok (kromě `<device>`, který se smí opa
 | `<memory>RAM</memory>` | `size` (bajty, výchozí = stránky x 16 kB), `pattern` (výplň, výchozí 1) | blok RAM. 4 MB se kóduje jako 0. `size="8192"` v bloku o jedné stránce: 8 kB v horní polovině stránky, dolní polovina nezapojená (Casio PV-7: E000-FFFF). Vzory výplně: 1 = FF, 2 = 00, 3/4/5 = pruhy jako po zapnutí DRAM (0 = „data z DDR“, pro RAM nepoužívat). Počítače používají 1-5 |
 | `<shared_memory>` | text `ROM` = jen pro čtení, cokoli jiného čtení/zápis; `slot`, `subslot`, `block` (zdroj), `offset`, `size` (bajty) | okno do paměti jiného bloku. Zdrojový blok už musí v packu existovat. `offset` a `size` se použijí v celých 16kB jednotkách (zaokrouhleno dolů) |
 | `<mapper>NAME</mapper>` | název z `mapper.json`; volitelný `param` 0-3 | záznam MAPPER. `param` používá `DRAM` (která 16kB stránka horních 64 kB RAM), `MSXDOS2` (registr banky: 0 6000-6FFF, 1 7FF0, 2 7FFE) a `PANASONIC` (1 = SRAM zrcadlená přes banky 80h-87h, FS-A1WX / WSX). Blok ROM bez mapperu je v jádře lineární (`MAPPER_OFFSET`) |
-| `<sram>SIZE</sram>` | bajty, násobek 1024, pod 256 kB | SRAM s baterií mapperu bloku: Panasonic (FS-A1ST 16384, FS-A1GT 32768, FS-A1WX / WSX 16384), National (FS-4600F 4096) a Halnote (HB-F1XDJ / XV 16384). Při každém nahrání packu se vyplní FFh, neukládá se |
+| `<sram>SIZE</sram>` | bajty, násobek 1024, pod 256 kB | SRAM s baterií mapperu bloku: Panasonic (FS-A1ST 16384, FS-A1GT 32768, FS-A1WX / WSX 16384), National (FS-4600F 4096) a Halnote (HB-F1XDJ / XV 16384). Jedna na počítač: je to SRAM počítače a ukládá se s ním; po nahrání packu má FFh, dokud se nenačte uložený stav |
 | `<cart>A</cart>` | `A`/`a`/`0` nebo `B`/`b`/`1` | označí blok jako slot cartridge A nebo B (záznam SLOT). Obvykle `<block start="0">` (všechny 4 stránky) |
 | `<device>NAME</device>` | `port` + `mask` (přidá záznam IO_DEVICE; maska je FF, když je zadán jen `port`), pojmenované parametry nebo surový `param` | zařízení vázané na tento blok (zařízení mapované do paměti nebo zařízení s mapperem): `MEM_MAPPER`, `WD2793`, `TC8566AF`, `OPM`, `YM2148`, `SCC`, ... |
 | `<ref to_block="n">DEVICE</ref>` nebo `MEMORY` | `to_block` 0-3 | `DEVICE`: tento blok také vybírá zařízení bloku `n` (registry FDC viditelné i ve stránce 2). `MEMORY`: zkopíruje paměť, mapper, parametr mapperu a offset bloku `n` |
 
 `REF_*` odkazují na blok ve **stejném slotu a podslotu** a odkazovaný blok musí být první.
 
-Počítač má nejvýše jedno `<sram>` (položka 3 lookup_SRAM). Paměť RTC, 2 kB SRAM zařízení `MATSUSHITA` a 16 bajtů `S1985` žádné `<sram>` nepotřebují, jsou v zařízení. Žádná z nich se neukládá; po nahrání packu mají všechny FFh.
+Počítač má nejvýše jedno `<sram>` (položka 3 lookup_SRAM). Paměť RTC, 2 kB SRAM zařízení `MATSUSHITA` a 16 bajtů `S1985` žádné `<sram>` nepotřebují, jsou v zařízení. Paměť RTC a SRAM Matsushita se ukládají s počítačem, bajty S1985 ne. Po nahrání packu mají všechny FFh, dokud se nenačte uložený stav.
 
 ### 2.5 Pravidla pro FDC
 
@@ -304,7 +305,8 @@ Hodnota položky OSD se převede na `cart_typ_t` v `rtl/msx_config.sv` a zavadě
 ### 5.1 Pack počítače (`MSx`)
 
 - Hlavička, 8 bajtů: `'M' 'S' 'x' conf engine 0 0 0`, kde `conf = cpu<<6 | (wait_count & 7)<<3 | (cpu_frequency & 7)` a `engine` bit 0 = CMOS Z80, bit 1 = čekací stav na portech VDP (z `<engine>`).
-- Záznamy mají 8 bajtů, první bajt je typ záznamu. Pořadí: zařízení nejvyšší úrovně bez `shared_slot`, všechny sloty `<primary>` v pořadí v XML, zařízení nejvyšší úrovně se `shared_slot`, rozložení klávesnice. Záznam END neexistuje: pack končí koncem souboru.
+- Záznamy mají 8 bajtů, první bajt je typ záznamu. Pořadí: záznamy ID, zařízení nejvyšší úrovně bez `shared_slot`, všechny sloty `<primary>` v pořadí v XML, zařízení nejvyšší úrovně se `shared_slot`, rozložení klávesnice. Záznam END neexistuje: pack končí koncem souboru.
+- ID: `05 offset c0 c1 c2 c3 c4 c5`, 6 znaků ID stroje od `offset`, doplněno nulami. Jádro starší než tento záznam se zastaví s NOT SUPPORTED CONF.
 - Záznam BLOCK: `00 addr type p0 p1 p2 p3 p4`, kde `addr = slot<<6 | subslot<<4 | start_page<<2 | (count-1)`.
 - Záznam DEVICE (nejvyšší úroveň): `01 dev_id port mask param size16k shared_ref shared_off`. Pokud je `size16k` > 0 a není `shared_ref`, následují data ROM. `shared_ref = 0x80 | slot<<4 | subslot<<2 | block`.
 - KEYBOARD_LAYOUT: `02 00 00 00 00 00 00 00` následovaný 512bajtovou tabulkou.

@@ -41,7 +41,7 @@ typedef enum logic [5:0] {MAPPER_NONE, MAPPER_OFFSET, MAPPER_ASCII16, MAPPER_RTY
                           MAPPER_HALNOTE,
                           MAPPER_UNUSED} mapper_typ_t;
 typedef enum logic [3:0] {BLOCK_RAM, BLOCK_ROM, BLOCK_SRAM, BLOCK_DEVICE, BLOCK_MAPPER, BLOCK_CART, BLOCK_REF_MEM, BLOCK_REF_DEV, BLOCK_IO_DEVICE, BLOCK_EXPANDER, BLOCK_REF_SHARED_MEM, BLOCK_FLASH} block_t;
-typedef enum logic [2:0] {CONF_BLOCK, CONF_DEVICE, CONF_LAYOUT, CONF_CARTRIGE, CONF_BLOCK_FW, CONF_UNUSED5, CONF_UNUSED6, CONF_END} conf_t;
+typedef enum logic [2:0] {CONF_BLOCK, CONF_DEVICE, CONF_LAYOUT, CONF_CARTRIGE, CONF_BLOCK_FW, CONF_ID, CONF_UNUSED6, CONF_END} conf_t;
 typedef enum logic [3:0] {ERR_NONE, ERR_BAD_MSX_CONF, ERR_NOT_SUPPORTED_CONF, ERR_NOT_SUPPORTED_BLOCK, ERR_BAD_MSX_FW_CONF, ERR_NOT_FW_CONF, ERR_DEVICE_MISSING, ERR_MISSING_SOURCE, ERR_NO_CRC_DB, ERR_NO_CRC_FOUND, ERR_NO_MEMORY, ERR_FDC_PRESENT, ERR_ROM_TOO_BIG} error_t;
 
 interface clock_bus_if(
@@ -498,9 +498,23 @@ package MSX;
     } lookup_SRAM_t;
 
     typedef struct packed {
+        logic [10:0] addr;
+        logic  [1:0] sel;       // 0 RTC, 1 Matsushita, 2 S1985
+        logic        we;
+        logic  [7:0] din;
+    } nvram_dev_t;              // nvram -> devices: memories of the machine devices (SRAM save)
+
+    typedef struct packed {
         logic        en;
         logic  [3:0] ref_ram;   // lookup_RAM entry of the main RAM
     } main_ram_t;              // memory_upload -> msx_slots (turbo R: mapper PANASONIC_RAM)
+
+    typedef struct packed {
+        logic        en;
+        logic [26:0] addr;      // system address of the memory
+        logic [22:0] lo;        // chip address of its first byte
+        logic [16:0] size;      // 8 kB units (as lookup_RAM)
+    } flash_area_t;             // memory_upload -> nvram: flash chip memory, [{cartridge, k}]
 
     typedef struct {
         cart_typ_t   typ;

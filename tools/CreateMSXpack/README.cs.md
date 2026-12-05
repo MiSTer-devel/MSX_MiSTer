@@ -372,6 +372,8 @@ a vlastní dumpy pak nemusí být v jedné složce.
 
 Oba nástroje vypíšou své volby s `--help`.
 
+Pack stroje nese jméno svého stroje (jméno souboru XML), pod kterým jádro ukládá SRAM stroje (`saves/MSX/machine/<jméno>.sav`). Jádro z doby před ukládáním SRAM takový pack nevezme (chyba NOT SUPPORTED CONF); packy a jádro používejte ze stejného vydání.
+
 ### Volby createComp.py
 
 ```

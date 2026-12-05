@@ -45,6 +45,12 @@ module memory_upload
     output MSX::msx_config_t    msx_config,
 
     output logic                load_sram,
+    input                       nv_wait,            // nvram saves first: do not start yet
+    output                      upload_pending,     // a load request waits in STATE_IDLE
+    output                      upload_busy,        // the machine is being rebuilt
+    output logic        [255:0] machine_id = '0,    // ID records of the machine pack, character i in [8*i +: 8]
+    output logic         [31:0] rom_crc[2],         // CRC32 of the ROM in slot A / B
+    output MSX::flash_area_t    flash_area[4],      // flash chip memory of the cartridges, [{cartridge, k}]
     output error_t              error,
     output logic                reset,
     output                      done,               // idle or stopped by an error (cfg_report)
@@ -61,6 +67,8 @@ module memory_upload
     // Stavový signál, který indikuje, že jsem v režimu upload. Resetujeme core a RAM přístup pro UPLOAD
     assign upload = state != STATE_IDLE || restart;
     assign done   = (state == STATE_IDLE && !restart) || state == STATE_STOP;
+    assign upload_pending = restart && state == STATE_IDLE;
+    assign upload_busy    = state != STATE_IDLE;
 
     // Řízení načítání dat
     logic [26:0] ioctl_size[5] = '{default: 27'd0};
@@ -217,6 +225,22 @@ module memory_upload
     (* ramstyle = "MLAB, no_rw_check" *) logic [44:0] ram_slots [16];   // read by msx_slots
     (* ramstyle = "MLAB, no_rw_check" *) logic [44:0] ram_main  [16];   // main RAM (turbo R)
     (* ramstyle = "MLAB, no_rw_check" *) logic [44:0] ram_fsm   [16];   // state machine
+    (* ramstyle = "MLAB, no_rw_check" *) logic [44:0] ram_flash [16];   // flash_area
+
+    // Flash cartridges: the lookup_RAM entry of each part of the chip (k 0: the whole chip, MFRSD
+    // subslot 1 from 10000h; k 1: MFRSD subslot 3 from 700000h), resolved into flash_area one
+    // entry per clk (the tables change only while loading).
+    logic  [3:0] fl_en = '0, fl_mf = '0;
+    logic  [3:0] fl_ref[4];
+    logic  [1:0] fl_n = '0;
+    wire  [44:0] fl_q = ram_flash[fl_ref[fl_n]];
+    always_ff @(posedge clk) begin
+        fl_n <= fl_n + 2'd1;
+        flash_area[fl_n].en   <= fl_en[fl_n];
+        flash_area[fl_n].addr <= fl_q[44:18];
+        flash_area[fl_n].size <= fl_q[17:1];
+        flash_area[fl_n].lo   <= fl_n[0] ? 23'h700000 : fl_mf[fl_n] ? 23'h010000 : 23'h000000;
+    end
 
     // state machine read ports
     logic [5:0] lay_ra0;
@@ -370,8 +394,9 @@ module memory_upload
                     set_offset          <= '0;
                     fix_offset          <= '0;
                     load_sram           <= '0;
-                    if (restart) begin                      // start the upload; the core stays in reset
+                    if (restart && !nv_wait) begin          // start the upload; the core stays in reset
                         restart         <= 1'b0;
+                        machine_id      <= '0;
                         state           <= STATE_CLEAN;
                         $display("DO STATE_CLEAN");
                     end else begin
@@ -391,6 +416,7 @@ module memory_upload
                     lay_d             = '0;
                     lay_d.offset_ram  = block_num[1:0];
                     lookup_SRAM[block_num[1:0]].size  <= '0;
+                    fl_en                             <= '0;
                     main_ram.en                       <= '0;
                     slot_expander[block_num & 3].en   <= '0;
                     slot_expander[block_num & 3].wo   <= '1;
@@ -538,6 +564,13 @@ module memory_upload
                                 state      <= STATE_READ_CONF;
                                 next_state <= STATE_LOAD_CONF;
                             end
+                        end
+                        CONF_ID: begin                      // 6 characters of the machine ID from conf[1]
+                            if (!fw_space)
+                                for (int k = 0; k < 6; k++)
+                                    if (int'(conf[1]) + k < 32) machine_id[8 * (conf[1] + k) +: 8] <= conf[2 + k];
+                            state      <= STATE_READ_CONF;
+                            next_state <= STATE_LOAD_CONF;
                         end
                         CONF_END: begin
                             ddr3_addr  <= save_addr;
@@ -894,6 +927,12 @@ module memory_upload
                     if (mapper != MAPPER_NONE) begin
                         lay_d.mapper       = mapper;
                         lay_d.mapper_param = mapper_param;
+                        if (fw_space && (mapper == MAPPER_ASCII16X || mapper == MAPPER_KUC || mapper == MAPPER_YAMANOOTO
+                                         || mapper == MAPPER_MFRSD1 || mapper == MAPPER_MFRSD3)) begin
+                            fl_en [{cart_id, mapper == MAPPER_MFRSD3}] <= 1'b1;
+                            fl_ref[{cart_id, mapper == MAPPER_MFRSD3}] <= lay_d.ref_ram;
+                            fl_mf [{cart_id, mapper == MAPPER_MFRSD3}] <= mapper == MAPPER_MFRSD1;
+                        end
                         if (mapper == MAPPER_PANASONIC_RAM) begin   // the RAM of this block (set by its RAM entry)
                             main_ram.en      <= 1'b1;
                             main_ram.ref_ram <= lay_q0.ref_ram;
@@ -1057,6 +1096,7 @@ module memory_upload
             ram_slots[ram_wa] <= ram_d;
             ram_main[ram_wa]  <= ram_d;
             ram_fsm[ram_wa]   <= ram_d;
+            ram_flash[ram_wa] <= ram_d;
         end
         // io_device command of this step, applied one clock later by the registers below
         dev_clr_q   <= dev_clr;
@@ -1097,6 +1137,9 @@ module memory_upload
             end
         end
     endgenerate
+
+    // CRC of the ROM for the SRAM save, taken as for the report (crc_en_q 10: result ready)
+    always_ff @(posedge clk) if (crc_en_q == 2'b10) rom_crc[cart_id] <= rom_crc32;
 
     wire [31:0] rom_crc32;
     CRC_32 CRC_32
