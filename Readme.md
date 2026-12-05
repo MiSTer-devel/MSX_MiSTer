@@ -113,7 +113,7 @@ With SDRAM, a 32 MB module is enough. The largest machine (1chipMSX) needs about
 | Reset | Reset of the machine. |
 | Reset & Detach ROM Cartridge | Clears the ROM cartridges in both slots and reloads. Not shown on the 1chipMSX. |
 | Reset and close OSD | Reset and leave the menu. |
-| SRAM Autosave | On (default) / Off: the SRAM that changed is saved when the OSD opens. Shown when the machine or a cartridge has SRAM, see [Saving SRAM](#saving-sram). |
+| SRAM Autosave | On (default) / Off: the SRAM that changed is saved when the OSD opens. Shown when the machine or a cartridge has SRAM or flash and the Main supports saving, see [Saving SRAM](#saving-sram). |
 | SRAM Save | Saves all SRAM at once and shows "SRAM saved". |
 
 1chipMSX has an extra block: CPU speed (Normal / Turbo, F11 toggles), CPU type (Z80 / R800 – only the R800 multiply instructions), Slot1, Slot2, Internal Mapper (2048 / 4096 KB), Joysticks Swap, Reset after Mount.
@@ -138,6 +138,9 @@ When a load fails, the OSD info line shows one of these. After any of them the m
 
 ## Saving SRAM
 
+> [!IMPORTANT]
+> **Saving needs a newer Main_MiSTer.** The support for it (`support/msx`) is not part of the official [Main_MiSTer](https://github.com/MiSTer-devel/Main_MiSTer) yet; it has to be accepted there first. Until then, and until your MiSTer is updated to a Main with this support, saving is not active: the core runs as before, nothing is saved or loaded, and the SRAM items do not appear in the OSD.
+
 The battery-backed memories and the flash of flash cartridges are saved on the SD card, one file per owner:
 
 | Owner | File | What is in it |
@@ -151,7 +154,6 @@ The battery-backed memories and the flash of flash cartridges are saved on the S
 - The files are created at the first save. The machine starts only after its files are loaded.
 - Flash is saved in 64 KB blocks: only the blocks the cartridge has written since it was loaded, plus the blocks already in the file. Flashing a whole MegaFlashROM makes the file (and every later save of it) up to 8 MB.
 - The SRAM is saved when the OSD opens (SRAM Autosave), with SRAM Save, and before a new ROM, cartridge type or machine is loaded. Switching the MiSTer off without opening the OSD loses the changes since the last save.
-- **Needs a Main_MiSTer with MSX SRAM support** (`support/msx`). With a Main without it the core runs as before and nothing is saved.
 
 ## Supported Hardware Components
 The core includes the following hardware modules:
@@ -198,9 +200,9 @@ Cartridge ROMs are assigned to a mapper by the CRC32 database (`vampier.db`, bui
 | `ASCII8SRAM2`, `ASCII8SRAM8` | ASCII 8 KB mapper with 2 / 8 KB SRAM |
 | `ASCII16` | ASCII 16 KB mapper |
 | `ASCII16SRAM2`, `ASCII16SRAM8` | ASCII 16 KB mapper with 2 / 8 KB SRAM |
-| `ASCII16-X` | [ASCII16-X](https://www.grauw.nl/projects/ascii-x/ascii16-x/) mapper with an 8 MB flash ROM (changes are not saved) |
-| `KonamiUltimateCollection` | Konami Ultimate Collection: Konami and Konami SCC mapper with an offset register, SCC/SCC+ and a DAC on an 8 MB flash ROM (changes are not saved) |
-| `YAMANOOTO` | Yamanooto (Konami Neo-Ultimate Collection): Konami SCC and Konami4 mapper with an offset register, SCC/SCC+ and a second PSG at ports 10h-11h on an 8 MB flash ROM (changes are not saved) |
+| `ASCII16-X` | [ASCII16-X](https://www.grauw.nl/projects/ascii-x/ascii16-x/) mapper with an 8 MB flash ROM (changes are saved, see [Saving SRAM](#saving-sram)) |
+| `KonamiUltimateCollection` | Konami Ultimate Collection: Konami and Konami SCC mapper with an offset register, SCC/SCC+ and a DAC on an 8 MB flash ROM (changes are saved, see [Saving SRAM](#saving-sram)) |
+| `YAMANOOTO` | Yamanooto (Konami Neo-Ultimate Collection): Konami SCC and Konami4 mapper with an offset register, SCC/SCC+ and a second PSG at ports 10h-11h on an 8 MB flash ROM (changes are saved, see [Saving SRAM](#saving-sram)) |
 | `NEO-8`, `NEO-16` | NEO-8 (six 8 KB banks) and NEO-16 (three 16 KB banks) mappers with 12-bit bank numbers, ROMs up to 16 MB |
 | `R-Type` | R-Type mapper |
 | `Wizardry` | Wizardry (ASCII 8 KB variant with SRAM) |
@@ -233,7 +235,7 @@ The OSD offers the following types in **Slot1** and **Slot2**:
 | MegaSCC+ 2MB | 2 only | ESE MegaSCC+ |
 | MegaRAM ASCII-8K 1MB | 2 only | ESE [MegaRAM](https://www.msx.org/wiki/MegaRAM) |
 | MegaRAM ASCII-16K 2MB | 2 only | ESE MegaRAM |
-| MegaFlashROM SCC+ SD | 1 only | [MegaFlashROM SCC+ SD](https://www.msx.org/wiki/MegaFlashROM_SCC%2B_SD); needs `mfrsd.ROM` (8 MB image) in the FW pack; SD card via **Load SD card** (VHD); flash writes are not saved |
+| MegaFlashROM SCC+ SD | 1 only | [MegaFlashROM SCC+ SD](https://www.msx.org/wiki/MegaFlashROM_SCC%2B_SD); needs `mfrsd.ROM` (8 MB image) in the FW pack; SD card via **Load SD card** (VHD); flash writes are saved in `MFRSD_A.sav`, see [Saving SRAM](#saving-sram) |
 | Game Master 2 | 1 only | [Konami Game Master 2](https://www.msx.org/wiki/Konami_Game_Master_2); needs `GM2.ROM` in the FW pack; 8 KB SRAM, saved |
 | MoonSound | 1, 2 | [MoonSound](https://www.msx.org/wiki/MoonSound) (OPL4); needs `yrw801.rom` in the FW pack; only one MoonSound at a time; 4 MB SDRAM; not available on the 1chipMSX |
 | MSX-MIDI | 1, 2 | MSX-MIDI interface without a ROM (like the MIDI Interface 3), I/O ports E8h–EFh; the slot itself stays empty; only one at a time; not available on the 1chipMSX |
@@ -256,7 +258,7 @@ The core integrates with MiSTerFPGA and supports the following features provided
 - `SDRAM support` – optional; needed for the bigger machines and cartridges, see [Without the SDRAM module](#without-the-sdram-module)
 
 ## Known Limitations
-- **Flash and SRAM are saved only with a Main_MiSTer with MSX SRAM support**, see [Saving SRAM](#saving-sram). Without it, flash writes (MegaFlashROM, ASCII16-X, Konami Ultimate Collection, Yamanooto) are lost on every load.
+- **Saving SRAM and flash is not active yet:** it needs support in Main_MiSTer that is not in the official Main yet, see [Saving SRAM](#saving-sram). Until then the SRAM and flash writes (MegaFlashROM, ASCII16-X, Konami Ultimate Collection, Yamanooto) are lost on every load.
 - **Disks:** only raw `.DSK` images (720K, 640K, 360K, 320K); no 40-track, 1.44 MB, XSA, D88, HFE or DMK. The FDC cartridge works only in slot 1 and only in machines without an FDC; there is no TC8566AF cartridge.
 - **Tape:** playback only, no saving.
 - **R800:** the R800 of the turbo R is paced to the speed of a real one (page breaks, internal ROM and external slots, I/O, multiplication, DRAM refresh and the spacing of VDP accesses as in openMSX). Code that only works in the registers is 7 to 26 % slower than on a real R800. Its undocumented behaviour (flag bits 3 and 5, SLL, DD / FD in front of a plain instruction) is that of the Z80. No turbo R microphone.

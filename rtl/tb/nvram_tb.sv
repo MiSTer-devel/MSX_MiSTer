@@ -26,6 +26,7 @@ module nvram_tb;
     wire   [2:0] present;
     wire  [15:0] sectors[3];
     logic        ack_wr = 0, hello = 0;
+    wire         hps_ok;
     logic  [7:0] ack_gen = 0;
     wire  [26:0] ram_addr;
     wire         ram_req, ram_rnw;
@@ -43,7 +44,7 @@ module nvram_tb;
     nvram #(.CLK_HZ(CLK_HZ)) dut (
         .clk, .lookup_SRAM, .rtc_en, .matsu_en, .s1985_en, .upload_busy, .upload_pending, .upload_ok,
         .load_sram, .hold, .pause, .saved, .save_all, .save_dirty, .sram_wr, .dev_wr, .gen, .present,
-        .sectors, .ack_wr, .ack_gen, .hello, .flash_area, .fl_we, .fl_addr, .nv_dev(nv), .ram_addr, .ram_req, .ram_rnw, .ram_ready,
+        .sectors, .ack_wr, .ack_gen, .hello, .hps_ok, .flash_area, .fl_we, .fl_addr, .nv_dev(nv), .ram_addr, .ram_req, .ram_rnw, .ram_ready,
         .ram_dout, .ram_din, .dev_addr, .dev_sel, .dev_we, .dev_din, .dev_q);
 
     // ---------------- memory ----------------
@@ -260,9 +261,12 @@ module nvram_tb;
             check($sformatf("no HPS: second upload held %0d clk", clks), clks < 5);
             fill_mem(MBASE, 16384, 9); pulse(3); pulse(5); repeat (2000) @(posedge clk);
             check("no HPS: nothing saved", wr_cnt[0] == 0 && wr_cnt[1] == 0 && wr_cnt[2] == 0);
+            check("no HPS: hps_ok 0 (SRAM items hidden)", !hps_ok);
         end else begin
             // 1: power-up, the HPS says hello before the first upload; image A exists
+            check("before hello: hps_ok 0", !hps_ok);
             hello <= 1; @(posedge clk); hello <= 0;
+            @(posedge clk); check("after hello: hps_ok 1", hps_ok);
             pulse_load(); wait_hold_low(2000000, clks);
             check($sformatf("upload 1: held %0d clk, gen %0d, A loaded (%0d bad), machine untouched", clks, gen, mem_bad(ABASE, 8192, 1)),
                   gen == 8'd1 && mem_bad(ABASE, 8192, 1) == 0 && mem_bad(MBASE, 16384, -1) == 0 && rd_cnt[0] == 0 && rd_cnt[2] == 0);

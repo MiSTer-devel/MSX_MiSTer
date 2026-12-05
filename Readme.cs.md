@@ -113,7 +113,7 @@ Se SDRAM stačí modul 32 MB. Největší stroj (1chipMSX) potřebuje asi 8 MB, 
 | Reset | Reset stroje. |
 | Reset & Detach ROM Cartridge | Vyprázdní ROM cartridge v obou slotech a znovu načte. Na 1chipMSX se nezobrazuje. |
 | Reset and close OSD | Reset a zavření menu. |
-| SRAM Autosave | On (výchozí) / Off: SRAM, která se změnila, se uloží při otevření OSD. Zobrazí se, má-li stroj nebo cartridge SRAM, viz [Ukládání SRAM](#ukládání-sram). |
+| SRAM Autosave | On (výchozí) / Off: SRAM, která se změnila, se uloží při otevření OSD. Zobrazí se, má-li stroj nebo cartridge SRAM nebo flash a Main ukládání podporuje, viz [Ukládání SRAM](#ukládání-sram). |
 | SRAM Save | Uloží hned všechnu SRAM a ukáže „SRAM saved“. |
 
 1chipMSX má navíc blok: CPU speed (Normal / Turbo, přepíná F11), CPU type (Z80 / R800 – jen násobicí instrukce R800), Slot1, Slot2, Internal Mapper (2048 / 4096 KB), Joysticks Swap, Reset after Mount.
@@ -138,6 +138,9 @@ Když načtení selže, informační řádek OSD zobrazí jedno z těchto hláš
 
 ## Ukládání SRAM
 
+> [!IMPORTANT]
+> **Ukládání potřebuje novější Main_MiSTer.** Podpora pro něj (`support/msx`) zatím není součástí oficiálního [Main_MiSTer](https://github.com/MiSTer-devel/Main_MiSTer); nejdřív ji tam musí přijmout. Do té doby, a dokud váš MiSTer nebude mít Main s touto podporou, není ukládání aktivní: jádro běží jako dřív, nic se neukládá ani nenačítá a položky SRAM se v OSD nezobrazí.
+
 Paměti zálohované baterií a obsah flash v cartridge se ukládají na SD kartu, jeden soubor pro každého majitele:
 
 | Majitel | Soubor | Co je v něm |
@@ -151,7 +154,6 @@ Paměti zálohované baterií a obsah flash v cartridge se ukládají na SD kart
 - Soubory vzniknou při prvním uložení. Stroj se spustí až po načtení svých souborů.
 - Flash se ukládá po 64 KB blocích: jen bloky, do kterých cartridge od nahrání zapsala, a bloky, které už v souboru jsou. Přeflashovaná celá MegaFlashROM udělá soubor (a každé další uložení) až 8 MB.
 - SRAM se ukládá při otevření OSD (SRAM Autosave), položkou SRAM Save a před nahráním nové ROM, typu cartridge nebo stroje. Vypnutí MiSTeru bez otevření OSD ztratí změny od posledního uložení.
-- **Potřebuje Main_MiSTer s podporou ukládání SRAM pro MSX** (`support/msx`). S Mainem bez ní jádro běží jako dřív a nic se neukládá.
 
 ## Podporované hardwarové součásti
 Jádro obsahuje tyto hardwarové moduly:
@@ -198,9 +200,9 @@ ROM cartridge se k mapperu přiřazují podle databáze CRC32 (`vampier.db`, vyt
 | `ASCII8SRAM2`, `ASCII8SRAM8` | mapper ASCII 8 KB se 2 / 8 KB SRAM |
 | `ASCII16` | mapper ASCII 16 KB |
 | `ASCII16SRAM2`, `ASCII16SRAM8` | mapper ASCII 16 KB se 2 / 8 KB SRAM |
-| `ASCII16-X` | mapper [ASCII16-X](https://www.grauw.nl/projects/ascii-x/ascii16-x/) s 8 MB flash ROM (změny se neukládají) |
-| `KonamiUltimateCollection` | Konami Ultimate Collection: mapper Konami a Konami SCC s registrem offsetu, SCC/SCC+ a DAC na 8 MB flash ROM (změny se neukládají) |
-| `YAMANOOTO` | Yamanooto (Konami Neo-Ultimate Collection): mapper Konami SCC a Konami4 s registrem offsetu, SCC/SCC+ a druhým PSG na portech 10h–11h na 8 MB flash ROM (změny se neukládají) |
+| `ASCII16-X` | mapper [ASCII16-X](https://www.grauw.nl/projects/ascii-x/ascii16-x/) s 8 MB flash ROM (změny se ukládají, viz [Ukládání SRAM](#ukládání-sram)) |
+| `KonamiUltimateCollection` | Konami Ultimate Collection: mapper Konami a Konami SCC s registrem offsetu, SCC/SCC+ a DAC na 8 MB flash ROM (změny se ukládají, viz [Ukládání SRAM](#ukládání-sram)) |
+| `YAMANOOTO` | Yamanooto (Konami Neo-Ultimate Collection): mapper Konami SCC a Konami4 s registrem offsetu, SCC/SCC+ a druhým PSG na portech 10h–11h na 8 MB flash ROM (změny se ukládají, viz [Ukládání SRAM](#ukládání-sram)) |
 | `NEO-8`, `NEO-16` | mappery NEO-8 (šest bank 8 KB) a NEO-16 (tři banky 16 KB) s 12bitovým číslem banky, ROM do 16 MB |
 | `R-Type` | mapper R-Type |
 | `Wizardry` | Wizardry (varianta ASCII 8 KB s SRAM) |
@@ -233,7 +235,7 @@ OSD nabízí v **Slot1** a **Slot2** tyto typy:
 | MegaSCC+ 2MB | jen 2 | ESE MegaSCC+ |
 | MegaRAM ASCII-8K 1MB | jen 2 | ESE [MegaRAM](https://www.msx.org/wiki/MegaRAM) |
 | MegaRAM ASCII-16K 2MB | jen 2 | ESE MegaRAM |
-| MegaFlashROM SCC+ SD | jen 1 | [MegaFlashROM SCC+ SD](https://www.msx.org/wiki/MegaFlashROM_SCC%2B_SD); potřebuje `mfrsd.ROM` (obraz 8 MB) v FW balíčku; SD karta přes **Load SD card** (VHD); zápisy do flash se neukládají |
+| MegaFlashROM SCC+ SD | jen 1 | [MegaFlashROM SCC+ SD](https://www.msx.org/wiki/MegaFlashROM_SCC%2B_SD); potřebuje `mfrsd.ROM` (obraz 8 MB) v FW balíčku; SD karta přes **Load SD card** (VHD); zápisy do flash se ukládají do `MFRSD_A.sav`, viz [Ukládání SRAM](#ukládání-sram) |
 | Game Master 2 | jen 1 | [Konami Game Master 2](https://www.msx.org/wiki/Konami_Game_Master_2); potřebuje `GM2.ROM` v FW balíčku; 8 KB SRAM, ukládá se |
 | MoonSound | 1, 2 | [MoonSound](https://www.msx.org/wiki/MoonSound) (OPL4); potřebuje `yrw801.rom` v FW balíčku; jen jeden MoonSound najednou; 4 MB SDRAM; na 1chipMSX není k dispozici |
 | MSX-MIDI | 1, 2 | Rozhraní MSX-MIDI bez ROM (jako MIDI Interface 3), I/O porty E8h–EFh; slot sám zůstává prázdný; jen jedno najednou; na 1chipMSX není k dispozici |
@@ -256,7 +258,7 @@ Jádro se integruje s MiSTerFPGA a podporuje tyto funkce platformy:
 - `Podpora SDRAM` – volitelná; potřebují ji větší stroje a cartridge, viz [Bez modulu SDRAM](#bez-modulu-sdram)
 
 ## Známá omezení
-- **Flash a SRAM se ukládají jen s Main_MiSTer s podporou ukládání SRAM pro MSX**, viz [Ukládání SRAM](#ukládání-sram). Bez ní se zápisy do flash (MegaFlashROM, ASCII16-X, Konami Ultimate Collection, Yamanooto) při každém načtení ztratí.
+- **Ukládání SRAM a flash zatím není aktivní:** potřebuje podporu v Main_MiSTer, která zatím není v oficiálním Mainu, viz [Ukládání SRAM](#ukládání-sram). Do té doby se zápisy do SRAM a flash (MegaFlashROM, ASCII16-X, Konami Ultimate Collection, Yamanooto) při každém načtení ztratí.
 - **Disky:** jen surové obrazy `.DSK` (720K, 640K, 360K, 320K); žádné 40stopé, 1,44 MB, XSA, D88, HFE ani DMK. Cartridge FDC funguje jen ve slotu 1 a jen na strojích bez FDC; cartridge s TC8566AF neexistuje.
 - **Páska:** jen přehrávání, žádné ukládání.
 - **R800:** R800 u turbo R běží rychlostí skutečného čipu (zlom stránky, vnitřní ROM a externí sloty, I/O, násobení, refresh DRAM a odstup přístupů k VDP jako v openMSX). Kód, který pracuje jen v registrech, je o 7 až 26 % pomalejší než na skutečném R800. Nedokumentované chování (bity příznaků 3 a 5, SLL, DD / FD před běžnou instrukcí) má jako Z80. Chybí mikrofon turbo R.

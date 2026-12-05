@@ -58,6 +58,7 @@ module nvram #(parameter int CLK_HZ = 21_477_270)
     input                       ack_wr,
     input                 [7:0] ack_gen,
     input                       hello,
+    output                      hps_ok,             // the HPS said hello: it saves the images
 
     block_device_if.device_mp   nv_dev[3],
 
@@ -183,6 +184,7 @@ module nvram #(parameter int CLK_HZ = 21_477_270)
     logic  [2:0] dirty = '0;
     logic        valid = 1'b0;     // the images of gen are mounted and loaded
     logic        main_seen = 1'b0;
+    assign hps_ok = main_seen;
     logic  [7:0] last_ack = 8'hFF;
     logic [26:0] timer;
     logic  [2:0] img_ok = '0;

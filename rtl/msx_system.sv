@@ -128,7 +128,7 @@ wire         nvram_wr;
 wire   [2:0] nv_present;
 wire  [15:0] nv_sectors[3];
 wire   [7:0] nv_gen, nv_ack_gen;
-wire         nv_ack_wr, nv_hello, nv_upload_ok, nv_hold, nv_pause, nv_saved;
+wire         nv_ack_wr, nv_hello, nv_hps_ok, nv_upload_ok, nv_hold, nv_pause, nv_saved;
 wire  [10:0] nv_dev_addr;
 wire   [1:0] nv_dev_sel;
 wire         nv_dev_we;
@@ -149,7 +149,7 @@ assign status_menumask[1]     = ROM_A_load_hide || io_device[DEV_OCM_BOOT][0].en
 assign status_menumask[2]     = ROM_B_load_hide || io_device[DEV_OCM_BOOT][0].enable;
 assign status_menumask[3]     = io_device[DEV_OCM_BOOT][0].enable;
 assign status_menumask[9:4]   = msx_config.fdd[5:0];
-assign status_menumask[10]    = nv_present == 3'd0;                       // no SRAM to save
+assign status_menumask[10]    = nv_present == 3'd0 || !nv_hps_ok;         // no SRAM to save, or a Main that cannot
 assign status_menumask[11]    = msx_user_config.cas_audio_src == CAS_AUDIO_ADC || io_device[DEV_OCM_BOOT][0].enable;   // no CAS file (OCM: no tape)
 assign status_menumask[12]    = io_device[DEV_S1990][0].enable || io_device[DEV_MATSUSHITA][0].enable;    // firmware switch
 assign status_menumask[15:13] = '0;
@@ -445,6 +445,7 @@ nvram #(.CLK_HZ(sysCLK)) nvram
    .ack_wr(nv_ack_wr),
    .ack_gen(nv_ack_gen),
    .hello(nv_hello),
+   .hps_ok(nv_hps_ok),
    .nv_dev(block_device_NV),
    .ram_addr(backup_ram_addr),
    .ram_req(backup_ram_req),

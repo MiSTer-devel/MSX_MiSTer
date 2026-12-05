@@ -1369,6 +1369,7 @@ initial begin
     $display("OSD: Mount Drive 1 %0s, Mount Drive 2 %0s (menu mask %04h)",
              status_menumask[4] ? "on" : "off", status_menumask[5] ? "on" : "off", status_menumask);
     if (!no_disk && !status_menumask[4]) begin errors++; $display("FAIL disk given, but Mount Drive 1 hidden in the OSD"); end
+    if (!nv_main && !status_menumask[10]) begin errors++; $display("FAIL SRAM Save shown in the OSD, but Main did not say hello"); end
     if (sys.io_device[DEV_S1990][0].enable)
         $display("turbo R: S1990 E5 writes %0d, A7 writes %0d, main RAM via main_cs: %0d reads, %0d writes", s1990_wr, a7_wr, main_rd, main_wr);
 
