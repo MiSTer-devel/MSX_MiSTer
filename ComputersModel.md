@@ -375,7 +375,7 @@ Notes on the tables:
 | [CX11](https://www.msx.org/wiki/Yamaha_CX11) | MSX1 (V9938) | Japanese music MSX1 with a V9938 and the SFG-01 FM unit. | V9938, 32 KB RAM, SFG-01 (OPM + YM2148 MIDI) |
 | [CX5F](https://www.msx.org/wiki/Yamaha_CX5F) | MSX1 | Japanese music computer with the built-in SFG-01. | 32 KB RAM, SFG-01 (OPM + YM2148 MIDI) |
 | [CX5M](https://www.msx.org/wiki/Yamaha_CX5M) | MSX1 | International synthesizer MSX1 with the built-in SFG-01. | 32 KB RAM, SFG-01 (OPM + YM2148 MIDI) |
-| [CX5MII](https://www.msx.org/wiki/Yamaha_CX5MII) | MSX1 (V9938) | CX5M successor: MSX1 with a V9938 and the SFG-05. | V9938, 64 KB RAM, SFG-05 (OPM + YM2148 MIDI), 80-column sub ROM, FM Voicing Program II |
+| [CX5MII](https://www.msx.org/wiki/Yamaha_CX5MII) | MSX1 (V9938) | CX5M successor: MSX1 with a V9938 and the SFG-05. | V9938, 64 KB mapper, SFG-05 (OPM + YM2148 MIDI), 80-column sub ROM, FM Voicing Program II |
 | [CX5MII/128](https://www.msx.org/wiki/Yamaha_CX5MII) † | MSX1 (V9938) | CX5MII with 128 KB RAM. | V9938, 128 KB mapper, SFG-05, sub ROM, FM Voicing Program II |
 | [CX5MU](https://www.msx.org/wiki/Yamaha_CX5M) † | MSX1 | US version of the CX5M with its own BIOS. | 32 KB RAM, SFG-01 (OPM + YM2148 MIDI) |
 | [CX7/128](https://www.msx.org/wiki/Yamaha_CX7/128) | MSX2 | Music computer like the CX7M/128, but without the SFG-05. | 128 KB mapper, RTC, 3 cartridge slots (2 in the core) |

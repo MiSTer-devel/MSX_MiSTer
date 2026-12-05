@@ -375,7 +375,7 @@ Poznámky k tabulkám:
 | [CX11](https://www.msx.org/wiki/Yamaha_CX11) | MSX1 (V9938) | Japonský hudební MSX1 s V9938 a FM jednotkou SFG-01. | V9938, 32 KB RAM, SFG-01 (OPM + MIDI YM2148) |
 | [CX5F](https://www.msx.org/wiki/Yamaha_CX5F) | MSX1 | Japonský hudební počítač s vestavěnou SFG-01. | 32 KB RAM, SFG-01 (OPM + MIDI YM2148) |
 | [CX5M](https://www.msx.org/wiki/Yamaha_CX5M) | MSX1 | Mezinárodní syntezátorový MSX1 s vestavěnou SFG-01. | 32 KB RAM, SFG-01 (OPM + MIDI YM2148) |
-| [CX5MII](https://www.msx.org/wiki/Yamaha_CX5MII) | MSX1 (V9938) | Nástupce CX5M: MSX1 s V9938 a SFG-05. | V9938, 64 KB RAM, SFG-05 (OPM + MIDI YM2148), sub ROM pro 80 sloupců, FM Voicing Program II |
+| [CX5MII](https://www.msx.org/wiki/Yamaha_CX5MII) | MSX1 (V9938) | Nástupce CX5M: MSX1 s V9938 a SFG-05. | V9938, mapper 64 KB, SFG-05 (OPM + MIDI YM2148), sub ROM pro 80 sloupců, FM Voicing Program II |
 | [CX5MII/128](https://www.msx.org/wiki/Yamaha_CX5MII) † | MSX1 (V9938) | CX5MII se 128 KB RAM. | V9938, mapper 128 KB, SFG-05, sub ROM, FM Voicing Program II |
 | [CX5MU](https://www.msx.org/wiki/Yamaha_CX5M) † | MSX1 | Americká verze CX5M s vlastním BIOSem. | 32 KB RAM, SFG-01 (OPM + MIDI YM2148) |
 | [CX7/128](https://www.msx.org/wiki/Yamaha_CX7/128) | MSX2 | Hudební počítač jako CX7M/128, ale bez SFG-05. | mapper 128 KB, RTC, 3 sloty pro cartridge (v jádře 2) |
