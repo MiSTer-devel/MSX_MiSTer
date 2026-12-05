@@ -1,7 +1,7 @@
-// mapper_megaram (ESE MegaSCC+ / MegaRAM, OCM internal slots) against megaram.vhd of
-// MSX-old_MiSTer: SCC-I banks and RAM write modes (BFFE bit 4), ASCII-16K banks with write
+// mapper_megaram (ESE MegaSCC+ / MegaRAM, OCM internal slots) against megaram.vhd rev. 3.01 of
+// OCM-PLD 3.9.2: SCC-I banks and RAM write modes (BFFE bit 4), ASCII-16K banks with write
 // enable (bit 7) and A20 (bit 6), SCC sound in SCC / SCC+ mode, RAM address limited to the
-// block (1 MB MegaSCC+ 1MB) and to 1 MB for the OCM slot 1.
+// block (1 MB MegaSCC+ 1MB), 2 MB OCM slot 1, Extended MegaROM Reading of slot 2 (4 MB).
 // Run: wsl.exe -- bash rtl/msx/msx_slots/tb/run_megaram.sh      (OLD=<git rev>: old megaram.sv)
 module megaram_tb;
 
@@ -14,9 +14,10 @@ MSX::mapper_out_t out;
 MSX::device_bus_t device_out;
 logic             slot1_mode = 1'b1;          // internal SCC-I
 logic       [1:0] slot2_mode = 2'b10;         // SCC-I
+logic             xmr = 1'b0;                 // Extended MegaROM Reading
 
 mapper_megaram dut (.cpu_bus(cpu_bus), .out(out), .block_info(block_info), .device_out(device_out),
-                    .ocm_slot1_mode(slot1_mode), .ocm_slot2_mode(slot2_mode));
+                    .ocm_slot1_mode(slot1_mode), .ocm_slot2_mode(slot2_mode), .ocm_xmr(xmr));
 
 logic [15:0] addr = '0;
 logic  [7:0] dbo = '0;
@@ -122,10 +123,13 @@ initial begin
     expect_scc("SCC+ mode B800", 16'hB800, 1'b1);
     write(16'hBFFE, 8'h00);
 
-    // ---- OCM slot 1 has 1 MB (emsx_top Scc1Adr)
+    // ---- OCM slot 1 has 2 MB (OCM-PLD 3.9.2 emsx_top Scc1Adr(20))
     set_block(MAPPER_MEGARAM, 1'b0, 2 * 1024 * 1024);
     write(16'h5000, 8'h85);
-    expect_ram("slot 1 bank 85 -> 05 (1 MB)", 16'h4010, 1'b0, 27'h05 * 27'h2000 + 27'h0010);
+    expect_ram("slot 1 bank 85 (2 MB)", 16'h4010, 1'b0, 27'h85 * 27'h2000 + 27'h0010);
+    xmr = 1'b1;                                          // slot 1 has no extended reading
+    expect_ram("slot 1 bank 85 with xmr", 16'h4010, 1'b0, 27'h85 * 27'h2000 + 27'h0010);
+    xmr = 1'b0;
 
     // ---- MegaSCC+ 1MB cartridge: bank 81 wraps inside the 1 MB block
     set_block(MAPPER_MEGASCC, 1'b0, 1024 * 1024);
@@ -141,6 +145,31 @@ initial begin
     expect_ram("ASCII16 bank 3 write", 16'h4004, 1'b1, 27'h3 * 27'h4000 + 27'h0004);
     expect_ram("ASCII16 bank 5 + A20", 16'h9000, 1'b0, 27'h100000 + 27'h5 * 27'h4000 + 27'h1000);
     expect_no_write("ASCII16 read-only bank", 16'h9000);
+
+    // ---- Extended MegaROM Reading (OCM-PLD 3.9.2 megaram.vhd rev. 3.01, smart command 89),
+    //      slot 2 of 4 MB: bit 7 of a bank reads the upper 2 MB (ESE-SCC1); a write with bit 7
+    //      set in any bank 0/2/3 goes to the lower 2 MB
+    set_block(MAPPER_MEGARAM, 1'b1, 4 * 1024 * 1024);
+    write(16'h6000, 8'hC3);                              // bit 7, bit 6 (A20), bank 3
+    write(16'h7000, 8'h45);                              // bit 6, bank 5
+    expect_ram("ASCII16 bit 7 without xmr", 16'h4010, 1'b0, 27'h100000 + 27'h3 * 27'h4000 + 27'h0010);
+    xmr = 1'b1;
+    expect_ram("ASCII16 xmr read upper half", 16'h4010, 1'b0, 27'h300000 + 27'h3 * 27'h4000 + 27'h0010);
+    expect_ram("ASCII16 xmr write lower half", 16'h4010, 1'b1, 27'h100000 + 27'h3 * 27'h4000 + 27'h0010);
+    expect_ram("ASCII16 xmr 8000 bank without bit 7", 16'h8010, 1'b0, 27'h100000 + 27'h5 * 27'h4000 + 27'h0010);
+    write(16'h6000, 8'h03);
+    write(16'h7000, 8'h85);
+    expect_ram("ASCII16 xmr 8000 bit 7", 16'hA010, 1'b0, 27'h200000 + 27'h5 * 27'h4000 + 27'h2010);
+    expect_ram("ASCII16 xmr 4000 without bit 7", 16'h4010, 1'b0, 27'h3 * 27'h4000 + 27'h0010);
+    expect_ram("ASCII16 xmr write 8000", 16'h8010, 1'b1, 27'h5 * 27'h4000 + 27'h0010);
+    slot2_mode = 2'b01;                                  // ASCII-8K: bit 7 = A20 with xmr
+    write(16'h6000, 8'h85);
+    write(16'h7000, 8'h06);
+    expect_ram("ASCII8 xmr read bit 7", 16'h4010, 1'b0, 27'h100000 + 27'h05 * 27'h2000 + 27'h0010);
+    expect_ram("ASCII8 xmr write bit 7", 16'h4010, 1'b1, 27'h05 * 27'h2000 + 27'h0010);
+    xmr = 1'b0;
+    expect_ram("ASCII8 bit 7 without xmr", 16'h4010, 1'b0, 27'h05 * 27'h2000 + 27'h0010);
+    slot2_mode = 2'b10;
 
     if (errors == 0) $display("PASS megaram_tb");
     else             $display("FAILED megaram_tb: %0d errors", errors);

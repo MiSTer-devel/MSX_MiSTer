@@ -39,7 +39,10 @@
 //
 
 
-// OCM (1chipMSX) system device, after OCM-PLD swioports.vhd (MSX-old_MiSTer):
+// OCM (1chipMSX) system device, after OCM-PLD swioports.vhd (MSX-old_MiSTer), reporting
+// switched I/O Revision 12 of OCM-PLD 3.9.2 (dynamic port 4Bh, LastRst_ack, commands 88/89,
+// 126, 250 as Rev 12); not accepted (41h reads FFh): Extra-Mapper, linear slots, BIOS reload,
+// VDP and video options, LEDs.
 // - IPL phase: from reset until the first write to PPI port A8h (ipl_en, OCM ff_ldbios_n);
 // - switched I/O ports 40h-4Fh, ID 212 (1chipMSX) and ID 008 (5.37 MHz turbo);
 // - virtual DIP-SW (ff_dip_req, OCM order: 0 turbo, 2:1 display, 3 slot1, 5:4 slot2,
@@ -66,6 +69,7 @@ module dev_ocm
     output                   megaSD_enable,
     output logic             Slot1Mode,             // 1 = internal SCC-I in slot 1
     output logic       [1:0] Slot2Mode,             // 00 ext, 10 SCC-I, 01 ASCII8K, 11 ASCII16K
+    output logic             xmr_ena,               // Extended MegaROM Reading (slot 2, smart command 89)
     output                   rst_key_lock,
     output logic             swio_reset,            // reset request (smart commands 251-254)
     output                   Slot0Mode,             // 1 = slot 0 expanded, 0 = primary (cmd 249)
@@ -74,9 +78,9 @@ module dev_ocm
 
     localparam logic [7:0] ID212 = 8'b0010_1011;    // port 40h read value, written as D4h
     localparam logic [7:0] ID008 = 8'b1111_0111;    // written as 08h
-    localparam logic [7:0] OCM_PLD_XY = 8'd38;      // OCM-PLD v3.8
-    localparam logic [1:0] OCM_PLD_Z  = 2'd0;
-    localparam logic [4:0] SWIO_REV   = 5'd9;
+    localparam logic [7:0] OCM_PLD_XY = 8'd39;      // OCM-PLD v3.9.2
+    localparam logic [1:0] OCM_PLD_Z  = 2'd2;
+    localparam logic [4:0] SWIO_REV   = 5'd12;
     localparam logic       DEF_KMAP   = 1'b1;       // default keyboard: 1 = non-Japanese
 
     wire present = io_device[0].enable;
@@ -94,6 +98,7 @@ module dev_ocm
     logic       JIS2_ena, portF4_mode;
     logic       extclk3m;                           // 'external clock 3.58': F11 / DIP skip turbo
     logic       LastRst_sta, WarmMSXlogo;
+    logic       LastRst_ack;                        // port 48h bit 5: 0 after a cold, 1 after a warm reset
     logic       Slot0_req, slot0_exp;               // swioports Slot0_req / Slot0Mode
     logic       warm;                               // current / pending reset is a warm one
     logic       reset_q;
@@ -146,6 +151,8 @@ module dev_ocm
         reset_q      = 1'b0;
         Slot0_req    = 1'b1;
         slot0_exp    = 1'b1;
+        xmr_ena      = 1'b0;
+        LastRst_ack  = 1'b0;
     end
 
     // F11 make (eseps2 Fkeys(1)), ignored with SHIFT held; key repeat ignored
@@ -197,14 +204,17 @@ module dev_ocm
                 swioKmap     <= DEF_KMAP;
                 extclk3m     <= 1'b0;
                 LastRst_sta  <= portF4_mode;
+                LastRst_ack  <= 1'b0;
                 Slot0_req    <= 1'b1;               // expanded
                 slot0_exp    <= 1'b1;
+                xmr_ena      <= 1'b0;
             end else begin                          // warm reset: requested states take effect
                 io42_id212[6] <= Mapper_req;
                 Mapper_ack    <= Mapper_req;
                 io42_id212[7] <= MegaSD_req;
                 MegaSD_ack    <= MegaSD_req;
                 LastRst_sta   <= ~WarmMSXlogo;
+                LastRst_ack   <= 1'b1;
                 slot0_exp     <= Slot0_req;
             end
         end else begin
@@ -324,6 +334,11 @@ module dev_ocm
                         if (io42_id212[0]) begin io41_id008_n <= 1'b0; io42_id212[0] <= 1'b0; end
                     end
                     8'd65: begin io41_id008_n <= 1'b0; io42_id212[0] <= 1'b0; end  // Pana 5.37 MHz
+                    8'd88: xmr_ena <= 1'b0;                                 // Extended MegaROM Reading
+                    8'd89: xmr_ena <= 1'b1;
+                    8'd126: if (~ipl_en) WarmMSXlogo <= ~portF4_mode;      // logo after warm reset
+                    8'd128, 8'd212: ;                                       // null (212: C-BIOS, IPL 3.00)
+                    8'd211: swioKmap <= DEF_KMAP;
                     8'd213: begin                                           // turbo restore
                         io42_id212[0] <= ff_dip_req[0];
                         ff_dip_ack[0] <= ff_dip_req[0];
@@ -334,7 +349,7 @@ module dev_ocm
                         extclk3m      <= 1'b0;
                     end
                     8'd249: Slot0_req <= 1'b0;                              // slot 0 primary after warm reset
-                    8'd250: WarmMSXlogo <= ~portF4_mode;                    // logo after warm reset
+                    8'd250: Slot0_req <= 1'b1;                              // slot 0 expanded after warm reset
                     8'd176, 8'd177, 8'd178, 8'd179, 8'd180, 8'd181, 8'd182, 8'd183: MstrVol <= ~dbo[2:0];
                     8'd184, 8'd185, 8'd186, 8'd187, 8'd188, 8'd189, 8'd190, 8'd191: PsgVol  <= dbo[2:0];
                     8'd192, 8'd193, 8'd194, 8'd195, 8'd196, 8'd197, 8'd198, 8'd199: SccVol  <= dbo[2:0];
@@ -358,6 +373,7 @@ module dev_ocm
                         swioKmap        <= DEF_KMAP;
                         extclk3m        <= 1'b0;
                         Slot0_req       <= 1'b1;
+                        xmr_ena         <= 1'b0;
                     end
                     default: io41_id212_n <= '1;                            // not implemented
                 endcase
@@ -467,11 +483,19 @@ module dev_ocm
                     4'h5: data = {&MstrVol, ~MstrVol, ~|PsgVol, PsgVol};
                     4'h6: data = {~|SccVol, SccVol, ~|OpllVol, OpllVol};
                     4'h7: data = {MegaSD_req, Mapper_req, VdpSpeedMode, tPanaRedir, tMegaSD, speed_lev};
-                    4'h8: data = {1'b1, RstReq_sta, LastRst_sta, ~io41_id008_n, 1'b0, 1'b0, swioKmap, ~io41_id008_n};
+                    4'h8: data = {1'b1, RstReq_sta, LastRst_ack, ~io41_id008_n, 1'b0, 1'b0, swioKmap, ~io41_id008_n};
                     // forced V mode off, NTSC/PAL auto (without the io42 term: OCM-PLD 18f8ba4),
                     // machine 0 = 1chipMSX, pseudo-stereo off; the display options are not kept
                     4'h9: data = {1'b0, 1'b1, 4'b0000, extclk3m, 1'b0};
-                    4'hA: data = 8'h00;                 // Rev 9: right inverse audio off
+                    4'hA: data = 8'h20;                 // linear slots off, legacy output VGA+ (default)
+                    // dynamic port 4Bh, d-ID = 44h: SDRAM 32 MB (SdrSize 10, SdrSizeAux n/a 111),
+                    // vertical offset 19 (default), no Extra-Mapper / BIOS reload / PSG2 / Wi-Fi
+                    4'hB: case (io44_id212)
+                              8'h00:   data = {Slot0_req, 1'b0, 1'b0, 2'b10, 1'b0, 2'b00};
+                              8'h01:   data = {4'd7, 3'b111, xmr_ena};
+                              8'h02:   data = {2'b00, slot0_exp, 5'b00000};
+                              default: data = 8'hFF;
+                          endcase
                     4'hC: data = ff_dip_req;
                     4'hD: data = vram_slot_ids;
                     4'hE: data = OCM_PLD_XY;

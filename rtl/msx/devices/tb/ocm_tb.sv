@@ -1,4 +1,4 @@
-// dev_ocm against OCM-PLD swioports.vhd: ports 40h-4Fh (ID 212 / 008), virtual DIP-SW,
+// dev_ocm against OCM-PLD 3.9.2 swioports.vhd Rev 12: ports 40h-4Fh (ID 212 / 008, dynamic 4Bh), virtual DIP-SW,
 // lock mask, smart commands, warm / cold reset, IPL phase (until the first write to A8h),
 // CPU speed (emsx_top): IPL / logo limiter, F11, ID008, custom turbo, hybrid MegaSD.
 // Run: wsl.exe -- bash rtl/msx/devices/tb/run_ocm.sh [alt_ocm.sv]
@@ -17,7 +17,7 @@ clock_bus_if clock_bus(clk, clk);
 MSX::io_device_t io_device[3];
 logic [7:0] dip;
 wire  [7:0] data;
-wire        ipl_en, jis2_en, mapper_limit, megaSD_enable, Slot1Mode, rst_key_lock, Slot0Mode;
+wire        ipl_en, jis2_en, mapper_limit, megaSD_enable, Slot1Mode, rst_key_lock, Slot0Mode, xmr_ena;
 wire  [1:0] Slot2Mode;
 logic [10:0] ps2_key = '0;
 logic        mmc_on = 0;
@@ -27,7 +27,7 @@ dev_ocm dut (.cpu_bus(cpu_bus), .clock_bus(clock_bus), .io_device(io_device), .f
              .ps2_key(ps2_key), .mmc_on(mmc_on), .cpu_speed(cpu_speed),
              .data(data), .ipl_en(ipl_en), .jis2_en(jis2_en), .mapper_limit(mapper_limit), .megaSD_enable(megaSD_enable),
              .Slot1Mode(Slot1Mode), .Slot2Mode(Slot2Mode), .rst_key_lock(rst_key_lock),
-             .swio_reset(swio_reset), .Slot0Mode(Slot0Mode));
+             .swio_reset(swio_reset), .Slot0Mode(Slot0Mode), .xmr_ena(xmr_ena));
 
 logic [15:0] addr = '0;
 logic  [7:0] dbo = '0;
@@ -116,13 +116,45 @@ initial begin
     expect_read("lock mask",          8'h43, 8'h00);
     expect_read("lights mask",        8'h44, 8'h00);
     expect_read("physical DIP-SW",    8'h4C, dip);
-    expect_read("PLD version",        8'h4E, 8'd38);
-    expect_read("keyb/rev",           8'h4F, 8'h89);
+    expect_read("PLD version 3.9",    8'h4E, 8'd39);
+    expect_read("keyb/z 2/rev 12",    8'h4F, 8'hCC);
+    expect_read("port 4A (legacy_sel)", 8'h4A, 8'h20);
     io_write(8'h43, 8'hFE);                       // write_n: lock turbo
     expect_read("lock mask written",  8'h43, 8'h01);
     io_write(8'h44, 8'hFD);
     expect_read("lights mask written", 8'h44, 8'h02);
     expect_read("lock mask kept",     8'h43, 8'h01);
+    io_write(8'h43, 8'hFF);
+
+    // ---- dynamic port 4Bh, d-ID from 44h (write_n)
+    io_write(8'h44, 8'hFF);                       // d-ID 0: Slot0_req, SdrSize 10 (32 MB)
+    expect_read("4B d-ID 0",          8'h4B, 8'h90);
+    io_write(8'h44, 8'hFE);                       // d-ID 1: OFFSET_Y-12 = 7, SdrSizeAux 111, xmr 0
+    expect_read("4B d-ID 1",          8'h4B, 8'h7E);
+    io_write(8'h44, 8'hFD);                       // d-ID 2: Slot0Mode
+    expect_read("4B d-ID 2",          8'h4B, 8'h20);
+    io_write(8'h44, 8'hFC);
+    expect_read("4B d-ID 3",          8'h4B, 8'hFF);
+    // Extended MegaROM Reading (cmd 89 / 88), kept on a warm reset (checked below)
+    io_write(8'h41, 8'd89);
+    expect_read("cmd 89 accepted",    8'h41, ~8'd89);
+    check_bit("xmr on", xmr_ena, 1'b1);
+    io_write(8'h44, 8'hFE);
+    expect_read("4B d-ID 1 xmr",      8'h4B, 8'h7F);
+    io_write(8'h41, 8'd88);
+    check_bit("xmr off", xmr_ena, 1'b0);
+    io_write(8'h41, 8'd89);
+    // accepted null commands; Extra-Mapper (86) is not implemented: not accepted
+    io_write(8'h41, 8'd128);
+    expect_read("cmd 128 accepted",   8'h41, ~8'd128);
+    io_write(8'h41, 8'd211);
+    expect_read("cmd 211 accepted",   8'h41, ~8'd211);
+    io_write(8'h41, 8'd212);
+    expect_read("cmd 212 accepted",   8'h41, ~8'd212);
+    io_write(8'h41, 8'd87);
+    expect_read("cmd 87 not accepted", 8'h41, 8'hFF);
+    io_write(8'h44, 8'hFF);
+    io_write(8'h43, 8'hFE);                       // lock turbo again (as before)
 
     // ---- smart commands
     io_write(8'h41, 8'd16);                       // SCC-I slot 1 + SCC-I slot 2
@@ -138,6 +170,7 @@ initial begin
     io_write(8'h41, 8'd253);                      // warm reset
     wait_reset_done();
     check_bit("warm: MegaSD off", megaSD_enable, 1'b0);
+    check_bit("warm: xmr kept", xmr_ena, 1'b1);
     check_bit("warm: ipl_en again", ipl_en, 1'b1);
     io_write(8'h40, 8'hD4);
     expect_read("warm: lock mask kept", 8'h43, 8'h81);
@@ -163,6 +196,7 @@ initial begin
     wait_reset_done();
     io_write(8'h40, 8'hD4);
     expect_read("cold: lock mask cleared", 8'h43, 8'h00);
+    check_bit("cold: xmr off", xmr_ena, 1'b0);
     check_bit("cold: MegaSD from DIP", megaSD_enable, 1'b0);
 
     // ---- ID 008
@@ -218,7 +252,7 @@ initial begin
     // extclk3m (cmd 64): F11 only toggles 3.58 <-> 5.37
     io_write(8'h40, 8'hD4);
     expect_read("port 49 (1chipMSX, NTSC/PAL auto)", 8'h49, 8'h40);
-    expect_read("port 4A", 8'h4A, 8'h00);
+    expect_read("port 4A", 8'h4A, 8'h20);
     io_write(8'h41, 8'd64);
     expect_read("port 49 extclk3m", 8'h49, 8'h42);
     f11(); expect_speed("extclk3m F11 5.37", 2, 0, 6);
@@ -258,12 +292,14 @@ initial begin
     io_write(8'hA8, 8'hF0);
     expect_speed("warm: no logo", 0, 0, 0);
     io_write(8'h40, 8'hD4);
-    expect_read("warm: LastRst_sta", 8'h48, 8'hA2);
-    io_write(8'h41, 8'd250);
+    expect_read("warm: LastRst_ack", 8'h48, 8'hA2);
+    io_write(8'h41, 8'd126);                      // Rev 12: logo after a warm reset (Rev 9: 250)
     io_write(8'h41, 8'd253);
     wait_reset_done();
     io_write(8'hA8, 8'hF0);
-    expect_speed("warm + cmd 250: logo", 1, 2, 3);
+    expect_speed("warm + cmd 126: logo", 1, 2, 3);
+    io_write(8'h40, 8'hD4);
+    expect_read("warm + logo: LastRst_ack 1", 8'h48, 8'hA2);
 
     // ---- Slot0Mode (emsx_top / swioports): 1 = slot 0 expanded. Cmd 249 asks for the primary
     //      mode, a warm reset applies it; cmd 255 asks for the expanded mode; a cold reset sets it
@@ -277,8 +313,13 @@ initial begin
     check_bit("warm: Slot0Mode primary", Slot0Mode, 1'b0);
     check_bit("warm: no reset request left", dut.RstReq_sta, 1'b0);
     io_write(8'h40, 8'hD4);
+    io_write(8'h41, 8'd250);                      // Rev 12: Slot0 expanded (warm reset to go)
+    check_bit("cmd 250: RstReq_sta", dut.RstReq_sta, 1'b1);
+    io_write(8'h41, 8'd249);
+    io_write(8'h41, 8'd89);
     io_write(8'h41, 8'd255);
     check_bit("cmd 255: RstReq_sta", dut.RstReq_sta, 1'b1);
+    check_bit("cmd 255: xmr off", xmr_ena, 1'b0);
     io_write(8'h41, 8'd253);
     wait_reset_done();
     check_bit("cmd 255 + warm: Slot0Mode expanded", Slot0Mode, 1'b1);

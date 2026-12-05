@@ -240,7 +240,7 @@ The OSD offers the following types in **Slot1** and **Slot2**:
 | MoonSound | 1, 2 | [MoonSound](https://www.msx.org/wiki/MoonSound) (OPL4); needs `yrw801.rom` in the FW pack; only one MoonSound at a time; 4 MB SDRAM; not available on the 1chipMSX |
 | MSX-MIDI | 1, 2 | MSX-MIDI interface without a ROM (like the MIDI Interface 3), I/O ports E8h–EFh; the slot itself stays empty; only one at a time; not available on the 1chipMSX |
 
-The 1chipMSX has its own Slot1 (Empty, MegaSCC+ 1MB) and Slot2 (Empty, MegaSCC+ 2MB, MegaRAM 1MB / 2MB) options and cannot load ROMs into the slots.
+The 1chipMSX has its own Slot1 (Empty, MegaSCC+ 2MB) and Slot2 (Empty, MegaSCC+ 2MB, MegaRAM 1MB / 2MB) options and cannot load ROMs into the slots. As in OCM-PLD 3.9.2, software can switch on the Extended MegaROM Reading (smart command 89): the Slot2 MegaRAM then reads up to 2 MB (ASCII-8K) or 4 MB (ASCII-16K), the upper 2 MB being the Slot1 memory.
 
 ## MiSTerFPGA Platform Support
 The core integrates with MiSTerFPGA and supports the following features provided by the platform:

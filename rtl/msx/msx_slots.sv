@@ -39,6 +39,7 @@ module msx_slots (
     input                       ocm_megaSD_enable,
     input                       ocm_slot1_mode,
     input                 [1:0] ocm_slot2_mode,
+    input                       ocm_xmr,
     input                       ocm_ipl_en,
     input                       ocm_slot0_mode,    // OCM: 0 = slot 0 primary (cmd 249), 1 otherwise
     output                      ocm_mmc_on,
@@ -172,6 +173,7 @@ module msx_slots (
         .ocm_megaSD_enable(ocm_megaSD_enable),
         .ocm_slot1_mode(ocm_slot1_mode),
         .ocm_slot2_mode(ocm_slot2_mode),
+        .ocm_xmr(ocm_xmr),
         .ocm_ipl_en(ocm_ipl_en),
         .ocm_mmc_on(ocm_mmc_on),
         .psg_echo(psg_echo),

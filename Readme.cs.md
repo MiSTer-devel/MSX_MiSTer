@@ -240,7 +240,7 @@ OSD nabízí v **Slot1** a **Slot2** tyto typy:
 | MoonSound | 1, 2 | [MoonSound](https://www.msx.org/wiki/MoonSound) (OPL4); potřebuje `yrw801.rom` v FW balíčku; jen jeden MoonSound najednou; 4 MB SDRAM; na 1chipMSX není k dispozici |
 | MSX-MIDI | 1, 2 | Rozhraní MSX-MIDI bez ROM (jako MIDI Interface 3), I/O porty E8h–EFh; slot sám zůstává prázdný; jen jedno najednou; na 1chipMSX není k dispozici |
 
-1chipMSX má vlastní volby Slot1 (Empty, MegaSCC+ 1MB) a Slot2 (Empty, MegaSCC+ 2MB, MegaRAM 1MB / 2MB) a do slotů nelze načítat ROM.
+1chipMSX má vlastní volby Slot1 (Empty, MegaSCC+ 2MB) a Slot2 (Empty, MegaSCC+ 2MB, MegaRAM 1MB / 2MB) a do slotů nelze načítat ROM. Jako v OCM-PLD 3.9.2 si software může zapnout rozšířené čtení MegaROM (smart příkaz 89): MegaRAM ve Slot2 pak čte až 2 MB (ASCII-8K) nebo 4 MB (ASCII-16K), horní 2 MB jsou paměť Slot1.
 
 ## Podpora platformy MiSTerFPGA
 Jádro se integruje s MiSTerFPGA a podporuje tyto funkce platformy:

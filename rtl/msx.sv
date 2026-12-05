@@ -117,6 +117,7 @@ wire                 keybeep;
 wire                 reset_lock, reset_request;
 wire                 ocm_megaSD_enable, ocm_slot1_mode;
 wire           [1:0] ocm_slot2_mode;
+wire                 ocm_xmr;
 wire                 ocm_ipl_en, ocm_mmc_on, psg_echo, sd_wait, opll_wait, opl4_wait, ocm_slot0_mode;
 wire                 turbor_r800, turbor_dram, io_hold;
 MSX::cpu_speed_t     cpu_speed;
@@ -293,6 +294,7 @@ devices #(.sysCLK(sysCLK)) devices
    .ocm_megaSD_enable(ocm_megaSD_enable),
    .ocm_slot1_mode(ocm_slot1_mode),
    .ocm_slot2_mode(ocm_slot2_mode),
+   .ocm_xmr(ocm_xmr),
    .ocm_ipl_en(ocm_ipl_en),
    .ocm_slot0_mode(ocm_slot0_mode),
    .nvram_dev(nvram_dev),
@@ -324,6 +326,7 @@ msx_slots msx_slots
    .ocm_megaSD_enable(ocm_megaSD_enable),
    .ocm_slot1_mode(ocm_slot1_mode),
    .ocm_slot2_mode(ocm_slot2_mode),
+   .ocm_xmr(ocm_xmr),
    .ocm_ipl_en(ocm_ipl_en),
    .ocm_slot0_mode(ocm_slot0_mode),
    .ocm_mmc_on(ocm_mmc_on),

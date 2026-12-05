@@ -7,7 +7,9 @@ ROOT=$(cd ../../../.. && pwd)
 OUT=$(mktemp -d)
 DUT="$ROOT/rtl/msx/msx_slots/mappers/megaram.sv"
 if [ -n "$OLD" ]; then
-    git -C "$ROOT" show "$OLD:rtl/msx/msx_slots/mappers/megaram.sv" > "$OUT/megaram.sv"
+    # an old revision without the xmr input gets an unused one, so the testbench builds
+    git -C "$ROOT" show "$OLD:rtl/msx/msx_slots/mappers/megaram.sv" |
+        sed 's/\(\[1:0\] ocm_slot2_mode\)$/\1, input ocm_xmr/' > "$OUT/megaram.sv"
     DUT="$OUT/megaram.sv"
 fi
 verilator --binary --timing -Wno-fatal -Wno-lint -Wno-style \

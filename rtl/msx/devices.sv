@@ -67,6 +67,7 @@ module devices  #(parameter sysCLK)
     output                  ocm_megaSD_enable,
     output                  ocm_slot1_mode,
     output [1:0]            ocm_slot2_mode,
+    output                  ocm_xmr,              // Extended MegaROM Reading (slot 2)
     output                  ocm_ipl_en,             // OCM IPL ROM visible (before BIOS load)
     output                  ocm_slot0_mode,         // OCM: 1 = slot 0 expanded (1 without OCM)
     input  MSX::nvram_dev_t nvram_dev,              // SRAM save: RTC memory, Matsushita SRAM, S1985
@@ -259,6 +260,7 @@ module devices  #(parameter sysCLK)
         .megaSD_enable(ocm_megaSD_enable),
         .Slot1Mode(ocm_slot1_mode),
         .Slot2Mode(ocm_slot2_mode),
+        .xmr_ena(ocm_xmr),
         .rst_key_lock(ocm_reset_lock),
         .swio_reset(ocm_reset_request),
         .Slot0Mode(ocm_slot0_mode),

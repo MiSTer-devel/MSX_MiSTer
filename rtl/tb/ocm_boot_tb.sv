@@ -5,6 +5,7 @@
 // +dos: then runs on (+run_ms MSX time) and logs the switched I/O ports, the internal
 // ESE-SCC / MegaRAM accesses in slots 1/2 and the text screen (VDP mode and R2, physical VRAM).
 // +fw=<CART_FW_EN.msx>: FW pack (needed for cartridge types other than ROM), +status=<hex>: OSD.
+// +img_mb=<n>: MB of the SD image loaded (default 4).
 // Run: wsl.exe -- bash rtl/tb/run_ocm_boot.sh <1chipMSX.msx> <OCM-BIOS.rom>
 module ocm_boot_tb;
 localparam int unsigned FW_BASE = MSX::DDR3_FW_PACK, DB_BASE = MSX::DDR3_DB;   // DDR3 areas
@@ -440,8 +441,13 @@ initial begin
     end
     fd = $fopen(pack_name, "rb"); while ((c = $fgetc(fd)) != -1) pack.push_back(8'(c)); $fclose(fd);
     fd = $fopen(bios_name, "rb"); while ((c = $fgetc(fd)) != -1) bios.push_back(8'(c)); $fclose(fd);
-    // the image up to the end of the BIOS file is enough (sectors are read from the start)
-    img = new[4 * 1024 * 1024];
+    // the image up to the end of the BIOS file is enough (sectors are read from the start);
+    // +img_mb=<n>: more of it (files further on the card)
+    begin
+        int img_mb = 4;
+        void'($value$plusargs("img_mb=%d", img_mb));
+        img = new[img_mb * 1024 * 1024];
+    end
     fd = $fopen(img_name, "rb");
     img_bytes = 0;
     while (img_bytes < img.size() && (c = $fgetc(fd)) != -1) begin img[img_bytes] = 8'(c); img_bytes++; end

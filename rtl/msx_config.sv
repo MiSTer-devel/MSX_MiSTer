@@ -24,7 +24,7 @@ parameter CONF_STR_SLOT_B = {
     "H3O[32:29],Slot2,ROM,SCC,SCC+,FM-PAC,MegaSCC+ 2MB,MegaRAM ASCII-8K 1MB,MegaRAM ASCII-16K 2MB,Empty,MoonSound,MSX-MIDI;"
 };
 parameter CONF_STR_OCM_SLOTS = {
-    "h3O[22],Slot1,Empty,MegaSCC+ 1MB;",
+    "h3O[22],Slot1,Empty,MegaSCC+ 2MB;",
     "h3O[24:23],Slot2,Empty,MegaSCC+ 2MB,MegaRAM ASCII-8K 1MB,MegaRAM ASCII-16K 2MB;"
 };
 
