@@ -95,7 +95,9 @@ module mapper_eseRam (
     wire [26:0] ram_addr;   
     
     assign mmc_enable = bank[0][7:6] == 2'b01 && cpu_bus.addr[15:13] == 3'b010 && megaSD_enable;
-    assign ram_addr   = {7'b0, bank_base, cpu_bus.addr[12:0]};                   
+    // a bank beyond the block wraps inside it (openMSX ESE_RAM blockMask, OCM <= 3.9.1 512 kB)
+    wire [26:0] size_mask = {2'b00, block_info.rom_size} - 27'd1;
+    assign ram_addr   = {7'b0, bank_base, cpu_bus.addr[12:0]} & size_mask;
     
     assign out.ram_cs = cs && ((cpu_bus.rd && ~mmc_enable) || ram_wr);   // only in own slot
     assign out.addr   = cs ? ram_addr : {27{1'b1}};

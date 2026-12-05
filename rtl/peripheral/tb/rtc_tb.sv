@@ -4,6 +4,8 @@
 //   keeps the date, 11:59:59 PM -> 0:00:00 AM advances it. 24 hour mode: 23:59:59 -> next day.
 // - Block 1: alarm registers 2-8, 12/24 (10) and leap year (11) read back through the masks
 //   F 7 F 3 7 F 3 . 1 3; registers 0, 1, 9, 12 read 0 (low nibble).
+// - Register 15 (reset) is common to all blocks: CR (bit 1) restarts the second in any block
+//   (openMSX RESET_REG, OCM-PLD v3.9 rtc.v).
 //
 //   wsl.exe -- bash rtl/peripheral/tb/run_rtc.sh
 `timescale 1ns/1ps
@@ -112,6 +114,22 @@ module rtc_tb;
         check("unused 12", 12, 8'hF0);
         block(0);
         check("block 0 unaffected: minutes", 2, 8'hF0);
+
+        $display("CR (register 15 bit 1) in every block");
+        for (int b = 0; b < 3; b++) begin
+            block(1); reg_wr(15, 2);                // align the second (block 1 works in any version)
+            block(0); reg_wr(0, 0);                 // seconds 0
+            block(b);
+            repeat (5) begin @(negedge clk); clkena = 1; @(negedge clk); clkena = 0; end
+            reg_wr(15, 2);                          // half a second in: restart the second
+            repeat (9) begin @(negedge clk); clkena = 1; @(negedge clk); clkena = 0; end
+            block(0);
+            check($sformatf("block %0d: no tick 0.9 s after CR", b), 0, 8'hF0);
+            block(b);
+            @(negedge clk); clkena = 1; @(negedge clk); clkena = 0;
+            block(0);
+            check($sformatf("block %0d: tick 1.0 s after CR", b), 0, 8'hF1);
+        end
 
         $display("%s rtc_tb (%0d errors)", errors ? "FAIL" : "PASS", errors);
         $finish;

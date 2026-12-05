@@ -76,20 +76,23 @@
   </primary>
 
   <!-- Internal ESE-SCC / MegaRAM (emsx_top U31_1 / U31_2), always present. Active while
-       Slot1Mode / Slot2Mode (OSD, port 42h, ocm.sv) is not 00, otherwise the slot is empty. -->
-  <primary slot="1">
-    <secondary slot="0"> <!-- ESE-SCC1 1 MB (Scc1Adr 19:0) -->
+       Slot1Mode / Slot2Mode (OSD, port 42h, ocm.sv) is not 00, otherwise the slot is empty.
+       As OCM-PLD 3.9.2: slot 2 has 4 MB, its upper 2 MB are the ESE-SCC1 of slot 1, read by
+       slot 2 with Extended MegaROM Reading (smart command 89). Slot 2 comes first: slot 1 is a
+       shared_memory window into it. -->
+  <primary slot="2">
+    <secondary slot="0"> <!-- ESE-SCC2 / MegaRAM 4 MB (Scc2Adr 21:0) -->
       <block start="1" count="2">
-        <memory size="1048576">RAM</memory>
+        <memory size="4194304">RAM</memory>
         <mapper>MEGARAM</mapper>
         <device>SCC</device>
       </block>
     </secondary>
   </primary>
-  <primary slot="2">
-    <secondary slot="0"> <!-- ESE-SCC2 / MegaRAM 2 MB -->
+  <primary slot="1">
+    <secondary slot="0"> <!-- ESE-SCC1 2 MB (Scc1Adr 20:0) = upper half of ESE-SCC2 -->
       <block start="1" count="2">
-        <memory size="2097152">RAM</memory>
+        <shared_memory slot="2" subslot="0" block="1" size="2097152" offset="0x200000">RAM</shared_memory>
         <mapper>MEGARAM</mapper>
         <device>SCC</device>
       </block>

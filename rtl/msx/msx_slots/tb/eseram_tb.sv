@@ -1,5 +1,6 @@
 // mapper_eseRam against openMSX ESE_RAM.cc: bank registers at 0x6000-0x7FFF (region =
-// addr[12:11], bit 7 = writable), RAM in 0x4000-0xBFFF, nothing outside its own slot.
+// addr[12:11], bit 7 = writable), RAM in 0x4000-0xBFFF, nothing outside its own slot; a bank
+// beyond the block wraps inside it (openMSX blockMask, OCM <= 3.9.1 512 kB).
 // Run: wsl.exe -- bash rtl/msx/msx_slots/tb/run_eseram.sh [alt_eseRam.sv]
 module eseram_tb;
 
@@ -51,6 +52,7 @@ endfunction
 
 initial begin
     block_info = '0;
+    block_info.rom_size = 25'h80000;                // 512 kB, as 1chipMSX.xml
     repeat (3) @(posedge clk); #1 rst = 0;
 
     // Bank registers: region 0 (0x4000) block 5 writable, 1 (0x6000) block 6 read-only,
@@ -93,6 +95,16 @@ initial begin
     // A write to 0x6000 in another slot must not change the bank registers
     write(MAPPER_MSX2, 16'h6000, 8'h01);
     check("bank after foreign write", MAPPER_ESE_RAM, 16'h4123, 0, 1, ram(5, 16'h4123));
+
+    // Banks beyond the 512 kB block wrap inside it (bank & 3Fh)
+    write(MAPPER_ESE_RAM, 16'h6000, 8'hC3);         // bank 43h, writable
+    write(MAPPER_ESE_RAM, 16'h7800, 8'h7F);         // bank 7Fh, read-only
+    check("write bank 43h wraps to 03h", MAPPER_ESE_RAM, 16'h4123, 1, 1, ram(7'h03, 16'h4123));
+    check("read bank 43h wraps to 03h",  MAPPER_ESE_RAM, 16'h5123, 0, 1, ram(7'h03, 16'h5123));
+    check("read bank 7Fh wraps to 3Fh",  MAPPER_ESE_RAM, 16'hA123, 0, 1, ram(7'h3F, 16'hA123));
+    block_info.rom_size = 25'h100000;               // a 1 MB block keeps bank 43h
+    check("1 MB block: bank 43h",        MAPPER_ESE_RAM, 16'h4123, 1, 1, ram(7'h43, 16'h4123));
+    block_info.rom_size = 25'h80000;
 
     if (errors == 0) $display("PASS eseram_tb");
     else             $display("FAILED eseram_tb: %0d errors", errors);

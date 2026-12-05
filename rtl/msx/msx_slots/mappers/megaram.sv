@@ -2,7 +2,7 @@
 //
 // original megaram.vhd
 //   Mega-ROM emulation, ASC8K(8Mbits), ASC16K/SCC+(16Mbits)
-//   Revision 2.01
+//   Revision 3.01 (OCM-PLD 3.9.2: Extended MegaROM Reading)
 //
 // Copyright (c) 2006 Kazuhiro Tsujikawa (ESE Artists' factory)
 // All rights reserved.
@@ -34,7 +34,8 @@
 //
 //  modified by t.hara / KdL
 //
-// Taken from OCM-PLD by KdL as used in MSX-old_MiSTer (https://github.com/MiSTer-devel/MSX-old_MiSTer).
+// Taken from OCM-PLD by KdL as used in MSX-old_MiSTer (https://github.com/MiSTer-devel/MSX-old_MiSTer),
+// Extended MegaROM Reading and the 2 MB ESE-SCC1 from OCM-PLD 3.9.2.
 //
 // rewrite in Verilog and integrated MiserFpga project by Molekula 2024-2025
 //
@@ -45,7 +46,8 @@ module mapper_megaram (
     input  MSX::block_info_t block_info,
     output MSX::device_bus_t device_out,
     input                    ocm_slot1_mode,
-    input              [1:0] ocm_slot2_mode
+    input              [1:0] ocm_slot2_mode,
+    input                    ocm_xmr                // Extended MegaROM Reading (slot 2 only)
 );
 
     logic       SccBankL[2], SccBankM[2];
@@ -169,6 +171,12 @@ module mapper_megaram (
         end
     end
 
+    // Extended MegaROM Reading: bit 7 of a bank (write enable) also selects the upper half
+    // (ASCII-8K 2 MB, ASCII-16K 4 MB) for reading; a write with bit 7 set in bank 0, 2 or 3
+    // goes to the lower half. In the OCM the upper 2 MB of slot 2 are the ESE-SCC1 memory.
+    wire xmr_wr = cpu_bus.wr && (SccBank0[block_info.id][7] || SccBank2[block_info.id][7] || SccBank3[block_info.id][7]);
+    wire xmr_rd = ocm_xmr && block_info.typ == MAPPER_MEGARAM && block_info.id && !xmr_wr;
+
     logic [26:0] ram_addr;
 
     always_comb begin
@@ -187,16 +195,16 @@ module mapper_megaram (
             end
         endcase
         if (mapsel == 2'b01) begin
-            ram_addr[20] = 1'b0;
+            ram_addr[20] = xmr_rd && ram_addr[20];
         end else if (mapsel == 2'b11) begin
             ram_addr[20] = cpu_bus.addr[14] ? SccBankL[block_info.id] : SccBankM[block_info.id];
+            ram_addr[21] = xmr_rd && (cpu_bus.addr[14] ? SccBank0[block_info.id][7] : SccBank2[block_info.id][7]);
         end
     end
 
-    // Stay inside the RAM block (1 or 2 MB); the OCM slot 1 ESE-SCC has 1 MB (emsx_top Scc1Adr)
+    // Stay inside the RAM block (1, 2 or 4 MB; a 4 MB block has size 0: no limit)
     wire [26:0] size_mask = {2'b00, block_info.rom_size} - 27'd1;
-    wire        ocm_slot1 = block_info.typ == MAPPER_MEGARAM && !block_info.id;
-    wire [26:0] blk_addr  = ram_addr & size_mask & (ocm_slot1 ? 27'h00FFFFF : {27{1'b1}});
+    wire [26:0] blk_addr  = ram_addr & size_mask;
 
     assign device_out.en    = cs && SccSel[1];
 

@@ -5,7 +5,8 @@
 // +fw=<CART_FW_EN.msx> +cartb=<cart_typ_t>. +shared0: the pack has an extra 16 kB
 // <shared_memory offset="0"> of the ESE-RAM (3-2 block 1) in slot 0-1 page 2.
 // OCM has no cartridge slots: slots 1 and 2 hold the internal ESE-SCC / MegaRAM (machine
-// blocks, pages 1-2, 1 MB / 2 MB RAM, mapper MEGARAM, own SCC), independent of FW and cartb.
+// blocks, pages 1-2, mapper MEGARAM, own SCC), independent of FW and cartb. As OCM-PLD 3.9.2
+// slot 2 has 4 MB and slot 1 (2 MB) is its upper half.
 // Run: wsl.exe -- bash rtl/tb/run_memory_upload.sh <pack.msx> <ocm_iplrom.rom> [fw.msx cartb]
 module memory_upload_tb;
 localparam int unsigned FW_BASE = MSX::DDR3_FW_PACK, DB_BASE = MSX::DDR3_DB;   // DDR3 areas
@@ -244,15 +245,29 @@ initial begin
         if (slot_layout[{2'(sl), 2'd0, 2'd2}].ref_ram !== b.ref_ram || slot_layout[{2'(sl), 2'd0, 2'd2}].device_ref !== b.device_ref) begin
             errors++; $display("FAIL slot %0d: pages 1 and 2 are different blocks", sl);
         end
-        if (lookup_RAM[b.ref_ram].size !== (sl == 1 ? 17'd128 : 17'd256) || lookup_RAM[b.ref_ram].ro !== 1'b0) begin
+        // slot 1: 2 MB = 256 x 8 kB; slot 2: 4 MB, size 0 (the byte of 16 kB units wraps, as the 4 MB mapper)
+        if (lookup_RAM[b.ref_ram].size !== (sl == 1 ? 17'd256 : 17'd0) || lookup_RAM[b.ref_ram].ro !== 1'b0) begin
             errors++; $display("FAIL slot %0d RAM size=%0d x 8 kB ro=%b (expected %0d, 0)", sl, lookup_RAM[b.ref_ram].size,
-                               lookup_RAM[b.ref_ram].ro, sl == 1 ? 128 : 256);
+                               lookup_RAM[b.ref_ram].ro, sl == 1 ? 256 : 0);
         end
         for (int k = 0; k < 3; k++)
             if (io_device[DEV_SCC][k].enable && io_device[DEV_SCC][k].device_ref == b.device_ref) scc = 1;
         if (!scc) begin errors++; $display("FAIL slot %0d: no SCC device for the block (dev_ref %0d)", sl, b.device_ref); end
         $display("slot %0d: mapper %0d, RAM %07h, size %0d x 8 kB, SCC dev_ref %0d", sl, b.mapper, page_addr(sl, 0, 1),
                  lookup_RAM[b.ref_ram].size, b.device_ref);
+    end
+    // slot 1 (ESE-SCC1) is the upper half of slot 2; the 4 MB overlap no other memory
+    if (page_addr(1, 0, 1) !== page_addr(2, 0, 1) + 32'h200000) begin
+        errors++; $display("FAIL slot 1 RAM %07h is not slot 2 RAM %07h + 2 MB", page_addr(1, 0, 1), page_addr(2, 0, 1));
+    end
+    begin
+        int unsigned s2 = page_addr(2, 0, 1);
+        int unsigned other[3] = '{page_addr(3, 0, 0), ese, page_addr(3, 3, 0)};
+        int unsigned osize[3] = '{32'h400000, 32'h80000, 32'h4000};
+        for (int k = 0; k < 3; k++)
+            if (!(s2 + 32'h400000 <= other[k] || other[k] + osize[k] <= s2)) begin
+                errors++; $display("FAIL slot 2 RAM %07h overlaps %07h", s2, other[k]);
+            end
     end
     if (slot_layout[{2'd1, 2'd0, 2'd1}].device_ref == slot_layout[{2'd2, 2'd0, 2'd1}].device_ref) begin
         errors++; $display("FAIL slots 1 and 2 share one SCC (dev_ref %0d)", slot_layout[{2'd1, 2'd0, 2'd1}].device_ref);

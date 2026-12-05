@@ -32,6 +32,7 @@ module mappers (
     input                       ocm_megaSD_enable,
     input                       ocm_slot1_mode,
     input                 [1:0] ocm_slot2_mode,
+    input                       ocm_xmr,
     input                       ocm_ipl_en,         // OCM IPL ROM visible (before BIOS load)
     output                      ocm_mmc_on,         // MegaSD window of the ESE-RAM mapped
     output                      psg_echo,           // Yamanooto: its PSG also on A0h-A1h
@@ -282,7 +283,8 @@ module mappers (
         .out(mapper_out[M_MEGA_RAM]),
         .device_out(device_out[D_MEGA_RAM]),
         .ocm_slot1_mode(ocm_slot1_mode),
-        .ocm_slot2_mode(ocm_slot2_mode)
+        .ocm_slot2_mode(ocm_slot2_mode),
+        .ocm_xmr(ocm_xmr)
     );
 
     mapper_ocm_ipl ocm_ipl (
