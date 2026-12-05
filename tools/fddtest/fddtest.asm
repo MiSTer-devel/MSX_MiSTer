@@ -9,9 +9,10 @@
 ; sector), every other sector a pattern of (track, side, sector, generation). README.md.
 ;
 ;   level 1  through the disk ROM (BIOS PHYDIO): read, write, write protection
-;   level 2  the controller registers directly. WD2793 (Philips/Sony or National glue):
-;            restore, seek, index, read address, read/write sector, read/write track,
-;            record not found, lost data, force interrupt, side switch, format after a step.
+;   level 2  the controller registers directly. WD2793 (glue Philips/Sony, National, Canon,
+;            Sanyo, Toshiba or Victor): restore, seek, index, read address, read/write
+;            sector, read/write track, record not found, lost data, force interrupt, side
+;            switch, format after a step, the glue's own registers.
 ;            TC8566AF (7FF8h or turbo R 7FF2h): recalibrate, seek, rotation, read ID, read
 ;            / write data, multi sector and multi track, read track, no data, head and
 ;            cylinder compare, overrun, invalid command, format, register window
@@ -78,7 +79,7 @@ DMEDIA  EQU     V+11
 DPROT   EQU     V+12            ; word, protocol sector
 DSCR    EQU     V+14            ; first scratch track
 DSCN    EQU     V+15
-REGB    EQU     V+16            ; word, WD2793 register base (7FF8h / 7FB8h)
+REGB    EQU     V+16            ; word, register base (GLTAB, TC8566AF 7FF8h / 7FF2h)
 FLAGO   EQU     V+18            ; offset of the DRQ / INTRQ register from REGB
 VSIDE   EQU     V+19
 VMOT    EQU     V+20
@@ -148,6 +149,12 @@ KHV     EQU     V+0DFh
 KEOT    EQU     V+0E0h
 IPF2    EQU     V+0E1h          ; word, sense interrupt loops per frame
 KT1     EQU     V+0E3h          ; 2 bytes
+FXOR    EQU     V+0E5h          ; WD2793 flags XOR this = active high (GLTAB)
+FDRQM   EQU     V+0E6h          ; WD2793 DRQ bit in the flags, INTRQ is the other of 80h / 40h
+W23O    EQU     V+0E7h          ; W23: offset, value read, last failing offset and value
+W23V    EQU     V+0E8h
+W23FO   EQU     V+0E9h
+W23FV   EQU     V+0EAh
 RESTAB  EQU     V+200h          ; 64 x 6 bytes: id, result, value 1, value 2
 BUFT    EQU     9000h           ; 4608 bytes: a track of 9 sectors (level 1: up to BE00h)
 BUFB    EQU     0A200h          ; 7168 bytes: read / write track
@@ -159,6 +166,10 @@ G_PHI   EQU     1               ; WD2793, Philips / Sony glue, 7FF8h
 G_NAT   EQU     2               ; WD2793, National glue, 7FB8h
 G_TC8   EQU     3               ; TC8566AF, 7FF8h
 G_TC2   EQU     4               ; TC8566AF, 7FF2h (turbo R)
+G_CAN   EQU     5               ; WD2793, Canon glue, 7FF8h
+G_SAN   EQU     6               ; WD2793, Sanyo glue, 7FF8h
+G_TOS   EQU     7               ; WD2793, Toshiba glue, 7FF0h
+G_VIC   EQU     8               ; WD2793, Victor glue, 7FF8h
 
 R_OK    EQU     0
 R_FAIL  EQU     1
@@ -346,7 +357,8 @@ FF2:    LD      (NDRV),A
 
 ; Controller type: turbo R = TC8566AF 7FF2h; else a register that keeps a written value
 ; (WD sector register): National 7FBAh first (the core mirrors the National registers up
-; to 7FFFh), then Philips 7FFAh; else TC8566AF at 7FF8h when 7FFAh reads as an idle MSR.
+; to 7FFFh), then 7FFAh (DGW8 tells the glue); TC8566AF at 7FF8h when 7FFAh reads as an
+; idle MSR; last Toshiba 7FF2h (written only when nothing else answered).
 DETGLUE:
         XOR     A
         LD      (GLUE),A
@@ -359,33 +371,82 @@ DETGLUE:
         JR      DGSET
 DG1:    LD      HL,7FBAh
         CALL    PROBE
-        JR      NZ,DG2
-        LD      HL,7FB8h
-        LD      (REGB),HL
-        LD      A,4
-        LD      (FLAGO),A
         LD      A,G_NAT
-        JR      DGSET
-DG2:    LD      HL,7FFAh
+        JR      Z,DGWD
+        LD      HL,7FFAh
         CALL    PROBE
-        JR      NZ,DG3
-        LD      HL,7FF8h
-        LD      (REGB),HL
-        LD      A,7
-        LD      (FLAGO),A
-        LD      A,G_PHI
-        JR      DGSET
-DG3:    LD      A,(DSLOT)
+        JR      Z,DGW8
+        LD      A,(DSLOT)
         LD      HL,7FFAh
         CALL    RDSLT
         EI
         CP      80h
-        RET     NZ
+        JR      NZ,DG4
         LD      HL,7FF8h
         LD      (REGB),HL
         LD      A,G_TC8
 DGSET:  LD      (GLUE),A
         RET
+DG4:    LD      HL,7FF2h
+        CALL    PROBE
+        RET     NZ
+        LD      A,G_TOS
+        JR      DGWD
+
+; WD2793 at 7FF8h: 7FFCh after 00h was written, AND 2Fh: Philips / Sony side register 00h,
+; Canon 20h (bit 5 reads 1), Victor 08h (side reads inverted), Sanyo 2Fh (flags, rest 1)
+DGW8:   LD      HL,7FFCh
+        LD      E,0
+        LD      A,(DSLOT)
+        CALL    WRSLT
+        LD      HL,7FFCh
+        LD      A,(DSLOT)
+        CALL    RDSLT
+        EI
+        AND     2Fh
+        LD      C,G_CAN
+        CP      20h
+        JR      Z,DGW8X
+        LD      C,G_VIC
+        CP      08h
+        JR      Z,DGW8X
+        LD      C,G_SAN
+        CP      2Fh
+        JR      Z,DGW8X
+        LD      C,G_PHI
+DGW8X:  LD      A,C
+; A = WD2793 glue: GLUE, REGB, FLAGO, FXOR, FDRQM from GLTAB
+DGWD:   LD      (GLUE),A
+        ADD     A,A
+        ADD     A,A
+        LD      E,A
+        LD      D,0
+        LD      HL,GLTAB-4
+        ADD     HL,DE
+        LD      E,(HL)
+        LD      D,7Fh
+        LD      (REGB),DE
+        INC     HL
+        LD      A,(HL)
+        LD      (FLAGO),A
+        INC     HL
+        LD      A,(HL)
+        LD      (FXOR),A
+        INC     HL
+        LD      A,(HL)
+        LD      (FDRQM),A
+        RET
+
+; WD2793 glues (openMSX connectionstyle): register base low byte (high 7Fh), offset of the
+; DRQ / INTRQ register, XOR that makes the flags active high, DRQ bit
+GLTAB:  DB      0F8h, 7, 0C0h, 80h      ; 1 Philips / Sony
+        DB      0B8h, 4, 40h, 40h       ; 2 National
+        DB      0, 0, 0, 0              ; 3 TC8566AF
+        DB      0, 0, 0, 0              ; 4 TC8566AF
+        DB      0F8h, 4, 0, 80h         ; 5 Canon
+        DB      0F8h, 4, 0, 40h         ; 6 Sanyo
+        DB      0F0h, 7, 0C0h, 80h      ; 7 Toshiba
+        DB      0F8h, 4, 0, 40h         ; 8 Victor
 
 ; Z if (HL) in the disk slot keeps 5Ah and A5h
 PROBE:  LD      E,5Ah
@@ -1098,14 +1159,12 @@ PW1:    JP      PRSTR
 RUNL2:  LD      HL,S_L2
         CALL    PRSTR
         LD      A,(GLUE)
-        CP      G_PHI
-        JR      Z,L2GO
-        CP      G_NAT
-        JR      Z,L2GO
         CP      G_TC8
         JP      Z,RUNT2
         CP      G_TC2
         JP      Z,RUNT2
+        OR      A
+        JR      NZ,L2GO
         LD      HL,S_NOL2
         JP      PRSTR
 L2GO:   CALL    SETGLUE
@@ -1150,6 +1209,7 @@ L2GO:   CALL    SETGLUE
 L2P:    CALL    TW17
 L2X:    CALL    TW21
         CALL    TW22
+        CALL    TW23
         LD      A,0Ch                   ; restore, motor off
         CALL    WT1
         XOR     A
@@ -1175,34 +1235,44 @@ SETGLUE:
         LD      (FDSKA+1),HL
         LD      (FDOA+1),HL
         LD      (FDFA+1),HL
-        ; after ADD A,A: Philips C = /DRQ, S = /INTRQ; National C = INTRQ, S = /DRQ
-        LD      A,(GLUE)
-        CP      G_NAT
-        LD      A,0D2h                  ; JP NC
-        LD      B,0F2h                  ; JP P
-        JR      NZ,SG1
-        LD      A,0F2h                  ; JP P
-        LD      B,0DAh                  ; JP C
-SG1:    LD      (FWJ),A
-        LD      A,B
+        LD      A,(FDRQM)
+        CALL    FJMP
+        LD      (FWJ),A
+        LD      A,(FDRQM)
+        XOR     0C0h
+        CALL    FJMP
         LD      (FWI),A
+        RET
+; A = flag bit (80h / 40h): the jump taken when it is active, after ADD A,A (C = bit 7,
+; S = bit 6)
+FJMP:   LD      B,A
+        LD      A,(FXOR)
+        AND     B
+        LD      C,A                     ; not 0: active low
+        LD      A,B
+        RLCA
+        LD      A,0DAh                  ; JP C
+        LD      B,0D2h                  ; JP NC
+        JR      C,FJ1
+        LD      A,0FAh                  ; JP M
+        LD      B,0F2h                  ; JP P
+FJ1:    INC     C
+        DEC     C
+        RET     Z
+        LD      A,B
         RET
 
 ; timed wait setups: DRQ or INTRQ / INTRQ only / status (B mask, C value)
 SETTDI: LD      B,0C0h
-        LD      C,0C0h
-        LD      A,(GLUE)
-        CP      G_NAT
-        JR      NZ,STF
-        LD      C,40h
+        LD      A,(FXOR)
+        LD      C,A
         JR      STF
-SETTI:  LD      B,40h
-        LD      C,40h
-        LD      A,(GLUE)
-        CP      G_NAT
-        JR      NZ,STF
-        LD      B,80h
-        LD      C,0
+SETTI:  LD      A,(FDRQM)
+        XOR     0C0h
+        LD      B,A
+        LD      A,(FXOR)
+        AND     B
+        LD      C,A
 STF:    LD      HL,(REGB)
         LD      A,(FLAGO)
         ADD     A,L
@@ -1254,32 +1324,57 @@ CAL1:   SRL     A
         RET
 
 ; drive A, side VSIDE, motor VMOT
-WSEL:   LD      A,(GLUE)
+WSEL:   LD      A,(VSIDE)
+        AND     1
+        LD      D,A
+        LD      A,(VMOT)
+        AND     1
+        LD      C,A
+        LD      A,(GLUE)
+        LD      B,1
         CP      G_NAT
         JR      Z,WSELN
-        LD      A,(VSIDE)
-        LD      E,A
+        CP      G_SAN
+        JR      Z,WSELN
+        DEC     B
+        CP      G_CAN
+        JR      Z,WSELN
+        CP      G_TOS
+        JR      Z,WSELT
+        CP      G_VIC
+        JR      Z,WSELV
+        LD      A,C                     ; Philips / Sony: +4 side, +5 bit 7 motor
+        RRCA
+        PUSH    AF
+        LD      E,D
         LD      A,4
         CALL    RPUT
-        LD      A,(VMOT)
-        RRCA
-        AND     80h
+        POP     AF
         LD      E,A
         LD      A,5
         JP      RPUT
-WSELN:  LD      A,(VSIDE)
-        AND     1
+WSELN:  LD      A,C                     ; National / Sanyo (drive A bit 0), Canon (0):
+        ADD     A,A                     ; +4 motor bit 3, side bit 2
+        OR      D
         ADD     A,A
         ADD     A,A
+        OR      B
+        JR      WSELE
+WSELT:  LD      A,C                     ; Toshiba: +4 motor bit 1, side bit 0; +5 drive A
+        ADD     A,A
+        OR      D
         LD      E,A
-        LD      A,(VMOT)
-        AND     1
-        RLCA
-        RLCA
-        RLCA
-        OR      E
-        OR      1
-        LD      E,A
+        LD      A,4
+        CALL    RPUT
+        LD      E,0
+        LD      A,5
+        JP      RPUT
+WSELV:  LD      A,D                     ; Victor: +4 side bit 3, motor A bit 0
+        ADD     A,A
+        ADD     A,A
+        ADD     A,A
+        OR      C
+WSELE:  LD      E,A
         LD      A,4
         JP      RPUT
 
@@ -1291,25 +1386,20 @@ WSIDE:  LD      (VSIDE),A
 FLAGN:  LD      A,(FLAGO)
         CALL    RGET
         LD      B,A
+        LD      A,(FXOR)
+        XOR     B
+        LD      B,A
         LD      C,0
-        LD      A,(GLUE)
-        CP      G_NAT
+        LD      A,(FDRQM)
+        AND     B
         JR      Z,FLN1
-        BIT     7,B
-        JR      NZ,$+4
-        SET     0,C
-        BIT     6,B
-        JR      NZ,$+4
-        SET     1,C
+        INC     C
+FLN1:   LD      A,(FDRQM)
+        XOR     0C0h
+        AND     B
         LD      A,C
-        RET
-FLN1:   BIT     6,B
-        JR      NZ,$+4
-        SET     0,C
-        BIT     7,B
-        JR      Z,$+4
-        SET     1,C
-        LD      A,C
+        RET     Z
+        OR      2
         RET
 
 ; type I or a command without data, timed until INTRQ (10 s). A = status, TEVT, TCNT
@@ -2653,19 +2743,28 @@ TW21A:  LD      E,5Ah
         CALL    PRHEX
         JP      CRLF
 
-; W22 Philips / Sony 7FFDh bit 2 (disk changed), read twice: the read clears it
+; W22 disk changed (Philips / Sony 7FFDh bit 2, Canon 7FFCh bit 4, Toshiba 7FF6h bit 0),
+; read twice: the read clears it
 TW22:   LD      A,36h
         LD      HL,N_DCHG
         CALL    TBEGIN
         LD      A,(GLUE)
+        LD      C,5
         CP      G_PHI
         JR      Z,TW22A
-        LD      HL,S_PHI
+        LD      C,4
+        CP      G_CAN
+        JR      Z,TW22A
+        LD      C,6
+        CP      G_TOS
+        JR      Z,TW22A
+        LD      HL,S_DCONLY
         JP      TSKIP
-TW22A:  LD      A,5
+TW22A:  LD      A,C
+        LD      (W23O),A
         CALL    RGET
         LD      (TMPB),A
-        LD      A,5
+        LD      A,(W23O)
         CALL    RGET
         LD      L,A
         LD      H,0
@@ -2675,8 +2774,7 @@ TW22A:  LD      A,5
         LD      A,R_INFO
         CALL    TRES
         PUSH    HL
-        LD      HL,S_7FFD
-        CALL    PRSTR
+        CALL    PRREG
         POP     HL
         LD      A,E
         CALL    PRHEX
@@ -2685,6 +2783,118 @@ TW22A:  LD      A,5
         LD      A,L
         CALL    PRHEX
         JP      CRLF
+
+; "xxxx: " = REGB + (W23O)
+PRREG:  LD      HL,(REGB)
+        LD      A,(W23O)
+        ADD     A,L
+        PUSH    AF
+        LD      A,H
+        CALL    PRHEX
+        POP     AF
+        CALL    PRHEX
+        LD      A,':'
+        CALL    CHPUT
+        LD      A,' '
+        JP      CHPUT
+
+; W23 the glue's own registers against openMSX: GLTAB entry list of offset, 1 = write the
+; value first, value, mask, expected (FFh ends). Values 1 / 2: last failing offset / value.
+TW23:   LD      A,37h
+        LD      HL,N_CTRL
+        CALL    TBEGIN
+        LD      HL,0
+        LD      (ERRS),HL
+        XOR     A
+        LD      (VSIDE),A
+        LD      (CSID),A
+        LD      (W23FV),A
+        DEC     A
+        LD      (W23FO),A
+        INC     A
+        INC     A
+        LD      (VMOT),A
+        CALL    WSEL
+        LD      A,(GLUE)
+        ADD     A,A
+        LD      E,A
+        LD      D,0
+        LD      HL,W23TAB-2
+        ADD     HL,DE
+        LD      A,(HL)
+        INC     HL
+        LD      H,(HL)
+        LD      L,A
+TW23L:  LD      A,(HL)
+        CP      0FFh
+        JR      Z,TW23E
+        LD      (W23O),A
+        INC     HL
+        LD      A,(HL)
+        INC     HL
+        LD      E,(HL)
+        INC     HL
+        PUSH    HL
+        OR      A
+        LD      A,(W23O)
+        CALL    NZ,RPUT
+        LD      A,(W23O)
+        CALL    RGET
+        LD      (W23V),A
+        POP     HL
+        AND     (HL)
+        INC     HL
+        CP      (HL)
+        INC     HL
+        JR      Z,TW23L
+        CALL    ERR1
+        PUSH    HL
+        CALL    PRREG
+        LD      A,(W23V)
+        LD      (W23FV),A
+        CALL    PRHEX
+        LD      A,' '
+        CALL    CHPUT
+        POP     HL
+        LD      A,(W23O)
+        LD      (W23FO),A
+        JR      TW23L
+TW23E:  CALL    WSEL
+        LD      A,(W23FO)
+        LD      L,A
+        LD      H,0
+        LD      A,(W23FV)
+        LD      E,A
+        LD      D,0
+        CALL    RESERR
+        CALL    TRES
+        CALL    PRERRS
+        JP      CRLF
+
+W23TAB: DW      W23PHI, W23NAT, W23NO, W23NO, W23CAN, W23SAN, W23TOS, W23VIC
+W23PHI: DB      4, 1, 01h, 0FFh, 01h    ; side register
+        DB      4, 1, 00h, 0FFh, 00h
+        DB      5, 0, 0, 83h, 80h       ; drive register: motor, drive A
+W23NO:  DB      0FFh
+W23NAT: DB      4, 0, 0, 3Fh, 3Fh       ; flags, other bits 1
+        DB      0FFh
+W23CAN: DB      4, 1, 0Ch, 2Fh, 2Ch     ; control reads back, bit 5 1 (bit 4 disk change)
+        DB      4, 1, 08h, 2Fh, 28h
+        DB      0FFh
+W23SAN: DB      4, 0, 0, 3Fh, 3Fh       ; flags in 7FFCh-7FFFh, other bits 1
+        DB      5, 0, 0, 3Fh, 3Fh
+        DB      6, 0, 0, 3Fh, 3Fh
+        DB      7, 0, 0, 3Fh, 3Fh
+        DB      0FFh
+W23TOS: DB      4, 1, 03h, 0FFh, 0FFh   ; FCh | motor bit 1 | side bit 0
+        DB      4, 1, 02h, 0FFh, 0FEh
+        DB      5, 0, 0, 0FFh, 0FEh     ; FEh | drive B
+        DB      6, 0, 0, 0FEh, 0FEh     ; FEh | not changed
+        DB      0FFh
+W23VIC: DB      4, 1, 09h, 3Fh, 01h     ; control reads back, side bit inverted
+        DB      4, 1, 01h, 3Fh, 09h
+        DB      5, 0, 0, 0C0h, 80h      ; 7FFDh system control (HC-9x): bit 7 1, bit 6 0
+        DB      0FFh
 
 ; ------------------------------------------------------------------------- level 2, TC8566AF
 ; Registers from REGB: +0 control 0 (motor, drive), +1 control 1 (TC), +2 MSR, +3 data.
@@ -5270,7 +5480,8 @@ S_HZ60:     DB  "60Hz",13,10,0
 S_HZ50:     DB  "50Hz",13,10,0
 S_FDC:      DB  "FDC slot ",0
 S_GLUE:     DB  "unknown",0,"WD2793 Philips/Sony",0,"WD2793 National",0
-            DB  "TC8566AF 7FF8",0,"TC8566AF 7FF2",0
+            DB  "TC8566AF 7FF8",0,"TC8566AF 7FF2",0,"WD2793 Canon",0
+            DB  "WD2793 Sanyo",0,"WD2793 Toshiba",0,"WD2793 Victor",0
 S_DRV:      DB  " drv",13,10,0
 S_DISK:     DB  "Disk ",0
 S_DSK:      DB  " DSK ",0
@@ -5308,9 +5519,8 @@ S_IDS:      DB  " ID ",0
 S_SS:       DB  "single sided",0
 S_FIRSTID:  DB  "1st ID ",0
 S_NAT:      DB  "National only",0
-S_PHI:      DB  "Philips/Sony only",0
+S_DCONLY:   DB  "Philips/Sony, Canon, Toshiba only",0
 S_7FFA:     DB  "7FFA = ",0
-S_7FFD:     DB  "7FFD bit 2: ",0
 S_FLAGS:    DB  "flags ",0
 S_NOPROT:   DB  "no protocol",0
 S_PROTOK:   DB  "Protocol written",13,10,0
@@ -5363,6 +5573,7 @@ N_FORMAT:   DB  "FORMAT",0
 N_FMTPLUS:  DB  "FMTPLUS",0
 N_WINDOW:   DB  "WINDOW",0
 N_DCHG:     DB  "DSKCHG",0
+N_CTRL:     DB  "CTRLREG",0
 
 ; ------------------------------------------------------------------------- RAM code
 ; Copied to RAMCODE. Every routine switches page 1 to the disk interface, works with

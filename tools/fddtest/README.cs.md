@@ -12,7 +12,8 @@ Testy mají dvě úrovně:
   s disketou pracuje software. Funguje na každém stroji s disketou.
 - **Úroveň 2 (řadič):** registry řadiče přímo: seek, index nebo otáčka, čtení ID, čtení a
   zápis sektorů, čtení stopy, formátování, chybové stavy a časy.
-  - WD2793 se zapojením Philips/Sony nebo National: testy W01–W22.
+  - WD2793 se zapojením Philips/Sony, National, Canon, Sanyo, Toshiba nebo Victor (openMSX
+    `connectionstyle`): testy W01–W23.
   - TC8566AF (Panasonic FS-A1F/FX/WX/WSX, turbo R) na 7FF8h, u turbo R na 7FF2h: testy
     T01–T25.
 
@@ -43,7 +44,8 @@ Assembler je `pasmo.exe` 0.6.0 z `tools/vdptest`, obrazy vyrábí Python 3 bez d
    má FDC cartridge ve slotu A; ROM pak patří do **slotu B** (Slot2 = ROM).
 4. Po resetu ROM počká, až se nainstaluje disk ROM (hook `H.STKE`), a ukáže menu.
 
-Na Panasonic FS-A1F drž při resetu Delete, pokud se místo ROM spustí A1 Cockpit.
+Na Panasonic FS-A1F drž při resetu Delete, pokud se místo ROM spustí A1 Cockpit. Na Sanyo PHC-77 musí
+být v OSD **Firmware switch** vypnutý, jinak si hook `H.STKE` vezme vestavěný MSX-Write.
 
 Jednostranné mechaniky (Philips VG-8230/8235/8240, Sony HB-701FD, Sanyo MPC-25FS, Spectravideo
 SVI-738, Philips VY-0010) potřebují disketu 360K nebo 320K. Oboustranná disketa v nich na
@@ -163,7 +165,8 @@ kalibrovaná na snímky VDP, takže nezáleží na rychlosti CPU.
 | W19 WTRKPLUS | Write Track se spt + 1 sektory | DSK: spt sektorů, další not found; HFE/DMK: spt + 1 |
 | W20 FMTSTEP | Seek bez verify a hned Write Track | mechanika má stopu připravenou, data sedí |
 | W21 ROMWIN | (National) co vrací 7FFAh po zápisu 5Ah do sektorového registru | INFO |
-| W22 DSKCHG | (Philips/Sony) 7FFDh bit 2 dvakrát po sobě | INFO |
+| W22 DSKCHG | (Philips/Sony, Canon, Toshiba) příznak výměny diskety dvakrát po sobě: Philips/Sony 7FFDh bit 2, Canon 7FFCh bit 4, Toshiba 7FF6h bit 0 | INFO |
+| W23 CTRLREG | Vlastní registry zapojení: Philips/Sony registr strany a mechaniky, National a Sanyo příznaky, Canon, Toshiba a Victor zpětné čtení řízení, Victor systémový registr 7FFDh | jako openMSX (ostatní bity příznaků 1, 7FFDh bit 7 = 1, bit 6 = 0); hodnoty: poslední chybný offset a hodnota |
 
 Ověření zápisů (W15, W18–W20) čte až po odjezdu hlavy na jinou stopu a zpět, tedy to, co
 uložilo médium, ne to, co mechanika ještě drží.

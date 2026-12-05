@@ -1,0 +1,60 @@
+<?xml version="1.0" ?>
+<!-- Sanyo PHC-77 (MSX2), converted from openMSX share/machines.
+     Not in the core: PrinterPort. -->
+<msxConfig>
+  <cpu>Z80</cpu>                   <!-- Z80 --> 
+  <wait_count>1</wait_count>       <!-- 0 - 3 -->  
+  <cpu_frequency>0</cpu_frequency> <!-- 0-3.58, 1-5.39, 2-10.7-->  
+  <engine>S1985</engine>         <!-- MSX-Engine -->
+  <device mask="0xF0" port="0x40">S1985</device>   <!-- switched I/O FEh: 16 bytes backup RAM, colour / pattern register -->
+  <device mask="0xFC" port="0x98" VDP_ID="V9938">V99xx</device>
+  <device mask="0xF8" port="0xA0" system="true">PSG</device>
+  <device mask="0xF8" port="0xA8">PPI</device>
+  <device mask="0xFE" port="0xB4">RTC</device>
+  <device mask="0xFE" port="0xD8" ROM_SHA1="db03211b7db46899df41db2b1dfbec972109a967">KANJI</device>
+  <kbd_layout>/yX/cWdlZv//ZP//cHMh////YP9hRgH///9XUCZUAv//MFUxMgQD//+AUzNRRwX//0MnNTRWBv///0I3UgcQ//8iQDZEABH//yMkQRdFEv///yD/FRP//2Ngdxb/FP//////////df///////////////////3L/dv//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////Yv//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////hIH///+Cg4b/h4X///////90//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8=</kbd_layout>
+  <primary slot="0">
+    <secondary slot="0">
+      <block start="0" count="2">  <!-- MSX BIOS with BASIC ROM -->
+        <memory SHA1="4ce41fcc1a603411ec4e99556409c442078f0ecf" filename="phc-77_basic-bios2.rom">ROM</memory>
+      </block>
+    </secondary>
+  </primary>
+  <primary slot="2">
+    <secondary slot="0">
+      <block start="1" count="2">  <!-- Japanese MSX-Write -->
+        <memory SHA1="4180544158a57c99162269e33e4f2c77c9fce84e" filename="phc-77_japanese_msx-write.rom">ROM</memory>
+        <mapper firmware_switch="1">MSXWRITE</mapper>   <!-- firmware switch: slot 2 empty when off -->
+      </block>
+    </secondary>
+  </primary>
+  <primary slot="3">
+    <secondary slot="0">
+      <block start="0" count="1">  <!-- MSX Sub ROM -->
+        <memory SHA1="0fbd45ef3dd7bb82d4c31f1947884f411f1ca344" filename="phc-77_msx2sub.rom">ROM</memory>
+      </block>
+      <block start="1" count="1">  <!-- Memory Mapped FDC -->
+        <memory SHA1="a427b0c9a344c87b587568ecca7fee0abbe72189" filename="phc-77_disk.rom">ROM</memory>
+        <device style="Sanyo" fdd_count="1">WD2793</device>
+      </block>
+    </secondary>
+    <secondary slot="1">
+      <block start="0">  <!-- Main RAM -->
+        <cart>B</cart>
+      </block>
+    </secondary>
+    <secondary slot="3">
+      <block start="0">  <!-- Main RAM -->
+        <memory size="65536" pattern="1">RAM</memory>
+      </block>
+    </secondary>
+  </primary>
+  <!-- Location of external slots at the end of the XML definition -->
+  <primary slot="1">
+    <secondary slot="0">
+      <block start="0">
+        <cart>A</cart>
+      </block>
+    </secondary>
+  </primary>
+</msxConfig>

@@ -94,6 +94,7 @@ wave_bus_if     wave_bus();
 MSX::user_config_t       msx_user_config;
 MSX::config_cart_t       cart_conf[2];
 wire               [5:0] layout_id;       // msx_slots -> memory_upload tables
+wire                     fw_switch;       // memory_upload: a block behind the firmware switch
 MSX::block_t             active_block;
 MSX::lookup_RAM_t        active_RAM, main_RAM;
 MSX::lookup_SRAM_t       lookup_SRAM[4];
@@ -151,7 +152,7 @@ assign status_menumask[3]     = io_device[DEV_OCM_BOOT][0].enable;
 assign status_menumask[9:4]   = msx_config.fdd[5:0];
 assign status_menumask[10]    = nv_present == 3'd0 || !nv_hps_ok;         // no SRAM to save, or a Main that cannot
 assign status_menumask[11]    = msx_user_config.cas_audio_src == CAS_AUDIO_ADC || io_device[DEV_OCM_BOOT][0].enable;   // no CAS file (OCM: no tape)
-assign status_menumask[12]    = io_device[DEV_S1990][0].enable || io_device[DEV_MATSUSHITA][0].enable;    // firmware switch
+assign status_menumask[12]    = io_device[DEV_S1990][0].enable || io_device[DEV_MATSUSHITA][0].enable || fw_switch;   // firmware switch
 assign status_menumask[15:13] = '0;
 
 // a machine error first; "SRAM saved" (CONF_STR info 25) after SRAM Save
@@ -275,6 +276,8 @@ memory_upload memory_upload(
    .main_ram(main_ram),
    .cart_conf(cart_conf),
    .sdram_sz(sdram_sz),
+   .firmware_sw(msx_user_config.firmware_sw),
+   .fw_switch(fw_switch),
    .load_sram(load_sram),
    .nv_wait(!nv_upload_ok),
    .upload_pending(upload_pending),
@@ -518,9 +521,10 @@ assign leds.fdd = |fdd_motor;
 
 // One FDD unit (2 drives) per FDC position (MSX::N_FDC), fed by the WD2793 of that position
 // or, at position 0, by the TC8566AF.
-// Drive properties from its XML parameters: bit 4 single_sided, WD2793 bits 1:0 style 0 Philips,
-// 1 National, 2 Sony (openMSX MSXFDC: TRACK0 / WPROT need the motor only for Philips or without
-// a style; Sony motor keeps running 4 s, motor_off_timeout_ms of all Sony machines).
+// Drive properties from its XML parameters: bit 4 single_sided, WD2793 bits 6, 1:0 style 0 Philips,
+// 1 National, 2 Sony, 3 Canon, 4 Sanyo, 5 Toshiba, 6 Victor (openMSX MSXFDC: TRACK0 / WPROT need
+// the motor only for Philips or without a style; Sony motor keeps running 4 s, motor_off_timeout_ms
+// of all Sony machines).
 genvar fi;
 generate
    for (fi = 0; fi < MSX::N_FDC; fi++) begin : g_fdd
@@ -529,6 +533,7 @@ generate
       wire       tc_enable  = fi == 0 && MSX::N_TC8566AF > 0 && io_device[DEV_TC8566AF][fi].enable;
       wire [7:0] fdc_param  = tc_enable ? {io_device[DEV_TC8566AF][fi].param[7:2], 2'd0}
                                         : io_device[DEV_WD2793][fi].param;
+      wire [2:0] fdc_style  = tc_enable ? 3'd0 : {fdc_param[6], fdc_param[1:0]};
       wire       fdc_enable = tc_enable || io_device[DEV_WD2793][fi].enable;
       fdd #(.sysCLK(sysCLK), .ID(fi == 0 ? "FDD0" : "FDD1")) fdd_i (
          .clk(clock_bus.clk),
@@ -536,8 +541,8 @@ generate
          .FDD_bus(FDD_bus[fi]),
          .block_device(block_device_FDD[2*fi:2*fi+1]),
          .drive_ds(fdc_param[4] ? 2'b00 : 2'b11),
-         .need_motor(!fdc_enable || fdc_param[1:0] == 2'd0),
-         .motor_off_ms(fdc_enable && fdc_param[1:0] == 2'd2 ? 16'd4000 : 16'd0)
+         .need_motor(!fdc_enable || fdc_style == 3'd0),
+         .motor_off_ms(fdc_enable && fdc_style == 3'd2 ? 16'd4000 : 16'd0)
       );
    end
 endgenerate
