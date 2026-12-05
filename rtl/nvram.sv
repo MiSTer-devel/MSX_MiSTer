@@ -90,7 +90,6 @@ module nvram #(parameter int CLK_HZ = 21_477_270)
     assign base[1] = lookup_SRAM[1].addr;
     assign base[2] = lookup_SRAM[2].addr;
 
-    assign present[0] = kb[0] != 16'd0 || rtc_en || matsu_en || s1985_en;
     // flash of cartridge c: flash_area {c, 0..1}; the image as if all 128 blocks were marked
     wire   [1:0] fl_on = {flash_area[2].en || flash_area[3].en, flash_area[0].en || flash_area[1].en};
     localparam logic [15:0] FL_SECTORS = 16'd1 + 16'd16384;

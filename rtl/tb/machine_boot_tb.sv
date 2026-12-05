@@ -477,6 +477,7 @@ task automatic nv_flash_scenario(inout int errors);
     string f;
     int unsigned a;
     int t, w0;
+    logic [7:0] g0;
     f = nv_mnt[1];
     if (nv_kind[1] != 2 || nv_sect[1] != 16385 || !sys.flash_area[0].en || sys.flash_area[0].lo != 0) begin
         errors++; $display("FAIL flash description: kind %0d, %0d sectors, flash_area en %b lo %06h", nv_kind[1], nv_sect[1], sys.flash_area[0].en, sys.flash_area[0].lo);
@@ -499,12 +500,13 @@ task automatic nv_flash_scenario(inout int errors);
         errors++; $display("FAIL flash SRAM Save: %0d sectors written, file %0d B", nv_writes[1] - w0, nv_files.exists(f) ? nv_files[f].size() : -1);
     end else $display("%0t flash SRAM Save: %s, header and block 1 written", $time, f);
 
+    g0 = nv_gen_seen;
     ioctl_index = 16'd1; ioctl_download = 1;
     @(posedge clk_core); ioctl_addr = 27'(pack.size());
     @(posedge clk_core); ioctl_download = 0; ioctl_addr = ioctl_addr + 1'd1;
     wait (sys.upload); wait (!sys.upload); wait (!reset);
     a = 32'(sys.flash_area[0].addr) + 32'h10005 - (32'd1 << MSX::BRAM_WIDTH);
-    if (sdram[25'(a)] != 8'h5A || sdram[25'(a + 1)] != 8'hFF || nv_gen_seen != 8'd2) begin
+    if (sdram[25'(a)] != 8'h5A || sdram[25'(a + 1)] != 8'hFF || nv_gen_seen != g0 + 8'd1) begin
         errors++; $display("FAIL flash second upload: chip 10005h = %02h, 10006h = %02h, gen %0d", sdram[25'(a)], sdram[25'(a + 1)], nv_gen_seen);
     end else $display("%0t flash second upload: chip 10005h loaded from the image (gen %0d)", $time, nv_gen_seen);
 endtask
