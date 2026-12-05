@@ -36,6 +36,7 @@ localparam logic [2:0] PHILIPS = 3'd0, NATIONAL = 3'd1, SONY = 3'd2, CANON = 3'd
 
 logic [7:0] philips_sideReg, philips_driveReg;
 logic [4:0] ctrl_reg;                   // Canon [3:0], Victor [4:0]
+logic [5:0] victor_sysctl;              // Victor HC-9x system control 7FFDh (openMSX mirrors it into the FDC slot)
 
 wire [2:0] a      = cpu_bus.addr[2:0];
 wire       area_8 = cpu_bus.addr[13:3] == 11'h7FF;      // x7F8h-x7FFh of every page
@@ -44,7 +45,8 @@ always_comb begin
    case (model)
       PHILIPS, SONY, SANYO: area_device = area_8;
       NATIONAL:             area_device = cpu_bus.addr[13:7] == 7'h7F;
-      CANON, VICTOR:        area_device = area_8 && a <= 3'd4;
+      CANON:                area_device = area_8 && a <= 3'd4;
+      VICTOR:               area_device = area_8 && a <= 3'd5;
       TOSHIBA:              area_device = cpu_bus.addr[13:3] == 11'h7FE;
       default:              area_device = 1'b0;
    endcase
@@ -82,6 +84,7 @@ always_ff @(posedge cpu_bus.clk) begin
       philips_sideReg  <= 8'd0;
       philips_driveReg <= 8'd0;
       ctrl_reg <= model == VICTOR ? 5'h10 : 5'h00;              // Victor: drives disabled
+      victor_sysctl <= 6'd0;
       drive    <= model == VICTOR ? DRIVE_NONE : DRIVE_A;
       side     <= 0;
       motor    <= 0;
@@ -128,13 +131,16 @@ always_ff @(posedge cpu_bus.clk) begin
             end
             if (a == 3'd5) drive <= cpu_bus.data[0] ? DRIVE_B : DRIVE_A;
          end
-         VICTOR: begin
-            // bit 0/1 motor of drive A/B, 2 drive B, 3 side, 4 drives disabled
-            ctrl_reg <= cpu_bus.data[4:0];
-            drive    <= cpu_bus.data[4] ? DRIVE_NONE : cpu_bus.data[2] ? DRIVE_B : DRIVE_A;
-            side     <= cpu_bus.data[3];
-            motor    <= cpu_bus.data[2] ? cpu_bus.data[1] : cpu_bus.data[0];
-         end
+         VICTOR:
+            if (a == 3'd5)
+               victor_sysctl <= cpu_bus.data[5:0];
+            else begin
+               // bit 0/1 motor of drive A/B, 2 drive B, 3 side, 4 drives disabled
+               ctrl_reg <= cpu_bus.data[4:0];
+               drive    <= cpu_bus.data[4] ? DRIVE_NONE : cpu_bus.data[2] ? DRIVE_B : DRIVE_A;
+               side     <= cpu_bus.data[3];
+               motor    <= cpu_bus.data[2] ? cpu_bus.data[1] : cpu_bus.data[0];
+            end
          default: ;
       endcase
    end
@@ -167,7 +173,8 @@ always_comb begin
                   2: data = {7'b1111111, dskchg_n};
                   3: data = {~drq, ~intrq, 6'b111111};
                endcase
-            VICTOR:   data = {intrq, drq, 1'b0, ctrl_reg[4], ~ctrl_reg[3], ctrl_reg[2:0]};   // side reads inverted
+            VICTOR:   data = a[0] ? {2'b10, victor_sysctl}
+                                  : {intrq, drq, 1'b0, ctrl_reg[4], ~ctrl_reg[3], ctrl_reg[2:0]};   // side reads inverted
             default:  data_oe_rq = 0;
          endcase
    end

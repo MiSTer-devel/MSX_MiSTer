@@ -177,7 +177,14 @@ initial begin
     irq_on(16'h7FF8);
     mem_rd(16'h7FFC, d, o); check("Victor: IRQ bit 7", o && d[7] && !d[6]);
     irq_off(16'h7FF8);
-    mem_rd(16'h7FFD, d, o); check("Victor: 7FFD is not a register of the FDC", !o);
+    // system control 7FFDh (openMSX VictorHC9xSystemControl, mirrored into the FDC slot)
+    mem_rd(16'h7FFD, d, o); check($sformatf("Victor: 7FFD after reset 80h (%02h)", d), o && d == 8'h80);
+    mem_wr(16'h7FFD, 8'hFF); mem_rd(16'h7FFD, d, o); check($sformatf("Victor: 7FFD write FFh reads BFh (%02h)", d), o && d == 8'hBF);
+    mem_wr(16'h7FFD, 8'h15); mem_rd(16'h7FFD, d, o); check($sformatf("Victor: 7FFD write 15h reads 95h (%02h)", d), o && d == 8'h95);
+    mem_rd(16'h7FFC, d, o); check($sformatf("Victor: 7FFD write leaves the control alone (%02h)", d), o && d == 8'h09);
+    mem_rd(16'h7FFE, d, o); check("Victor: 7FFE is not a register", !o);
+    do_reset(3'd6);
+    mem_rd(16'h7FFD, d, o); check($sformatf("Victor: 7FFD back to 80h after reset (%02h)", d), o && d == 8'h80);
 
     if (errors == 0) $display("PASS wd2793_style_tb");
     else             $display("FAIL wd2793_style_tb: %0d errors", errors);
