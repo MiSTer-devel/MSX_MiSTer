@@ -1,6 +1,6 @@
 <?xml version="1.0" ?>
 <!-- Panasonic FS-A1WSX (MSX2+), converted from openMSX share/machines.
-     Not in the core: PrinterPort. The SRAMs are emulated but not saved. -->
+     Not in the core: PrinterPort. The SRAMs are saved with the machine. -->
 <msxConfig>
   <cpu>Z80</cpu>                   <!-- Z80 --> 
   <wait_count>1</wait_count>       <!-- 0 - 3 -->  
@@ -24,6 +24,7 @@
     <secondary slot="2">
       <block start="1" count="1">  <!-- MSX Music -->
         <memory SHA1="aad42ba4289b33d8eed225d42cea930b7fc5c228" filename="fs-a1wsx_fmbasic.rom">ROM</memory>
+        <mapper>MSXMUSIC_WX</mapper>   <!-- control register 7FF0h: bit 0 hides the ROM -->
       </block>
     </secondary>
   </primary>

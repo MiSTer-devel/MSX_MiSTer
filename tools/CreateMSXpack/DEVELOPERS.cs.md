@@ -28,7 +28,7 @@ CreateCRC: vampier.db (CRC32 -> FW ID)                                          
 | `conf.json` | `conf_t` | typy záznamů (BLOCK 0, DEVICE 1, KEYBOARD_LAYOUT 2, CARTRIGE 3, END 7) |
 | `block.json` | `block_t` | typy bloků 0-11 |
 | `device.json` | `device_t` (5 bitů) | názvy zařízení 0-26 (MEM_MAPPER = `DEV_MSX2_RAM`, TMS99xx = `DEV_VDP_TMS`, V99xx = `DEV_VDP_V99xx`) |
-| `mapper.json` | `mapper_typ_t` (6 bitů) | názvy mapperů 0-47 (psaní `GENRIC_16KB`/`GENRIC_8KB` je shodné s RTL) |
+| `mapper.json` | `mapper_typ_t` (6 bitů) | názvy mapperů 0-48 (psaní `GENRIC_16KB`/`GENRIC_8KB` je shodné s RTL) |
 | `cart_device.json` | `cart_typ_t` | FW ID: 0-14 cartridge z nabídky, 20-60 mappery ROM vybírané podle DB |
 | `deviceParams.json` | použití `io_device.param` v modulu každého zařízení | pojmenované parametry zařízení, viz oddíl 2.6 |
 
