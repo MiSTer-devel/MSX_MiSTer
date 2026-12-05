@@ -2,6 +2,8 @@
 // 1 writes the register; read port & 3 = 2 reads the register, 0, 1 and 3 give FFh. A read never
 // latches or writes. Mask F8h mirrors the PSG on A4h-A7h; with FCh (turbo R, PCM on A4h-A5h,
 // pause on A7h) A4h-A7h do not touch it.
+// Joystick pins 6/7 as outputs (R15): bit 0 / 2 drive pin 6 (R14 bit 4, trigger A) of port 1 / 2,
+// bit 1 / 3 pin 7 (R14 bit 5, trigger B); a low output reads 0 (OCM psg.vhd, openMSX writeB).
 // Run: wsl.exe -- bash rtl/msx/devices/tb/run_psg_io.sh
 module psg_io_tb;
 
@@ -78,6 +80,25 @@ initial begin
     chk("F8h: A6h reads reg 8", last_rd, 8'h05);
     io(8'hA7, 8'h00, 0);
     chk("F8h: A7h read gives FFh", last_rd, 8'hFF);
+
+    // pins 6/7 driven by R15, joysticks released (pins high); R7 = BFh: port A in, B out
+    io(8'hA0, 8'd7, 1); io(8'hA1, 8'hBF, 1);
+    io(8'hA0, 8'd15, 1); io(8'hA1, 8'h02, 1);          // port 1: pin 6 low, pin 7 high
+    io(8'hA0, 8'd14, 1); io(8'hA2, 8'h00, 0);
+    chk("R15 b0=0: port 1 pin 6 low",  last_rd & 8'h30, 8'h20);
+    io(8'hA0, 8'd15, 1); io(8'hA1, 8'h01, 1);          // port 1: pin 6 high, pin 7 low
+    io(8'hA0, 8'd14, 1); io(8'hA2, 8'h00, 0);
+    chk("R15 b1=0: port 1 pin 7 low",  last_rd & 8'h30, 8'h10);
+    io(8'hA0, 8'd15, 1); io(8'hA1, 8'h48, 1);          // port 2: pin 6 low, pin 7 high
+    io(8'hA0, 8'd14, 1); io(8'hA2, 8'h00, 0);
+    chk("R15 b2=0: port 2 pin 6 low",  last_rd & 8'h30, 8'h20);
+    io(8'hA0, 8'd15, 1); io(8'hA1, 8'h44, 1);          // port 2: pin 6 high, pin 7 low
+    io(8'hA0, 8'd14, 1); io(8'hA2, 8'h00, 0);
+    chk("R15 b3=0: port 2 pin 7 low",  last_rd & 8'h30, 8'h10);
+    io(8'hA0, 8'd15, 1); io(8'hA1, 8'h0F, 1);
+    io(8'hA0, 8'd14, 1); io(8'hA2, 8'h00, 0);
+    chk("R15 0Fh: port 1 pins 6/7 high", last_rd & 8'h3F, 8'h3F);
+    io(8'hA0, 8'd8, 1);
 
     // mask FCh (turbo R): PCM and pause ports leave the PSG alone
     set_mask(8'hFC);

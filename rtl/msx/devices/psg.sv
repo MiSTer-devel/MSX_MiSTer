@@ -61,8 +61,9 @@ module dev_psg (
                    ioB[4] ? 6'b111111 : {~joy[0][5], ~joy[0][4], ~joy[0][0], ~joy[0][1], ~joy[0][2], ~joy[0][3]};
     assign joy_b = use_mouse &&  mouse_port ? mouse_data :
                    ioB[5] ? 6'b111111 : {~joy[1][5], ~joy[1][4], ~joy[1][0], ~joy[1][1], ~joy[1][2], ~joy[1][3]};
-    assign joyA  = joy_a & {ioB[0], ioB[1], 4'b1111};
-    assign joyB  = joy_b & {ioB[2], ioB[3], 4'b1111};
+    // pin 7 (bit 5) / pin 6 (bit 4) as outputs: R15 bits 1 / 0 (port 1), 3 / 2 (port 2)
+    assign joyA  = joy_a & {ioB[1], ioB[0], 4'b1111};
+    assign joyB  = joy_b & {ioB[3], ioB[2], 4'b1111};
     
     always_comb begin
         sound = '0;
