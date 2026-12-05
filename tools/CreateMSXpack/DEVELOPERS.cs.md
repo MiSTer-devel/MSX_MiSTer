@@ -120,7 +120,7 @@ U zařízení se záznamem každý pojmenovaný atribut přispívá bity a výsl
 | Zařízení | Parametr | Kódování | Používá |
 |---|---|---|---|
 | WD2793 | `fdd_count` 1/2 | bity 3:2 = 01 / 11 | povolení mechaniky |
-| | `style` Philips/National/Sony | bity 1:0 = 0/1/2 | model FDC |
+| | `style` Philips/National/Sony/Canon/Sanyo/Toshiba/Victor | bity 6, 1:0 = 0/1/2/3/4/5/6 | zapojení registrů FDC (openMSX `connectionstyle`) |
 | | `single_sided` false/true | bit 4 | |
 | | `density` MFM/FM | bit 5 | |
 | TC8566AF | `fdd_count` | bity 3:2 | |

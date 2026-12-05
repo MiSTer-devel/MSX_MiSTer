@@ -47,7 +47,7 @@ module dev_FDC #(parameter sysCLK)
 
          begin : wd
             wire cs_dev                = (io_device[DEV_WD2793][i].device_ref == device_bus.device_ref && io_device[DEV_WD2793][i].enable);
-            wire [1:0] model           = io_device[DEV_WD2793][i].param[1:0];
+            wire [2:0] model           = {io_device[DEV_WD2793][i].param[6], io_device[DEV_WD2793][i].param[1:0]};
             wire [1:0] floppy_drive_en = io_device[DEV_WD2793][i].param[3:2];
             dev_WD2793 #(.sysCLK(sysCLK)) WD2793 (
                .cpu_bus(cpu_bus),

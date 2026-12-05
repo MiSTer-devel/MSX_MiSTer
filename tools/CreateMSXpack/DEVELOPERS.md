@@ -120,7 +120,7 @@ For a device with an entry, each named attribute contributes bits and the result
 | Device | Parameter | Encoding | Used by |
 |---|---|---|---|
 | WD2793 | `fdd_count` 1/2 | bits 3:2 = 01 / 11 | drive enable |
-| | `style` Philips/National/Sony | bits 1:0 = 0/1/2 | FDC model |
+| | `style` Philips/National/Sony/Canon/Sanyo/Toshiba/Victor | bits 6, 1:0 = 0/1/2/3/4/5/6 | register map of the FDC (openMSX `connectionstyle`) |
 | | `single_sided` false/true | bit 4 | |
 | | `density` MFM/FM | bit 5 | |
 | TC8566AF | `fdd_count` | bits 3:2 | |

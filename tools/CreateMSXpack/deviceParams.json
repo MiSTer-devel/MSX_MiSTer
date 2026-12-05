@@ -10,11 +10,12 @@
         },
         "style": {
             "param_type": "enum",
-            "enums": ["Philips", "National", "Sony"],
+            "enums": ["Philips", "National", "Sony", "Canon", "Sanyo", "Toshiba", "Victor"],
             "min": null,
             "max": null,
             "default": 0,
-            "value_offset": 0
+            "value_offset": 0,
+            "values": [0, 1, 2, 3, 64, 65, 66]
         },
         "single_sided": {
             "param_type": "enum",

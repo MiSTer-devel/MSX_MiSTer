@@ -518,9 +518,10 @@ assign leds.fdd = |fdd_motor;
 
 // One FDD unit (2 drives) per FDC position (MSX::N_FDC), fed by the WD2793 of that position
 // or, at position 0, by the TC8566AF.
-// Drive properties from its XML parameters: bit 4 single_sided, WD2793 bits 1:0 style 0 Philips,
-// 1 National, 2 Sony (openMSX MSXFDC: TRACK0 / WPROT need the motor only for Philips or without
-// a style; Sony motor keeps running 4 s, motor_off_timeout_ms of all Sony machines).
+// Drive properties from its XML parameters: bit 4 single_sided, WD2793 bits 6, 1:0 style 0 Philips,
+// 1 National, 2 Sony, 3 Canon, 4 Sanyo, 5 Toshiba, 6 Victor (openMSX MSXFDC: TRACK0 / WPROT need
+// the motor only for Philips or without a style; Sony motor keeps running 4 s, motor_off_timeout_ms
+// of all Sony machines).
 genvar fi;
 generate
    for (fi = 0; fi < MSX::N_FDC; fi++) begin : g_fdd
@@ -529,6 +530,7 @@ generate
       wire       tc_enable  = fi == 0 && MSX::N_TC8566AF > 0 && io_device[DEV_TC8566AF][fi].enable;
       wire [7:0] fdc_param  = tc_enable ? {io_device[DEV_TC8566AF][fi].param[7:2], 2'd0}
                                         : io_device[DEV_WD2793][fi].param;
+      wire [2:0] fdc_style  = tc_enable ? 3'd0 : {fdc_param[6], fdc_param[1:0]};
       wire       fdc_enable = tc_enable || io_device[DEV_WD2793][fi].enable;
       fdd #(.sysCLK(sysCLK), .ID(fi == 0 ? "FDD0" : "FDD1")) fdd_i (
          .clk(clock_bus.clk),
@@ -536,8 +538,8 @@ generate
          .FDD_bus(FDD_bus[fi]),
          .block_device(block_device_FDD[2*fi:2*fi+1]),
          .drive_ds(fdc_param[4] ? 2'b00 : 2'b11),
-         .need_motor(!fdc_enable || fdc_param[1:0] == 2'd0),
-         .motor_off_ms(fdc_enable && fdc_param[1:0] == 2'd2 ? 16'd4000 : 16'd0)
+         .need_motor(!fdc_enable || fdc_style == 3'd0),
+         .motor_off_ms(fdc_enable && fdc_style == 3'd2 ? 16'd4000 : 16'd0)
       );
    end
 endgenerate
