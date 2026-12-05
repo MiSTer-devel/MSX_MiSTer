@@ -186,7 +186,7 @@ module rtc (
         if (reset)
             ff_1sec_cnt <= 4'b1001;
         else begin
-            if (w_wrt && adr[0] && w_bank_dec[1] && w_adr_dec[15] && dbo[1])
+            if (w_wrt && adr[0] && w_adr_dec[15] && dbo[1])     // CR: register 15 is in every block
                 ff_1sec_cnt <= 4'd9;
             else if (w_1sec)
                 ff_1sec_cnt <= 4'd9;
