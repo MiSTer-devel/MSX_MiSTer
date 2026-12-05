@@ -20,7 +20,7 @@ udržuje je aktuální (včetně sebe) a sestaví všechny packy.
 
 Spouštět ho jde kdykoli znovu: stáhne jen to, co se na GitHubu změnilo, a packy sestaví znovu.
 
-Videa krok za krokem na YouTube (anglicky): [update_msx_packs ve Windows](https://youtu.be/5OkCiGpjLFI), [update_msx_packs v Linuxu](https://youtu.be/Zk4FkuD2ijs) (MP4 v repozitáři: [Windows](https://github.com/MiSTer-devel/MSX_MiSTer/blob/main/tools/UpdateAll/video/update_msx_packs_windows.mp4), [Linux](https://github.com/MiSTer-devel/MSX_MiSTer/blob/main/tools/UpdateAll/video/update_msx_packs_linux.mp4))
+Videa krok za krokem na YouTube (anglicky): [update_msx_packs ve Windows](https://youtu.be/S4vFNQHhU3Q), [update_msx_packs v Linuxu](https://youtu.be/v9-VwBVSjDw) (MP4 v repozitáři: [Windows](https://github.com/MiSTer-devel/MSX_MiSTer/blob/main/tools/UpdateAll/video/update_msx_packs_windows.mp4), [Linux](https://github.com/MiSTer-devel/MSX_MiSTer/blob/main/tools/UpdateAll/video/update_msx_packs_linux.mp4))
 
 ## Složky
 

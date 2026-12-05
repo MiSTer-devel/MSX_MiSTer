@@ -25,7 +25,7 @@ Use [update_msx_packs](UpdateAll/README.md):
 4. Copy the contents of its `MSX` folder to `/media/fat/games/MSX/` on the SD card.
 5. In the OSD load the FW pack, the database (optional) and the machine pack.
 
-Step-by-step videos on YouTube: [update_msx_packs on Windows](https://youtu.be/5OkCiGpjLFI), [update_msx_packs on Linux](https://youtu.be/Zk4FkuD2ijs) (MP4 in the repository: [Windows](UpdateAll/video/update_msx_packs_windows.mp4), [Linux](UpdateAll/video/update_msx_packs_linux.mp4)).
+Step-by-step videos on YouTube: [update_msx_packs on Windows](https://youtu.be/S4vFNQHhU3Q), [update_msx_packs on Linux](https://youtu.be/v9-VwBVSjDw) (MP4 in the repository: [Windows](UpdateAll/video/update_msx_packs_windows.mp4), [Linux](UpdateAll/video/update_msx_packs_linux.mp4)).
 
 The files on the SD card in `/media/fat/games/MSX/`:
 

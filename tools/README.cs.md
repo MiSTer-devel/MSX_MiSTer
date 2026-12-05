@@ -25,7 +25,7 @@ Použij [update_msx_packs](UpdateAll/README.cs.md):
 4. Obsah jeho složky `MSX` zkopíruj na SD kartu do `/media/fat/games/MSX/`.
 5. V OSD nahraj FW pack, databázi (nepovinně) a balíček stroje.
 
-Videa krok za krokem na YouTube (anglicky): [update_msx_packs ve Windows](https://youtu.be/5OkCiGpjLFI), [update_msx_packs v Linuxu](https://youtu.be/Zk4FkuD2ijs) (MP4 v repozitáři: [Windows](UpdateAll/video/update_msx_packs_windows.mp4), [Linux](UpdateAll/video/update_msx_packs_linux.mp4)).
+Videa krok za krokem na YouTube (anglicky): [update_msx_packs ve Windows](https://youtu.be/S4vFNQHhU3Q), [update_msx_packs v Linuxu](https://youtu.be/v9-VwBVSjDw) (MP4 v repozitáři: [Windows](UpdateAll/video/update_msx_packs_windows.mp4), [Linux](UpdateAll/video/update_msx_packs_linux.mp4)).
 
 Soubory na SD kartě v `/media/fat/games/MSX/`:
 

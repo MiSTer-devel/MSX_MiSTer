@@ -21,7 +21,7 @@ the public ROMs from GitHub, keeps them up to date (itself included) and builds 
 Run it again whenever you like: it downloads only what changed on GitHub and builds the packs
 again.
 
-Step-by-step videos on YouTube: [update_msx_packs on Windows](https://youtu.be/5OkCiGpjLFI), [update_msx_packs on Linux](https://youtu.be/Zk4FkuD2ijs) (MP4 in the repository: [Windows](https://github.com/MiSTer-devel/MSX_MiSTer/blob/main/tools/UpdateAll/video/update_msx_packs_windows.mp4), [Linux](https://github.com/MiSTer-devel/MSX_MiSTer/blob/main/tools/UpdateAll/video/update_msx_packs_linux.mp4))
+Step-by-step videos on YouTube: [update_msx_packs on Windows](https://youtu.be/S4vFNQHhU3Q), [update_msx_packs on Linux](https://youtu.be/v9-VwBVSjDw) (MP4 in the repository: [Windows](https://github.com/MiSTer-devel/MSX_MiSTer/blob/main/tools/UpdateAll/video/update_msx_packs_windows.mp4), [Linux](https://github.com/MiSTer-devel/MSX_MiSTer/blob/main/tools/UpdateAll/video/update_msx_packs_linux.mp4))
 
 ## Folders
 
