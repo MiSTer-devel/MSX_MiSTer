@@ -4,17 +4,17 @@
 
 Back to the [Readme](Readme.md).
 
-The core is not tied to one computer: each machine below is a definition (an XML file in `tools/CreateMSXpack/Computer/`) that is turned into a ROM PACK (`.msx`). There are **227 definitions** from 36 manufacturers:
+The core is not tied to one computer: each machine below is a definition (an XML file in `tools/CreateMSXpack/Computer/`) that is turned into a ROM PACK (`.msx`). There are **232 definitions** from 36 manufacturers:
 
 | Generation | Count |
 |---|---|
 | MSX1 | 135 (124 with a TMS99xx VDP, 11 with a V9938 and an MSX1 BIOS) |
-| MSX2 | 80 |
+| MSX2 | 85 |
 | MSX2+ | 9 |
 | MSX turbo R | 2 |
 | 1chipMSX / OCM (MSX2+ class) | 1 |
 
-160 of them were converted from the openMSX machine descriptions (`share/machines`) in November
+165 of them were converted from the openMSX machine descriptions (`share/machines`) in November
 2026. openMSX machines that are not supported yet are listed at the end.
 
 **ROM dumps are not included.** You supply the ROM files and build the packs yourself with [CreateMSXpack](tools/CreateMSXpack/README.md) (see also [Tools](tools/README.md)). Only the two C-BIOS machines and the 1chipMSX can be built without your own ROMs. The **1chipMSX** also needs `OCM-BIOS.DAT` as the first file of a FAT16 SD card image (VHD).
@@ -63,6 +63,7 @@ Notes on the tables:
 | [V-20G](https://www.msx.org/wiki/Canon_V-20_%28EU%29) † | MSX1 | Regional variant of the European V-20 with its own BIOS dump. | 64 KB RAM |
 | [V-20S](https://www.msx.org/wiki/Canon_V-20_%28EU%29) † | MSX1 | Regional variant of the European V-20 with its own BIOS dump. | 64 KB RAM |
 | [V-25](https://www.msx.org/wiki/Canon_V-25) | MSX2 | Very basic MSX2, one of the few with only 64 KB VRAM. | 64 KB mapper, RTC |
+| [V-30F](https://www.msx.org/wiki/Canon_V-30F) | MSX2 | Early Japanese desktop MSX2, Canon's flagship model. | 64 KB mapper, RTC, FDC + 1 drive |
 | [V-8](https://www.msx.org/wiki/Canon_V-8) | MSX1 | Very compact and minimal MSX1 without a printer port. | 16 KB RAM, one cartridge slot |
 
 ## Casio
@@ -269,6 +270,7 @@ Notes on the tables:
 | [PHC-35J](https://www.msx.org/wiki/Sanyo_PHC-35J) | MSX2+ | Basic MSX2+ without MSX-MUSIC. | V9958, 64 KB mapper, RTC, Kanji ROM |
 | [PHC-70FD](https://www.msx.org/wiki/Sanyo_PHC-70FD) | MSX2+ | Japanese MSX2+ with MSX-MUSIC and a disk drive. | V9958, 64 KB mapper, RTC, MSX-MUSIC, Kanji ROM, TC8566AF FDC + 1 drive, BASIC'n 2.0 ROM |
 | [PHC-70FD2](https://www.msx.org/wiki/Sanyo_PHC-70FD2) | MSX2+ | Japanese MSX2+ with MSX-MUSIC and two disk drives. | V9958, 64 KB mapper, RTC, MSX-MUSIC, Kanji ROM, TC8566AF FDC + 2 drives, BASIC Compiler ROM |
+| [PHC-77](https://www.msx.org/wiki/Sanyo_PHC-77) | MSX2 | Foldable Japanese MSX2 with a built-in printer (not emulated) and the MSX-Write word processor. | 64 KB RAM, RTC, Kanji ROM, FDC + 1 drive, MSX-Write ROM (behind the OSD Firmware switch) |
 | PHC-SPC | MSX1 | Basic MSX1 for Japanese schools. | 64 KB RAM |
 
 ## Sharp
@@ -351,6 +353,7 @@ Notes on the tables:
 | [HX-23F](https://www.msx.org/wiki/Toshiba_HX-23F) | MSX2 | HX-23 with RS-232C and 128 KB VRAM. | 64 KB RAM, RTC, Japanese Word Processor part2 ROM, not emulated: RS-232C |
 | [HX-32](https://www.msx.org/wiki/Toshiba_HX-32) | MSX1 | Japanese MSX1 with a RAM disk, Kanji ROM, stereo PSG and word processor. | 64 KB RAM, Kanji ROM, Software Utility ROM |
 | [HX-33](https://www.msx.org/wiki/Toshiba_HX-33) | MSX2 | Japanese MSX2 with stereo PSG and a built-in word processor. | 64 KB mapper, RTC, Kanji ROM, not emulated: RS-232C, word processor ROM (TCX-200x) |
+| [HX-34](https://www.msx.org/wiki/Toshiba_HX-34) | MSX2 | Japanese MSX2 with a built-in disk drive and word processor. | 64 KB mapper, RTC, Kanji ROM, FDC + 1 drive, not emulated: RS-232C, word processor ROM (TCX-200x) |
 | [HX-51I](https://www.msx.org/wiki/Toshiba_HX-51) | MSX1 | Basic European MSX1 (Italy, Spain); its memory layout crashes some badly written software. | 64 KB RAM |
 
 ## Victor
@@ -358,6 +361,8 @@ Notes on the tables:
 |---|---|---|---|
 | [HC-7](https://www.msx.org/wiki/Victor_HC-7) | MSX1 | First Victor MSX1, with built-in software (superimpose not emulated). | 64 KB RAM, firmware ROM |
 | [HC-80](https://www.msx.org/wiki/Victor_HC-80) | MSX2 | Japanese MSX2 with built-in software. | 64 KB RAM, RTC, firmware ROM |
+| [HC-90A](https://www.msx.org/wiki/Victor_HC-90) † | MSX2 | High-end Japanese MSX2 with a disk drive, RS-232C and system control software (superimpose and turbo not emulated). | 256 KB mapper, RTC, Kanji ROM, FDC + 1 drive, one cartridge slot, not emulated: RS-232C |
+| [HC-95A](https://www.msx.org/wiki/Victor_HC-95) † | MSX2 | Like the HC-90A, with two disk drives and a V9958. | V9958, 256 KB mapper, RTC, Kanji ROM, FDC + 2 drives, one cartridge slot, not emulated: RS-232C |
 
 ## Yamaha
 | Model | Gen | Description | Key built-in hardware |
@@ -401,9 +406,5 @@ These openMSX machines are not supported yet:
 
 | Model | Missing |
 |---|---|
-| [Canon V-30F](https://www.msx.org/wiki/Canon_V-30F) | Canon floppy controller wiring (MB8877A, registers 7FF8-7FFC) |
-| [Sanyo PHC-77](https://www.msx.org/wiki/Sanyo_PHC-77) | Sanyo floppy controller wiring |
-| [Toshiba HX-34](https://www.msx.org/wiki/Toshiba_HX-34) | Toshiba floppy controller wiring (registers 7FF0-7FF7) |
-| [Victor HC-90A](https://www.msx.org/wiki/Victor_HC-90), [HC-95A](https://www.msx.org/wiki/Victor_HC-95) | Victor floppy controller wiring, system control register 7FFD |
 | [Panasonic FS-A1FM](https://www.msx.org/wiki/Panasonic_FS-A1FM) | FS-A1FM firmware and modem mappers |
 | [Aucnet NIA-2001](https://www.msx.org/wiki/Aucnet_NIA-2001) | only the machine definition (the MSX-DOS2 ROM mapper is in the core) |

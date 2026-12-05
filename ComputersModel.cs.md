@@ -4,17 +4,17 @@
 
 Zpět na [Readme](Readme.cs.md).
 
-Jádro není svázáno s jedním počítačem: každý stroj níže je definice (soubor XML v `tools/CreateMSXpack/Computer/`), která se převede na ROM PACK (`.msx`). Je zde **227 definic** od 36 výrobců:
+Jádro není svázáno s jedním počítačem: každý stroj níže je definice (soubor XML v `tools/CreateMSXpack/Computer/`), která se převede na ROM PACK (`.msx`). Je zde **232 definic** od 36 výrobců:
 
 | Generace | Počet |
 |---|---|
 | MSX1 | 135 (124 s VDP TMS99xx, 11 s V9938 a BIOSem MSX1) |
-| MSX2 | 80 |
+| MSX2 | 85 |
 | MSX2+ | 9 |
 | MSX turbo R | 2 |
 | 1chipMSX / OCM (třída MSX2+) | 1 |
 
-160 z nich vzniklo v listopadu 2026 převodem popisů strojů z openMSX (`share/machines`).
+165 z nich vzniklo v listopadu 2026 převodem popisů strojů z openMSX (`share/machines`).
 Stroje z openMSX, které zatím podporované nejsou, jsou na konci.
 
 **Obrazy ROM nejsou součástí.** ROM si dodáte sami a balíčky si sestavíte nástrojem [CreateMSXpack](tools/CreateMSXpack/README.cs.md) (viz též [Nástroje](tools/README.cs.md)). Bez vlastních ROM lze sestavit jen oba stroje C-BIOS a 1chipMSX. **1chipMSX** navíc potřebuje `OCM-BIOS.DAT` jako první soubor v obrazu SD karty (VHD) s FAT16.
@@ -63,6 +63,7 @@ Poznámky k tabulkám:
 | [V-20G](https://www.msx.org/wiki/Canon_V-20_%28EU%29) † | MSX1 | Regionální varianta evropského V-20 s vlastním dumpem BIOSu. | 64 KB RAM |
 | [V-20S](https://www.msx.org/wiki/Canon_V-20_%28EU%29) † | MSX1 | Regionální varianta evropského V-20 s vlastním dumpem BIOSu. | 64 KB RAM |
 | [V-25](https://www.msx.org/wiki/Canon_V-25) | MSX2 | Velmi základní MSX2, jeden z mála s pouhými 64 KB VRAM. | mapper 64 KB, RTC |
+| [V-30F](https://www.msx.org/wiki/Canon_V-30F) | MSX2 | Raný japonský stolní MSX2, vlajková loď Canonu. | mapper 64 KB, RTC, FDC + 1 mechanika |
 | [V-8](https://www.msx.org/wiki/Canon_V-8) | MSX1 | Velmi kompaktní a úsporný MSX1 bez portu tiskárny. | 16 KB RAM, jeden slot pro cartridge |
 
 ## Casio
@@ -269,6 +270,7 @@ Poznámky k tabulkám:
 | [PHC-35J](https://www.msx.org/wiki/Sanyo_PHC-35J) | MSX2+ | Základní MSX2+ bez MSX-MUSIC. | V9958, mapper 64 KB, RTC, Kanji ROM |
 | [PHC-70FD](https://www.msx.org/wiki/Sanyo_PHC-70FD) | MSX2+ | Japonský MSX2+ s MSX-MUSIC a disketovou mechanikou. | V9958, mapper 64 KB, RTC, MSX-MUSIC, Kanji ROM, FDC TC8566AF + 1 mechanika, ROM BASIC'n 2.0 |
 | [PHC-70FD2](https://www.msx.org/wiki/Sanyo_PHC-70FD2) | MSX2+ | Japonský MSX2+ s MSX-MUSIC a dvěma mechanikami. | V9958, mapper 64 KB, RTC, MSX-MUSIC, Kanji ROM, FDC TC8566AF + 2 mechaniky, ROM BASIC Compiler |
+| [PHC-77](https://www.msx.org/wiki/Sanyo_PHC-77) | MSX2 | Skládací japonský MSX2 s vestavěnou tiskárnou (neemuluje se) a textovým editorem MSX-Write. | 64 KB RAM, RTC, Kanji ROM, FDC + 1 mechanika, ROM MSX-Write (za přepínačem Firmware v OSD) |
 | PHC-SPC | MSX1 | Základní MSX1 pro japonské školy. | 64 KB RAM |
 
 ## Sharp
@@ -351,6 +353,7 @@ Poznámky k tabulkám:
 | [HX-23F](https://www.msx.org/wiki/Toshiba_HX-23F) | MSX2 | HX-23 s RS-232C a 128 KB VRAM. | 64 KB RAM, RTC, ROM Japanese Word Processor part2, chybí: RS-232C |
 | [HX-32](https://www.msx.org/wiki/Toshiba_HX-32) | MSX1 | Japonský MSX1 s RAM diskem, ROM Kanji, stereo PSG a textovým editorem. | 64 KB RAM, Kanji ROM, ROM Software Utility |
 | [HX-33](https://www.msx.org/wiki/Toshiba_HX-33) | MSX2 | Japonský MSX2 se stereo PSG a vestavěným textovým editorem. | mapper 64 KB, RTC, Kanji ROM, chybí: RS-232C, ROM textového editoru (TCX-200x) |
+| [HX-34](https://www.msx.org/wiki/Toshiba_HX-34) | MSX2 | Japonský MSX2 s vestavěnou disketovou mechanikou a textovým editorem. | mapper 64 KB, RTC, Kanji ROM, FDC + 1 mechanika, chybí: RS-232C, ROM textového editoru (TCX-200x) |
 | [HX-51I](https://www.msx.org/wiki/Toshiba_HX-51) | MSX1 | Základní evropský MSX1 (Itálie, Španělsko); rozložení paměti shodí špatně napsaný software. | 64 KB RAM |
 
 ## Victor
@@ -358,6 +361,8 @@ Poznámky k tabulkám:
 |---|---|---|---|
 | [HC-7](https://www.msx.org/wiki/Victor_HC-7) | MSX1 | První MSX1 firmy Victor, s vestavěným softwarem (superimpose se neemuluje). | 64 KB RAM, ROM firmware |
 | [HC-80](https://www.msx.org/wiki/Victor_HC-80) | MSX2 | Japonský MSX2 s vestavěným softwarem. | 64 KB RAM, RTC, ROM firmware |
+| [HC-90A](https://www.msx.org/wiki/Victor_HC-90) † | MSX2 | Špičkový japonský MSX2 s disketovou mechanikou, RS-232C a softwarem pro řízení systému (superimpose a turbo se neemulují). | mapper 256 KB, RTC, Kanji ROM, FDC + 1 mechanika, jeden slot pro cartridge, chybí: RS-232C |
+| [HC-95A](https://www.msx.org/wiki/Victor_HC-95) † | MSX2 | Jako HC-90A, se dvěma mechanikami a V9958. | V9958, mapper 256 KB, RTC, Kanji ROM, FDC + 2 mechaniky, jeden slot pro cartridge, chybí: RS-232C |
 
 ## Yamaha
 | Model | Gen. | Popis | Klíčový vestavěný hardware |
@@ -401,9 +406,5 @@ Tyto stroje z openMSX zatím podporované nejsou:
 
 | Model | Chybí |
 |---|---|
-| [Canon V-30F](https://www.msx.org/wiki/Canon_V-30F) | zapojení řadiče disket Canon (MB8877A, registry 7FF8–7FFC) |
-| [Sanyo PHC-77](https://www.msx.org/wiki/Sanyo_PHC-77) | zapojení řadiče disket Sanyo |
-| [Toshiba HX-34](https://www.msx.org/wiki/Toshiba_HX-34) | zapojení řadiče disket Toshiba (registry 7FF0–7FF7) |
-| [Victor HC-90A](https://www.msx.org/wiki/Victor_HC-90), [HC-95A](https://www.msx.org/wiki/Victor_HC-95) | zapojení řadiče disket Victor, systémový registr 7FFD |
 | [Panasonic FS-A1FM](https://www.msx.org/wiki/Panasonic_FS-A1FM) | mappery firmwaru a modemu FS-A1FM |
 | [Aucnet NIA-2001](https://www.msx.org/wiki/Aucnet_NIA-2001) | jen definice stroje (ROM mapper MSX-DOS2 v jádře je) |

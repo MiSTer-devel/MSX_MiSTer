@@ -21,17 +21,17 @@ Pro plnou funkci jádro potřebuje také **konfiguraci rozšiřujících modulů
 Třetím konfiguračním souborem je **databáze ROM podle CRC32** (*DB MAPPERS*), která známým kontrolním součtům přiřazuje správný typ mapperu. Jádro tak pro každý načtený obraz ROM samo vybere vhodný mapper.
 
 ## Podporované modely MSX
-**[Podporované modely MSX](ComputersModel.cs.md)** – 227 definic strojů od 36 výrobců:
+**[Podporované modely MSX](ComputersModel.cs.md)** – 232 definic strojů od 36 výrobců:
 
 | Generace | Strojů |
 |---|---|
 | MSX1 | 135 (124 s VDP TMS99xx, 11 s V9938 a BIOSem MSX1) |
-| MSX2 | 80 |
+| MSX2 | 85 |
 | MSX2+ | 9 |
 | MSX turbo R | 2 (Panasonic FS-A1ST, FS-A1GT) |
 | 1chipMSX / OCM (třída MSX2+) | 1 |
 
-Sedm strojů z openMSX zatím podporováno není: šest potřebuje hardware, který jádro nemá, Aucnet NIA-2001 jen nemá definici; jsou vypsané na konci seznamu modelů. Obrazy ROM strojů nejsou součástí tohoto repozitáře, viz [Začínáme](#začínáme).
+Dva stroje z openMSX zatím podporované nejsou: Panasonic FS-A1FM potřebuje hardware, který jádro nemá, Aucnet NIA-2001 jen nemá definici; jsou vypsané na konci seznamu modelů. Obrazy ROM strojů nejsou součástí tohoto repozitáře, viz [Začínáme](#začínáme).
 
 ## Začínáme
 Jádro potřebuje **alespoň balíček stroje** (ROM PACK). Zbytek závisí na tom, co chcete spustit. Soubory dejte na SD kartu MiSTeru do `/media/fat/games/MSX/`:
@@ -72,13 +72,13 @@ Stručně: nainstalujte **Python 3**, ROM dejte do adresáře `ROM` v `tools/Cre
 Jádro běží i **bez přídavné desky SDRAM**, ale jen v menších sestavách. Uvnitř FPGA má 256 KB paměti. Tam se ukládá nejdřív vše, co stroj potřebuje: jeho ROM, jeho RAM a pak cartridge ve slotech A a B. Teprve to, co se nevejde, jde do SDRAM.
 
 **Bez SDRAM funguje:**
-- **189 z 227 strojů**: téměř všechny MSX1 a většina MSX2 s 64 nebo 128 KB RAM (např. Philips VG 8020, NMS 8245/8250, VG 8235, Sony HB-F1, HB-F9P).
+- **191 z 232 strojů**: téměř všechny MSX1 a většina MSX2 s 64 nebo 128 KB RAM (např. Philips VG 8020, NMS 8245/8250, VG 8235, Sony HB-F1, HB-F9P).
 - Cartridge, pokud se vejdou do zbytku z 256 KB. Zbývá asi **160 KB** u běžného MSX1 (64 KB RAM) a asi **64 KB** u běžného MSX2 (128 KB RAM). Cartridge zabere velikost své ROM a k tomu svou SRAM nebo RAM: FM-PAC 72 KB, Game Master 2 136 KB, SCC+ 128 KB.
 
 **Potřebuje SDRAM:**
-- Těchto 38 strojů (ROM s kanji, 256 KB RAM a víc nebo velký vestavěný software):
+- Těchto 41 strojů (ROM s kanji, 256 KB RAM a víc nebo velký vestavěný software):
   - MSX1: National FS-4000, Sony HB-11, Al Alamiah AX230
-  - MSX2: Daewoo CPC-400S, Hitachi MB-H70, Mitsubishi ML-G30 (oba modely), National FS-4500, FS-4600F, FS-4700F, FS-5000F2, FS-5500F1, FS-5500F2, Panasonic FS-A1F, Al Alamiah AX370, Sony HB-F700D/F/P/S, HB-F900, HB-G900AP, HB-T600, Yamaha AX350II, AX350IIF, AX500, YIS-805/256
+  - MSX2: Daewoo CPC-400S, Hitachi MB-H70, Mitsubishi ML-G30 (oba modely), National FS-4500, FS-4600F, FS-4700F, FS-5000F2, FS-5500F1, FS-5500F2, Panasonic FS-A1F, Al Alamiah AX370, Sanyo PHC-77, Sony HB-F700D/F/P/S, HB-F900, HB-G900AP, HB-T600, Victor HC-90A, HC-95A, Yamaha AX350II, AX350IIF, AX500, YIS-805/256
   - MSX2+: Panasonic FS-A1FX, FS-A1WX, FS-A1WSX, Sanyo PHC-35J, PHC-70FD, PHC-70FD2, Sony HB-F1XDJ, HB-F1XV, CIEL Expert Turbo
   - MSX turbo R: Panasonic FS-A1ST, FS-A1GT; a 1chipMSX
 - MoonSound, MegaFlashROM SCC+ SD, ASCII16-X, Konami Ultimate Collection, Yamanooto, MegaRAM a MegaSCC.
@@ -103,7 +103,7 @@ Se SDRAM stačí modul 32 MB. Největší stroj (1chipMSX) potřebuje asi 8 MB, 
 | Tape Monitor | On (výchozí) / Off: signál z pásky je slyšet ve zvuku, dokud běží motor. Na 1chipMSX se nezobrazuje. |
 | Cas File (`.CAS`) | Obraz pásky, zobrazuje se při Tape Input = File. |
 | Tape Rewind | Přetočí obraz pásky na začátek. |
-| Firmware switch | Off / On, jen u strojů, které přepínač mají: turbo R a stroje Panasonic, National a Sanyo se zařízením Matsushita (switched I/O). |
+| Firmware switch | Off / On, jen u strojů, které přepínač mají: turbo R, stroje Panasonic, National a Sanyo se zařízením Matsushita (switched I/O) a stroje s vestavěným softwarem za přepínačem (Sanyo PHC-77: Off nechá slot MSX-Write prázdný). |
 | R800 speed | Real (rychlost skutečného R800) / T-states (počty taktů Z80, jeden na takt 21,5 MHz) / 10.7MHz (počty taktů Z80 na 10,7 MHz). Zobrazuje se s přepínačem firmwaru, používá ho turbo R; projeví se při příštím zapnutí R800. |
 | Mouse | Port 1 (výchozí) / Port 2: joystickový port, který myš PS/2 převezme, když se pohne; joystick na tom portu ho vrátí. |
 | MIDI | **User Port**: MT32-pi (výchozí; [MT32-pi](https://github.com/dwhinham/mt32-pi) nebo jen MIDI OUT na pinu 1), MIDI In/Out (adaptér MIDI: OUT na pinu 1, IN na pinu 0), Off. Jakmile se MT32-pi najde, objeví se jeho volby: Use MT32-pi, Show Info (No / Yes: zpráva při změně jeho režimu / LCD-On / LCD-Auto: jeho displej v levém horním rohu obrazu, stále nebo 3 s po změně), výchozí Synth (Munt, FluidSynth), Munt ROM, SoundFont a Reset Hanging Notes. |
@@ -166,7 +166,7 @@ Jádro obsahuje tyto hardwarové moduly:
 - `MEM_MAPPER` – paměťový mapper MSX2
 - `KANJI` – [Kanji ROM](https://www.msx.org/wiki/Kanji_ROM) (úrovně 1 a 2; varianty pro hangul)
 - `FDD` – emulace disketové mechaniky nad surovými obrazy `.DSK` (720K, 640K, 360K, 320K; podporována výměna disku)
-- `WD2793` – [řadič disket](https://www.msx.org/wiki/Western_Digital_WD2793), čtení i zápis včetně Write Track (formátování); obraz chráněný proti zápisu zápisy ignoruje
+- `WD2793` – [řadič disket](https://www.msx.org/wiki/Western_Digital_WD2793), čtení i zápis včetně Write Track (formátování); obraz chráněný proti zápisu zápisy ignoruje; zapojení registrů disketových rozhraní Philips, National, Sony, Canon, Sanyo, Toshiba a Victor
 - `TC8566AF` – řadič disket Toshiba v Panasonic FS-A1F a FS-A1ST, čtení i zápis
 - `OPLL` – [YM2413](https://www.msx.org/wiki/Yamaha_YM2413), [MSX-MUSIC](https://www.msx.org/wiki/MSX-MUSIC) / [FM-PAC](https://www.msx.org/wiki/FM-PAC)
 - `OPM` – [YM2151](https://www.msx.org/wiki/Yamaha_YM2151) (SFG-01) a YM2164 (SFG-05), vestavěný ve strojích Yamaha CX5M/CX11 a CX5MII/CX7M/AX200

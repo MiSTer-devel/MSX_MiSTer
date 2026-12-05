@@ -1,6 +1,7 @@
 <?xml version="1.0" ?>
 <!-- Victor HC-95A (MSX2), converted from openMSX share/machines.
-     Not in the core: PrinterPort, MSX-RS232, VictorHC9xSystemControl, Mirror (FDC registers in slot 0-1, system control in slot 3). -->
+     Not in the core: PrinterPort, MSX-RS232, copy of the FDC registers 7FF8-7FFC and of
+     the system control register 7FFDh in slot 0-1 (both are in the FDC slot 3). -->
 <msxConfig>
   <cpu>Z80</cpu>                   <!-- Z80 --> 
   <wait_count>1</wait_count>       <!-- 0 - 3 -->  
