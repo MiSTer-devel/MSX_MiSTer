@@ -94,7 +94,7 @@ Children, each at most once per block (except `<device>`, which may repeat, e.g.
 | `<memory>ROM</memory>` | `SHA1` (lowercase hex, required), `filename` (informational, printed in the "not found" message), `skip` and `size` (bytes, decimal or hex, cut a slice from the dump), `exactFilename` (path, bypasses the SHA1 lookup; supported, unused) | ROM block. Stored in the pack padded with FF to a multiple of 16 kB |
 | `<memory>RAM</memory>` | `size` (bytes, default = pages x 16 kB), `pattern` (fill, default 1) | RAM block. 4 MB is encoded as 0. `size="8192"` in a one-page block: 8 kB in the upper half of the page, the lower half unmapped (Casio PV-7: E000-FFFF). Fill patterns: 1 = FF, 2 = 00, 3/4/5 = DRAM power-on stripes (0 = "data from DDR", do not use for RAM). Machines use 1-5 |
 | `<shared_memory>` | text `ROM` = read-only, anything else read/write; `slot`, `subslot`, `block` (source), `offset`, `size` (bytes) | a window into another block's memory. The source block must already exist in the pack. `offset` and `size` are used in whole 16 kB units (truncated) |
-| `<mapper>NAME</mapper>` | name from `mapper.json`; optional `param` 0-3 | MAPPER record. `param` is used by `DRAM` (which 16 kB page of the top 64 kB RAM), `MSXDOS2` (bank register: 0 6000-6FFF, 1 7FF0, 2 7FFE) and `PANASONIC` (1 = the SRAM mirrored over banks 80h-87h, FS-A1WX / WSX). A ROM block without a mapper is linear (`MAPPER_OFFSET`) in the core |
+| `<mapper>NAME</mapper>` | name from `mapper.json`; optional `param` 0-3, `firmware_switch="1"` | MAPPER record. `firmware_switch`: the block is behind the firmware switch of the machine and reads as empty while the OSD Firmware switch is Off (Sanyo PHC-77, MSX-Write); the OSD item then appears for the machine. `param` is used by `DRAM` (which 16 kB page of the top 64 kB RAM), `MSXDOS2` (bank register: 0 6000-6FFF, 1 7FF0, 2 7FFE) and `PANASONIC` (1 = the SRAM mirrored over banks 80h-87h, FS-A1WX / WSX). A ROM block without a mapper is linear (`MAPPER_OFFSET`) in the core |
 | `<sram>SIZE</sram>` | bytes, a multiple of 1024, below 256 kB | battery SRAM of the block's mapper: Panasonic (FS-A1ST 16384, FS-A1GT 32768, FS-A1WX / WSX 16384), National (FS-4600F 4096) and Halnote (HB-F1XDJ / XV 16384). One per machine: it is the SRAM of the machine, saved with it; FFh after a pack load until its save is loaded |
 | `<cart>A</cart>` | `A`/`a`/`0` or `B`/`b`/`1` | marks this block as the cartridge slot A or B (SLOT record). Normally `<block start="0">` (all 4 pages) |
 | `<device>NAME</device>` | `port` + `mask` (adds an IO_DEVICE record; mask defaults to FF if only `port` is given), named parameters or raw `param` | device bound to this block (memory-mapped device or device with a mapper): `MEM_MAPPER`, `WD2793`, `TC8566AF`, `OPM`, `YM2148`, `SCC`, ... |
@@ -317,7 +317,7 @@ The OSD item value is converted to `cart_typ_t` in `rtl/msx_config.sv`, and the 
 | 1 | ROM | p0, p1 = ceil(size/16 kB) low and high byte; data follows |
 | 2 | SRAM | p0 = size/1 kB. FW pack: the SRAM of the cartridge (lookup_SRAM 1 / 2), machine pack: of the machine (3) |
 | 3 | DEVICE | p0 = device id, p1 = param; FW pack: p2 bit 0 = the device uses the block's memory (`memory="block"`) |
-| 4 | MAPPER | p0 = mapper id, p1 = (param&3)<<2 |
+| 4 | MAPPER | p0 = mapper id, p1 = (param&3)<<2, bit 5 firmware switch |
 | 5 | SLOT (cartridge) | p0 = 0 (A) / 1 (B) |
 | 6 | REF_MEM | p0 = to_block |
 | 7 | REF_DEV | p0 = to_block |

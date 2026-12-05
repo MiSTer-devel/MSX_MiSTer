@@ -79,7 +79,7 @@ reset_sync rst_sync_sdram (.clk(clk_sdram), .arst(~locked_sdram),          .rst(
 //  [22]     OCM slot 1 (internal ESE-SCC)
 //  [24:23]  OCM slot 2 (internal ESE-SCC / MegaRAM)
 //  [25]     vertical crop
-//  [26]     firmware switch (turbo R, machines with the Matsushita switched I/O)
+//  [26]     firmware switch (turbo R, Matsushita switched I/O, ROM blocks behind the switch)
 //  [27]     pause when OSD open
 //  [28]     SRAM autosave when the OSD opens (0 = on)
 //  [32:29]  slot B cartridge type (not OCM)
@@ -136,7 +136,7 @@ localparam CONF_STR = {
    "h3O[11],Internal Mapper,2048KB RAM,4096KB RAM;",
    "h3-;",
    "h3O[13],Joysticks Swap,No,Yes;",
-   // firmware switch (hC): machines with the S1990 or the Matsushita switched I/O
+   // firmware switch (hC): machines with the S1990, the Matsushita switched I/O or a ROM behind the switch
    "hC-;",
    "hCO[26],Firmware switch,Off,On;",
    "hCO[56:55],R800 speed,Real,T-states,10.7MHz;",

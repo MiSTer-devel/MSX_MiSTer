@@ -94,7 +94,7 @@ Potomci, každý nejvýše jednou na blok (kromě `<device>`, který se smí opa
 | `<memory>ROM</memory>` | `SHA1` (malá hexadecimální písmena, povinný), `filename` (informativní, vypíše se ve zprávě „not found“), `skip` a `size` (bajty, desítkově nebo hexadecimálně, vyříznou úsek z dumpu), `exactFilename` (cesta, obchází hledání podle SHA1; podporováno, nepoužito) | blok ROM. V packu je doplněn FF na násobek 16 kB |
 | `<memory>RAM</memory>` | `size` (bajty, výchozí = stránky x 16 kB), `pattern` (výplň, výchozí 1) | blok RAM. 4 MB se kóduje jako 0. `size="8192"` v bloku o jedné stránce: 8 kB v horní polovině stránky, dolní polovina nezapojená (Casio PV-7: E000-FFFF). Vzory výplně: 1 = FF, 2 = 00, 3/4/5 = pruhy jako po zapnutí DRAM (0 = „data z DDR“, pro RAM nepoužívat). Počítače používají 1-5 |
 | `<shared_memory>` | text `ROM` = jen pro čtení, cokoli jiného čtení/zápis; `slot`, `subslot`, `block` (zdroj), `offset`, `size` (bajty) | okno do paměti jiného bloku. Zdrojový blok už musí v packu existovat. `offset` a `size` se použijí v celých 16kB jednotkách (zaokrouhleno dolů) |
-| `<mapper>NAME</mapper>` | název z `mapper.json`; volitelný `param` 0-3 | záznam MAPPER. `param` používá `DRAM` (která 16kB stránka horních 64 kB RAM), `MSXDOS2` (registr banky: 0 6000-6FFF, 1 7FF0, 2 7FFE) a `PANASONIC` (1 = SRAM zrcadlená přes banky 80h-87h, FS-A1WX / WSX). Blok ROM bez mapperu je v jádře lineární (`MAPPER_OFFSET`) |
+| `<mapper>NAME</mapper>` | název z `mapper.json`; volitelný `param` 0-3, `firmware_switch="1"` | záznam MAPPER. `firmware_switch`: blok je za přepínačem firmwaru stroje a při vypnuté volbě OSD Firmware switch je prázdný (Sanyo PHC-77, MSX-Write); volba se pak u stroje v OSD ukáže. `param` používá `DRAM` (která 16kB stránka horních 64 kB RAM), `MSXDOS2` (registr banky: 0 6000-6FFF, 1 7FF0, 2 7FFE) a `PANASONIC` (1 = SRAM zrcadlená přes banky 80h-87h, FS-A1WX / WSX). Blok ROM bez mapperu je v jádře lineární (`MAPPER_OFFSET`) |
 | `<sram>SIZE</sram>` | bajty, násobek 1024, pod 256 kB | SRAM s baterií mapperu bloku: Panasonic (FS-A1ST 16384, FS-A1GT 32768, FS-A1WX / WSX 16384), National (FS-4600F 4096) a Halnote (HB-F1XDJ / XV 16384). Jedna na počítač: je to SRAM počítače a ukládá se s ním; po nahrání packu má FFh, dokud se nenačte uložený stav |
 | `<cart>A</cart>` | `A`/`a`/`0` nebo `B`/`b`/`1` | označí blok jako slot cartridge A nebo B (záznam SLOT). Obvykle `<block start="0">` (všechny 4 stránky) |
 | `<device>NAME</device>` | `port` + `mask` (přidá záznam IO_DEVICE; maska je FF, když je zadán jen `port`), pojmenované parametry nebo surový `param` | zařízení vázané na tento blok (zařízení mapované do paměti nebo zařízení s mapperem): `MEM_MAPPER`, `WD2793`, `TC8566AF`, `OPM`, `YM2148`, `SCC`, ... |
@@ -317,7 +317,7 @@ Hodnota položky OSD se převede na `cart_typ_t` v `rtl/msx_config.sv` a zavadě
 | 1 | ROM | p0, p1 = ceil(velikost/16 kB), dolní a horní bajt; následují data |
 | 2 | SRAM | p0 = velikost/1 kB. FW pack: SRAM cartridge (lookup_SRAM 1 / 2), pack počítače: SRAM počítače (3) |
 | 3 | DEVICE | p0 = id zařízení, p1 = param; FW pack: p2 bit 0 = zařízení používá paměť bloku (`memory="block"`) |
-| 4 | MAPPER | p0 = id mapperu, p1 = (param&3)<<2 |
+| 4 | MAPPER | p0 = id mapperu, p1 = (param&3)<<2, bit 5 přepínač firmwaru |
 | 5 | SLOT (cartridge) | p0 = 0 (A) / 1 (B) |
 | 6 | REF_MEM | p0 = to_block |
 | 7 | REF_DEV | p0 = to_block |

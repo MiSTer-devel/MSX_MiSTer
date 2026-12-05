@@ -36,6 +36,8 @@ module memory_upload
     output MSX::block_t         active_block,       // slot layout of the block layout_id
     output MSX::lookup_RAM_t    active_RAM,         // memory of that block
     output MSX::lookup_RAM_t    main_RAM,           // memory of main_ram.ref_ram (turbo R)
+    input                       firmware_sw,        // OSD firmware switch: blocks marked in the pack are empty when off
+    output                      fw_switch,          // the machine has such a block (OSD item)
     output MSX::lookup_SRAM_t   lookup_SRAM[4],
     output MSX::main_ram_t      main_ram,           // turbo R: block with mapper PANASONIC_RAM
     input  MSX::config_cart_t   cart_conf[2],
@@ -268,7 +270,10 @@ module memory_upload
     assign active_block.ref_sram     = lay_qs.ref_sram;
     assign active_block.offset_ram   = lay_qs.offset_ram;
     assign active_block.device_ref   = lay_qs.device_ref;
-    assign active_block.mapper       = mapper_typ_t'(lay_qs.mapper);
+    // firmware switch (Sanyo PHC-77): the switch cuts /OE of the ROM, the slot reads FFh
+    logic [63:0] fw_block = '0;
+    assign fw_switch = |fw_block;
+    assign active_block.mapper       = fw_block[layout_id] && !firmware_sw ? MAPPER_NONE : mapper_typ_t'(lay_qs.mapper);
     assign active_block.mapper_param = lay_qs.mapper_param;
     assign active_block.cart_num     = lay_qs.cart_num;
     assign active_block.external     = 1'b0;
@@ -315,6 +320,7 @@ module memory_upload
         logic [27:0] save_addr, save_addr2;
         logic        ref_add, ref_sram_add, ref_dev_block, ref_dev_mem, set_offset, fix_offset;
         logic [1:0]  size, offset, ref_sram, mapper_param;
+        logic        mapper_fw;
         logic [15:0] rom_fw_table;
         logic  [2:0] io_ref_mem, io_ref_mapper;
         mapper_typ_t mapper;
@@ -415,6 +421,7 @@ module memory_upload
                     lay_wa            = block_num;
                     lay_d             = '0;
                     lay_d.offset_ram  = block_num[1:0];
+                    fw_block[block_num] <= 1'b0;
                     lookup_SRAM[block_num[1:0]].size  <= '0;
                     fl_en                             <= '0;
                     main_ram.en                       <= '0;
@@ -589,6 +596,7 @@ module memory_upload
                 STATE_PROCESS_BLOCK: begin
                     mapper        <= MAPPER_NONE;
                     mapper_param  <= '0;
+                    mapper_fw     <= '0;
                     device        <= DEV_NONE;
                     ref_dev_block <= '0;
                     ref_dev_mem   <= '0;
@@ -751,6 +759,7 @@ module memory_upload
                             mapper     <= mapper_typ_t'(conf[3]);
                             offset     <= conf[4][1:0];
                             mapper_param <= conf[4][3:2];
+                            mapper_fw    <= conf[4][5];
                             set_offset <= conf[4][7];
                             fix_offset <= conf[4][6];
                             state      <= STATE_SET_LAYOUT;
@@ -903,6 +912,7 @@ module memory_upload
                         fix_offset   <= '0;
                         mapper       <= MAPPER_NONE;
                         mapper_param <= '0;
+                        mapper_fw    <= '0;
                         state        <= next_state;
                         next_state   <= STATE_LOAD_CONF;
                     end
@@ -927,6 +937,7 @@ module memory_upload
                     if (mapper != MAPPER_NONE) begin
                         lay_d.mapper       = mapper;
                         lay_d.mapper_param = mapper_param;
+                        fw_block[{slot, subslot, block}] <= mapper_fw;
                         if (fw_space && (mapper == MAPPER_ASCII16X || mapper == MAPPER_KUC || mapper == MAPPER_YAMANOOTO
                                          || mapper == MAPPER_MFRSD1 || mapper == MAPPER_MFRSD3)) begin
                             fl_en [{cart_id, mapper == MAPPER_MFRSD3}] <= 1'b1;

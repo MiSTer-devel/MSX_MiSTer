@@ -94,6 +94,7 @@ wave_bus_if     wave_bus();
 MSX::user_config_t       msx_user_config;
 MSX::config_cart_t       cart_conf[2];
 wire               [5:0] layout_id;       // msx_slots -> memory_upload tables
+wire                     fw_switch;       // memory_upload: a block behind the firmware switch
 MSX::block_t             active_block;
 MSX::lookup_RAM_t        active_RAM, main_RAM;
 MSX::lookup_SRAM_t       lookup_SRAM[4];
@@ -151,7 +152,7 @@ assign status_menumask[3]     = io_device[DEV_OCM_BOOT][0].enable;
 assign status_menumask[9:4]   = msx_config.fdd[5:0];
 assign status_menumask[10]    = nv_present == 3'd0 || !nv_hps_ok;         // no SRAM to save, or a Main that cannot
 assign status_menumask[11]    = msx_user_config.cas_audio_src == CAS_AUDIO_ADC || io_device[DEV_OCM_BOOT][0].enable;   // no CAS file (OCM: no tape)
-assign status_menumask[12]    = io_device[DEV_S1990][0].enable || io_device[DEV_MATSUSHITA][0].enable;    // firmware switch
+assign status_menumask[12]    = io_device[DEV_S1990][0].enable || io_device[DEV_MATSUSHITA][0].enable || fw_switch;   // firmware switch
 assign status_menumask[15:13] = '0;
 
 // a machine error first; "SRAM saved" (CONF_STR info 25) after SRAM Save
@@ -275,6 +276,8 @@ memory_upload memory_upload(
    .main_ram(main_ram),
    .cart_conf(cart_conf),
    .sdram_sz(sdram_sz),
+   .firmware_sw(msx_user_config.firmware_sw),
+   .fw_switch(fw_switch),
    .load_sram(load_sram),
    .nv_wait(!nv_upload_ok),
    .upload_pending(upload_pending),

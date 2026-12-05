@@ -358,6 +358,9 @@ def create_msx_config_block(slot, subslot, blocks, outfile, files_with_sha1, con
                 # mapper parameter (DRAM: first 16 KB page of the top 64 KB of the main RAM)
                 if attributes and 'param' in attributes :
                     params[1] = (convert_to_int(attributes['param']) & 3) << 2
+                # ROM behind the firmware switch: empty while the OSD switch is off (Sanyo PHC-77)
+                if attributes and convert_to_int(attributes.get('firmware_switch', '0')) :
+                    params[1] |= 0x20
                 add_block_type_to_file(address, "MAPPER", params, outfile, constants)
             else :
                 warn(f"Error: unknown mapper '{typ}' in slot {slot}/{subslot}")  
