@@ -988,7 +988,7 @@ module memory_upload
                         dev_wt     = device;
                         dev_wk     = last_device_num;
                         dev_we_phi = 1'b1;
-                        dev_param[7:6] = fw_space ? 2'd0 : 2'd2;           // placement: cartridge A / internal
+                        dev_param[7]   = !fw_space;                        // placement: cartridge A / internal (bit 6 is the WD2793 style)
                         if (last_device_num[0]) msx_config.fdd[3:2] <= conf[4][3:2];
                         else                    msx_config.fdd[1:0] <= conf[4][3:2];
                         $display("Change FDD layout. Position %0d (%s): %x", last_device_num, fw_space ? "cartridge A" : "internal", conf[4][3:2]);
@@ -1139,8 +1139,8 @@ module memory_upload
                         if (dev_we_q[0]) io_device[gt][gk].enable     <= 1'b1;
                         if (dev_we_q[1]) io_device[gt][gk].port       <= dev_port_q;
                         if (dev_we_q[2]) io_device[gt][gk].mask       <= dev_mask_q;
-                        if (dev_we_q[3]) io_device[gt][gk].param[5:0] <= dev_param_q[5:0];
-                        if (dev_we_q[4]) io_device[gt][gk].param[7:6] <= dev_param_q[7:6];
+                        if (dev_we_q[3]) io_device[gt][gk].param[6:0] <= dev_param_q[6:0];
+                        if (dev_we_q[4]) io_device[gt][gk].param[7]   <= dev_param_q[7];
                         if (dev_we_q[5]) io_device[gt][gk].mem_ref    <= dev_mref_q;
                         if (dev_we_q[6]) io_device[gt][gk].device_ref <= dev_dref_q;
                     end
