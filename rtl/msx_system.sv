@@ -130,7 +130,8 @@ wire  [15:0] nv_sectors[3];
 wire   [7:0] nv_gen, nv_ack_gen;
 wire         nv_ack_wr, nv_hello, nv_upload_ok, nv_hold, nv_pause, nv_saved;
 wire  [10:0] nv_dev_addr;
-wire         nv_dev_sel, nv_dev_we;
+wire   [1:0] nv_dev_sel;
+wire         nv_dev_we;
 wire   [7:0] nv_dev_din;
 wire   [1:0] nv_kind[3];
 wire  [31:0] nv_key[3];
@@ -138,6 +139,7 @@ wire [255:0] nv_id[3];
 wire   [3:0] sram_wr;
 wire [255:0] machine_id;
 wire  [31:0] rom_crc[2];
+MSX::flash_area_t flash_area[4];
 wire         upload_pending, upload_busy;
 assign nvram_dev = {nv_dev_addr, nv_dev_sel, nv_dev_we, nv_dev_din};
 
@@ -279,6 +281,7 @@ memory_upload memory_upload(
    .upload_busy(upload_busy),
    .machine_id(machine_id),
    .rom_crc(rom_crc),
+   .flash_area(flash_area),
    .io_device(io_device),
    .io_memory(io_memory),
    .msx_config(msx_config),
@@ -391,6 +394,7 @@ function automatic logic [255:0] cart_id(input cart_typ_t t);
     case (t)
         CART_TYP_FM_PAC: r[47:0] = {"C", "A", "P", "_", "M", "F"};
         CART_TYP_GM2:    r[23:0] = {"2", "M", "G"};
+        CART_TYP_MFRSD:  r[39:0] = {"D", "S", "R", "F", "M"};
         default: begin
             r[39:0]  = {"_", "T", "R", "A", "C"};
             r[47:40] = {4'h3, t};
@@ -420,6 +424,7 @@ nvram #(.CLK_HZ(sysCLK)) nvram
    .lookup_SRAM(lookup_SRAM),
    .rtc_en(io_device[DEV_RTC][0].enable),
    .matsu_en(io_device[DEV_MATSUSHITA][0].enable && io_device[DEV_MATSUSHITA][0].param[1]),
+   .s1985_en(io_device[DEV_S1985][0].enable),
    .upload_busy(upload_busy),
    .upload_pending(upload_pending),
    .upload_ok(nv_upload_ok),
@@ -431,6 +436,9 @@ nvram #(.CLK_HZ(sysCLK)) nvram
    .save_dirty(!status[28] && osd_q[1]),          // autosave (status[28] 0 = on) when the OSD opens
    .sram_wr(sram_wr),
    .dev_wr(nvram_wr),
+   .flash_area(flash_area),
+   .fl_we(flash_req),
+   .fl_addr(flash_addr),
    .gen(nv_gen),
    .present(nv_present),
    .sectors(nv_sectors),

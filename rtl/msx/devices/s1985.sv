@@ -22,13 +22,19 @@
 //   42h  read / write: backup RAM data (16 bytes, battery backed)
 //   46h  write: colour register (the previous value moves to the second one)
 //   47h  write: pattern; read: colour by pattern bit 7, the pattern rotates left after the read
-// Other ports read FFh. The backup RAM is not saved; it is FFh at power-on and after a pack
-// load (sram_init). Not done: the mapper read-back of the S1985 (5 bits, base 80h).
+// Other ports read FFh. The backup RAM is FFh at power-on and after a pack load (sram_init); the
+// SRAM save reaches it on the nv_* port. Not done: the mapper read-back (5 bits, base 80h).
 module dev_s1985 (
     cpu_bus_if.device_mp    cpu_bus,
     input  MSX::io_device_t io_device[3],       // single instance: [0]
     input                   sram_init,          // backup RAM to FFh (pack load)
-    output            [7:0] data
+    output            [7:0] data,
+    // SRAM save (nvram): data 1 clk after the address
+    input             [3:0] nv_addr,
+    input                   nv_we,
+    input             [7:0] nv_din,
+    output logic      [7:0] nv_q,
+    output                  nv_wr               // the CPU wrote the backup RAM
 );
 
     localparam logic [7:0] ID = 8'hFE;
@@ -78,9 +84,14 @@ module dev_s1985 (
         end
         if (sram_init)
             for (int i = 0; i < 16; i++) sram[i] <= 8'hFF;
-        else if (wr && active && cpu_bus.addr[3:0] == 4'd2)
+        else if (nv_we)
+            sram[nv_addr] <= nv_din;
+        else if (nv_wr)
             sram[address] <= cpu_bus.data;
+        nv_q <= sram[nv_addr];
     end
+
+    assign nv_wr = wr && active && cpu_bus.addr[3:0] == 4'd2;
 
     logic [7:0] reg_data;
     always_comb begin

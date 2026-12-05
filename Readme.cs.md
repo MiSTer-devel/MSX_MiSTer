@@ -138,17 +138,18 @@ Když načtení selže, informační řádek OSD zobrazí jedno z těchto hláš
 
 ## Ukládání SRAM
 
-Paměti zálohované baterií se ukládají na SD kartu, jeden soubor pro každého majitele:
+Paměti zálohované baterií a obsah flash v cartridge se ukládají na SD kartu, jeden soubor pro každého majitele:
 
 | Majitel | Soubor | Co je v něm |
 |---|---|---|
-| počítač | `saves/MSX/machine/<stroj>.sav` | paměť RTC (nastavení obrazovky, barvy, úvodní text, heslo BIOSu MSX2), 2 KB SRAM switched I/O Matsushita, SRAM mapperu Panasonic (FS-A1ST, FS-A1WX, FS-A1WSX 16 KB, FS-A1GT 32 KB), mapperu National (FS-4600F 4 KB) a Halnote (HB-F1XDJ, HB-F1XV 16 KB) |
-| ROM cartridge se SRAM | `saves/MSX/rom/<CRC32 ROM>.sav` | SRAM tak, jak je (KOEI, ASCII se SRAM, Wizardry, ROM Game Master 2, …) |
-| cartridge vybraná v OSD | `saves/MSX/cart/<cartridge>_<A nebo B>.sav` | FM-PAC (`FM_PAC_A.sav`), Game Master 2 (`GM2_A.sav`) |
+| počítač | `saves/MSX/machine/<stroj>.sav` | paměť RTC (nastavení obrazovky, barvy, úvodní text, heslo BIOSu MSX2), 2 KB SRAM switched I/O Matsushita, SRAM mapperu Panasonic (FS-A1ST, FS-A1WX, FS-A1WSX 16 KB, FS-A1GT 32 KB), mapperu National (FS-4600F 4 KB) a Halnote (HB-F1XDJ, HB-F1XV 16 KB), 16 bajtů MSX-Engine S1985 (Sony HB-F1XD, HB-F700, National FS-4500, …) |
+| ROM cartridge se SRAM nebo flash | `saves/MSX/rom/<CRC32 ROM>.sav` | SRAM tak, jak je (KOEI, ASCII se SRAM, Wizardry, ROM Game Master 2, …); změněné bloky flash (ASCII16-X, Konami Ultimate Collection, Yamanooto) |
+| cartridge vybraná v OSD | `saves/MSX/cart/<cartridge>_<A nebo B>.sav` | FM-PAC (`FM_PAC_A.sav`), Game Master 2 (`GM2_A.sav`), změněné bloky flash MegaFlashROM SCC+ SD (`MFRSD_A.sav`) |
 
 - `<stroj>` je jméno XML stroje (`Panasonic_FS-A1GT`), které do packu zapíše `createComp.py`. Pack ze staršího `createComp.py` jméno nemá; použije se pak jméno souboru packu.
 - ROM se pozná podle CRC32, takže přejmenovaný soubor o uložení nepřijde. Stejná ROM v obou slotech se ukládá jen za slot 1.
 - Soubory vzniknou při prvním uložení. Stroj se spustí až po načtení svých souborů.
+- Flash se ukládá po 64 KB blocích: jen bloky, do kterých cartridge od nahrání zapsala, a bloky, které už v souboru jsou. Přeflashovaná celá MegaFlashROM udělá soubor (a každé další uložení) až 8 MB.
 - SRAM se ukládá při otevření OSD (SRAM Autosave), položkou SRAM Save a před nahráním nové ROM, typu cartridge nebo stroje. Vypnutí MiSTeru bez otevření OSD ztratí změny od posledního uložení.
 - **Potřebuje Main_MiSTer s podporou ukládání SRAM pro MSX** (`support/msx`). S Mainem bez ní jádro běží jako dřív a nic se neukládá.
 
@@ -176,7 +177,7 @@ Jádro obsahuje tyto hardwarové moduly:
 - `SFG01` – [Yamaha SFG-01](https://www.msx.org/wiki/Yamaha_SFG-01)
 - `SFG05` – [Yamaha SFG-05](https://www.msx.org/wiki/Yamaha_SFG-05)
 - Matsushita switched I/O (MSX2 / MSX2+ Panasonic, National a Sanyo): přepínač turba, přepínač firmware, 2 KB SRAM firmwaru
-- S1985 MSX-Engine switched I/O: 16 bajtů zálohované paměti, registr barvy / vzoru
+- S1985 MSX-Engine switched I/O: 16 bajtů zálohované paměti (ukládá se se strojem), registr barvy / vzoru
 - CIEL Expert Turbo: přepínač turba
 - turbo R: řadič systému `S1990` (přepínání Z80/R800 a ROM/DRAM, přepínač firmware), PCM, klávesa Pause s LED, systémový časovač; viz [MSX turbo R](https://www.msx.org/wiki/MSX_turbo_R)
 - [1chipMSX](https://www.msx.org/wiki/1chipMSX): IPL ROM, přepínané I/O porty 40-4F s hlasitostmi PSG / SCC / OPLL / master, ESE-RAM, MegaSD s SD kartou (VHD), turbo 3,58 / 5,37 / 10,74 MHz
@@ -255,7 +256,7 @@ Jádro se integruje s MiSTerFPGA a podporuje tyto funkce platformy:
 - `Podpora SDRAM` – volitelná; potřebují ji větší stroje a cartridge, viz [Bez modulu SDRAM](#bez-modulu-sdram)
 
 ## Známá omezení
-- **Flash se neukládá:** zápisy do flash (MegaFlashROM, ASCII16-X, Konami Ultimate Collection, Yamanooto) se při každém načtení ztratí a 16 bajtů S1985 začíná s FFh. Ukládání SRAM potřebuje Main_MiSTer s podporou ukládání SRAM pro MSX, viz [Ukládání SRAM](#ukládání-sram).
+- **Flash a SRAM se ukládají jen s Main_MiSTer s podporou ukládání SRAM pro MSX**, viz [Ukládání SRAM](#ukládání-sram). Bez ní se zápisy do flash (MegaFlashROM, ASCII16-X, Konami Ultimate Collection, Yamanooto) při každém načtení ztratí.
 - **Disky:** jen surové obrazy `.DSK` (720K, 640K, 360K, 320K); žádné 40stopé, 1,44 MB, XSA, D88, HFE ani DMK. Cartridge FDC funguje jen ve slotu 1 a jen na strojích bez FDC; cartridge s TC8566AF neexistuje.
 - **Páska:** jen přehrávání, žádné ukládání.
 - **R800:** R800 u turbo R běží rychlostí skutečného čipu (zlom stránky, vnitřní ROM a externí sloty, I/O, násobení, refresh DRAM a odstup přístupů k VDP jako v openMSX). Kód, který pracuje jen v registrech, je o 7 až 26 % pomalejší než na skutečném R800. Nedokumentované chování (bity příznaků 3 a 5, SLL, DD / FD před běžnou instrukcí) má jako Z80. Chybí mikrofon turbo R.

@@ -50,6 +50,7 @@ module memory_upload
     output                      upload_busy,        // the machine is being rebuilt
     output logic        [255:0] machine_id = '0,    // ID records of the machine pack, character i in [8*i +: 8]
     output logic         [31:0] rom_crc[2],         // CRC32 of the ROM in slot A / B
+    output MSX::flash_area_t    flash_area[4],      // flash chip memory of the cartridges, [{cartridge, k}]
     output error_t              error,
     output logic                reset,
     output                      done,               // idle or stopped by an error (cfg_report)
@@ -224,6 +225,22 @@ module memory_upload
     (* ramstyle = "MLAB, no_rw_check" *) logic [44:0] ram_slots [16];   // read by msx_slots
     (* ramstyle = "MLAB, no_rw_check" *) logic [44:0] ram_main  [16];   // main RAM (turbo R)
     (* ramstyle = "MLAB, no_rw_check" *) logic [44:0] ram_fsm   [16];   // state machine
+    (* ramstyle = "MLAB, no_rw_check" *) logic [44:0] ram_flash [16];   // flash_area
+
+    // Flash cartridges: the lookup_RAM entry of each part of the chip (k 0: the whole chip, MFRSD
+    // subslot 1 from 10000h; k 1: MFRSD subslot 3 from 700000h), resolved into flash_area one
+    // entry per clk (the tables change only while loading).
+    logic  [3:0] fl_en = '0, fl_mf = '0;
+    logic  [3:0] fl_ref[4];
+    logic  [1:0] fl_n = '0;
+    wire  [44:0] fl_q = ram_flash[fl_ref[fl_n]];
+    always_ff @(posedge clk) begin
+        fl_n <= fl_n + 2'd1;
+        flash_area[fl_n].en   <= fl_en[fl_n];
+        flash_area[fl_n].addr <= fl_q[44:18];
+        flash_area[fl_n].size <= fl_q[17:1];
+        flash_area[fl_n].lo   <= fl_n[0] ? 23'h700000 : fl_mf[fl_n] ? 23'h010000 : 23'h000000;
+    end
 
     // state machine read ports
     logic [5:0] lay_ra0;
@@ -399,6 +416,7 @@ module memory_upload
                     lay_d             = '0;
                     lay_d.offset_ram  = block_num[1:0];
                     lookup_SRAM[block_num[1:0]].size  <= '0;
+                    fl_en                             <= '0;
                     main_ram.en                       <= '0;
                     slot_expander[block_num & 3].en   <= '0;
                     slot_expander[block_num & 3].wo   <= '1;
@@ -909,6 +927,12 @@ module memory_upload
                     if (mapper != MAPPER_NONE) begin
                         lay_d.mapper       = mapper;
                         lay_d.mapper_param = mapper_param;
+                        if (fw_space && (mapper == MAPPER_ASCII16X || mapper == MAPPER_KUC || mapper == MAPPER_YAMANOOTO
+                                         || mapper == MAPPER_MFRSD1 || mapper == MAPPER_MFRSD3)) begin
+                            fl_en [{cart_id, mapper == MAPPER_MFRSD3}] <= 1'b1;
+                            fl_ref[{cart_id, mapper == MAPPER_MFRSD3}] <= lay_d.ref_ram;
+                            fl_mf [{cart_id, mapper == MAPPER_MFRSD3}] <= mapper == MAPPER_MFRSD1;
+                        end
                         if (mapper == MAPPER_PANASONIC_RAM) begin   // the RAM of this block (set by its RAM entry)
                             main_ram.en      <= 1'b1;
                             main_ram.ref_ram <= lay_q0.ref_ram;
@@ -1072,6 +1096,7 @@ module memory_upload
             ram_slots[ram_wa] <= ram_d;
             ram_main[ram_wa]  <= ram_d;
             ram_fsm[ram_wa]   <= ram_d;
+            ram_flash[ram_wa] <= ram_d;
         end
         // io_device command of this step, applied one clock later by the registers below
         dev_clr_q   <= dev_clr;

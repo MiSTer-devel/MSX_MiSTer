@@ -499,7 +499,7 @@ package MSX;
 
     typedef struct packed {
         logic [10:0] addr;
-        logic        sel;       // 0 RTC, 1 Matsushita
+        logic  [1:0] sel;       // 0 RTC, 1 Matsushita, 2 S1985
         logic        we;
         logic  [7:0] din;
     } nvram_dev_t;              // nvram -> devices: memories of the machine devices (SRAM save)
@@ -508,6 +508,13 @@ package MSX;
         logic        en;
         logic  [3:0] ref_ram;   // lookup_RAM entry of the main RAM
     } main_ram_t;              // memory_upload -> msx_slots (turbo R: mapper PANASONIC_RAM)
+
+    typedef struct packed {
+        logic        en;
+        logic [26:0] addr;      // system address of the memory
+        logic [22:0] lo;        // chip address of its first byte
+        logic [16:0] size;      // 8 kB units (as lookup_RAM)
+    } flash_area_t;             // memory_upload -> nvram: flash chip memory, [{cartridge, k}]
 
     typedef struct {
         cart_typ_t   typ;

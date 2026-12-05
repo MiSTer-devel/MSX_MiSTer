@@ -18,7 +18,10 @@
 // Battery-backed memories saved to SD images that the HPS mounts by name (doc/ukladani-sram.md).
 // Owner 0 = machine, 1 = cartridge slot A, 2 = cartridge slot B; owner o uses nv_dev[o].
 // Machine image: header sector, SRAM of lookup_SRAM[3], RTC memory (1 sector), Matsushita
-// SRAM (4 sectors), each part only when present. Cartridge image: the raw SRAM.
+// SRAM (4 sectors), S1985 backup RAM (1 sector), each part only when present. Cartridge image:
+// the raw SRAM, then for a flash cartridge a header sector ('MSXFLASH', version, bitmap of the
+// 64 kB chip blocks) and the marked blocks in ascending order (128 sectors each). A block is
+// marked when the flash engine writes into it, or when it was loaded from the image.
 // Every upload bumps gen. The HPS mounts the images of that gen and writes it back (ack); only
 // then the images are loaded and saving is allowed (valid) until the next upload. The machine
 // waits for the ack only after the HPS said hello (a HPS without support: no wait, no save).
@@ -30,6 +33,7 @@ module nvram #(parameter int CLK_HZ = 21_477_270)
     input MSX::lookup_SRAM_t    lookup_SRAM[4],     // 3 machine, 1 slot A, 2 slot B
     input                       rtc_en,             // machine: RTC memory
     input                       matsu_en,           // machine: Matsushita SRAM
+    input                       s1985_en,           // machine: S1985 backup RAM
     input                       upload_busy,        // memory_upload rebuilds the machine
     input                       upload_pending,     // memory_upload waits for upload_ok
     output                      upload_ok,
@@ -43,6 +47,9 @@ module nvram #(parameter int CLK_HZ = 21_477_270)
     input                       save_dirty,         // autosave
     input                 [3:0] sram_wr,            // CPU writes, per lookup_SRAM entry
     input                       dev_wr,             // write into an NVRAM of a machine device
+    input MSX::flash_area_t     flash_area[4],      // flash chip memory, [{cartridge, k}]
+    input                       fl_we,              // the flash engine writes the memory
+    input                [26:0] fl_addr,
 
     // HPS
     output logic          [7:0] gen = 8'd0,
@@ -64,7 +71,7 @@ module nvram #(parameter int CLK_HZ = 21_477_270)
 
     // NVRAM of devices: data 1 clk after the address
     output logic         [10:0] dev_addr,
-    output logic                dev_sel,            // 0 RTC, 1 Matsushita
+    output logic          [1:0] dev_sel,            // 0 RTC, 1 Matsushita, 2 S1985
     output logic                dev_we = 1'b0,
     output logic          [7:0] dev_din,
     input                 [7:0] dev_q
@@ -83,12 +90,38 @@ module nvram #(parameter int CLK_HZ = 21_477_270)
     assign base[1] = lookup_SRAM[1].addr;
     assign base[2] = lookup_SRAM[2].addr;
 
-    assign present[0] = kb[0] != 16'd0 || rtc_en || matsu_en;
-    assign present[1] = kb[1] != 16'd0;
-    assign present[2] = kb[2] != 16'd0;
-    assign sectors[0] = 16'd1 + {kb[0][14:0], 1'b0} + {15'd0, rtc_en} + {13'd0, matsu_en, 2'b00};
-    assign sectors[1] = {kb[1][14:0], 1'b0};
-    assign sectors[2] = {kb[2][14:0], 1'b0};
+    assign present[0] = kb[0] != 16'd0 || rtc_en || matsu_en || s1985_en;
+    // flash of cartridge c: flash_area {c, 0..1}; the image as if all 128 blocks were marked
+    wire   [1:0] fl_on = {flash_area[2].en || flash_area[3].en, flash_area[0].en || flash_area[1].en};
+    localparam logic [15:0] FL_SECTORS = 16'd1 + 16'd16384;
+
+    assign present[0] = kb[0] != 16'd0 || rtc_en || matsu_en || s1985_en;
+    assign present[1] = kb[1] != 16'd0 || fl_on[0];
+    assign present[2] = kb[2] != 16'd0 || fl_on[1];
+    assign sectors[0] = 16'd1 + {kb[0][14:0], 1'b0} + {15'd0, rtc_en} + {13'd0, matsu_en, 2'b00}
+                      + {15'd0, s1985_en};
+    assign sectors[1] = {kb[1][14:0], 1'b0} + (fl_on[0] ? FL_SECTORS : 16'd0);
+    assign sectors[2] = {kb[2][14:0], 1'b0} + (fl_on[1] ? FL_SECTORS : 16'd0);
+
+    // flash engine writes: memory address -> chip block of the cartridge (registered)
+    logic        fl_we_q = 1'b0;
+    logic [26:0] fl_addr_q;
+    logic  [3:0] fl_hit;
+    logic  [6:0] fl_blk[4];
+    logic [26:0] fl_off[4];
+    logic [22:0] fl_chip[4];
+    always_comb
+        for (int n = 0; n < 4; n++) begin
+            fl_off[n]  = fl_addr_q - flash_area[n].addr;
+            fl_chip[n] = flash_area[n].lo + fl_off[n][22:0];
+            fl_hit[n]  = flash_area[n].en && fl_addr_q >= flash_area[n].addr
+                         && {3'd0, fl_off[n]} < {flash_area[n].size, 13'd0};
+            fl_blk[n]  = fl_chip[n][22:16];
+        end
+    always_ff @(posedge clk) begin
+        fl_we_q   <= fl_we;
+        fl_addr_q <= fl_addr;
+    end
 
     // ---------------- block devices ----------------
     logic  [2:0] sd_rd = '0, sd_wr = '0;
@@ -141,10 +174,13 @@ module nvram #(parameter int CLK_HZ = 21_477_270)
     logic        job_save, job_all = 1'b0, wrote = 1'b0;
     logic  [2:0] todo;
     logic  [1:0] o;
-    logic  [1:0] seg;              // 0 header, 1 SRAM, 2 RTC, 3 Matsushita
+    logic  [2:0] seg;              // 0 header, 1 SRAM, 2 RTC, 3 Matsushita, 4 S1985, 5 flash header, 6 flash blocks
     logic [15:0] sec;
     logic  [8:0] i;
     logic        hdr_bad;
+    logic        fl_bad;
+    logic  [7:0] blk;              // flash block (seg 6), 128 = past the last
+    logic [127:0] fl_map[2] = '{default: '0};   // marked flash blocks per cartridge
     logic  [2:0] dirty = '0;
     logic        valid = 1'b0;     // the images of gen are mounted and loaded
     logic        main_seen = 1'b0;
@@ -156,9 +192,25 @@ module nvram #(parameter int CLK_HZ = 21_477_270)
     logic        load_q = 1'b0, all_q = 1'b0, dirty_q = 1'b0;
 
     wire  [15:0] kb_o     = kb[o];
-    wire   [3:0] seg_on   = {o == 2'd0 && matsu_en, o == 2'd0 && rtc_en, kb_o != 16'd0, o == 2'd0};
-    wire  [15:0] seg_len  = seg == 2'd1 ? {kb_o[14:0], 1'b0} : seg == 2'd3 ? 16'd4 : 16'd1;
-    wire  [31:0] need     = {7'd0, sectors[o], 9'd0};
+    wire         fl_o     = o != 2'd0 && fl_on[o[1]];
+    wire   [6:0] seg_on   = {fl_o, fl_o, o == 2'd0 && s1985_en, o == 2'd0 && matsu_en, o == 2'd0 && rtc_en,
+                             kb_o != 16'd0, o == 2'd0};
+    wire [127:0] map_o    = fl_map[o[1]];
+
+    // chip address of the byte of a flash block -> memory of the cartridge, or none (FFh)
+    wire  [22:0] fchip    = {blk[6:0], sec[6:0], i};
+    MSX::flash_area_t fa0, fa1;
+    assign fa0 = flash_area[{o[1], 1'b0}];
+    assign fa1 = flash_area[{o[1], 1'b1}];
+    wire  [22:0] foff0 = fchip - fa0.lo;
+    wire  [22:0] foff1 = fchip - fa1.lo;
+    wire         fhit0 = fa0.en && fchip >= fa0.lo && {7'd0, foff0} < {fa0.size, 13'd0};
+    wire         fhit1 = fa1.en && fchip >= fa1.lo && {7'd0, foff1} < {fa1.size, 13'd0};
+    wire         fhit  = fhit0 || fhit1;
+    wire  [26:0] fsys  = fhit0 ? fa0.addr + {4'd0, foff0} : fa1.addr + {4'd0, foff1};
+    wire  [15:0] seg_len  = seg == 3'd1 ? {kb_o[14:0], 1'b0} : seg == 3'd3 ? 16'd4 : 16'd1;
+    // bytes of a 1-sector device part that hold data (the rest of the sector is 0)
+    wire         dev_byte = seg == 3'd2 ? i[8:6] == 3'd0 : seg == 3'd4 ? i[8:4] == 5'd0 : 1'b1;
     wire   [2:0] can_save = present & img_ok & {3{valid}};
     wire   [2:0] flush    = dirty & can_save;
     wire         load_rise = load_sram && !load_q;
@@ -175,7 +227,19 @@ module nvram #(parameter int CLK_HZ = 21_477_270)
             9'd10: hdr_q = kb[0][15:8];
             9'd11: hdr_q = {7'd0, rtc_en};
             9'd12: hdr_q = {7'd0, matsu_en};
+            9'd13: hdr_q = {7'd0, s1985_en};
             default: hdr_q = 8'd0;
+        endcase
+    end
+
+    // header of the flash part
+    logic [7:0] fhdr_q;
+    always_comb begin
+        case (i)
+            9'd0: fhdr_q = "M";  9'd1: fhdr_q = "S";  9'd2: fhdr_q = "X";  9'd3: fhdr_q = "F";
+            9'd4: fhdr_q = "L";  9'd5: fhdr_q = "A";  9'd6: fhdr_q = "S";  9'd7: fhdr_q = "H";
+            9'd8: fhdr_q = 8'd1;                                    // format version
+            default: fhdr_q = i[8:4] == 5'd1 ? map_o[{i[3:0], 3'd0} +: 8] : 8'd0;
         endcase
     end
 
@@ -202,6 +266,12 @@ module nvram #(parameter int CLK_HZ = 21_477_270)
         if (sram_wr[3] || dev_wr) dirty[0] <= 1'b1;
         if (sram_wr[1])           dirty[1] <= 1'b1;
         if (sram_wr[2])           dirty[2] <= 1'b1;
+        if (fl_we_q)
+            for (int n = 0; n < 4; n++)
+                if (fl_hit[n]) begin
+                    fl_map[n / 2][fl_blk[n]] <= 1'b1;
+                    dirty[1 + n / 2]         <= 1'b1;
+                end
 
         if (upload_busy) valid <= 1'b0;
 
@@ -216,6 +286,7 @@ module nvram #(parameter int CLK_HZ = 21_477_270)
                     gen   <= gen + 8'd1;
                     valid <= 1'b0;
                     dirty <= '0;
+                    fl_map <= '{default: '0};
                     timer <= T_ACK;
                     if (|present && main_seen) st <= S_WAIT_ACK;
                 end else if (upload_pending && |flush) begin
@@ -248,19 +319,25 @@ module nvram #(parameter int CLK_HZ = 21_477_270)
                     st <= S_IDLE;
                 end else begin
                     o   <= todo[0] ? 2'd0 : todo[1] ? 2'd1 : 2'd2;
-                    seg <= 2'd0;
+                    seg <= 3'd0;
                     sec <= 16'd0;
                     lba <= 32'd0;
+                    blk <= 8'd0;
                     hdr_bad <= 1'b0;
+                    fl_bad  <= 1'b0;
                     if (job_save) dirty[todo[0] ? 0 : todo[1] ? 1 : 2] <= 1'b0;
                     st  <= S_SEG;
                 end
             end
 
             S_SEG: begin
-                if (seg_on[seg] && sec < seg_len) st <= S_SECTOR;
-                else if (seg == 2'd3) st <= S_ODONE;
-                else begin seg <= seg + 2'd1; sec <= 16'd0; end
+                if (seg == 3'd6) begin                      // marked flash blocks, 128 sectors each
+                    if (!seg_on[6] || blk[7]) st <= S_ODONE;
+                    else if (!map_o[blk[6:0]] || sec == 16'd128) begin blk <= blk + 8'd1; sec <= 16'd0; end
+                    else st <= S_SECTOR;
+                end
+                else if (seg_on[seg] && sec < seg_len) st <= S_SECTOR;
+                else begin seg <= seg + 3'd1; sec <= 16'd0; end
             end
 
             S_SECTOR: begin
@@ -273,22 +350,32 @@ module nvram #(parameter int CLK_HZ = 21_477_270)
             // save: sector into the buffer
             S_FILL_A: begin
                 case (seg)
-                    2'd0: begin b_addr <= i; b_din <= hdr_q; b_we <= 1'b1; st <= S_BYTE; end
-                    2'd1: begin
+                    3'd0: begin b_addr <= i; b_din <= hdr_q; b_we <= 1'b1; st <= S_BYTE; end
+                    3'd1: begin
                         ram_addr <= base[o] + {sec[10:0], i};
                         ram_rnw  <= 1'b1;
                         ram_req  <= 1'b1;
                         st <= S_FILL_R;
                     end
-                    2'd2: begin dev_sel <= 1'b0; dev_addr <= {5'd0, i[5:0]}; st <= S_FILL_R; end
-                    default: begin dev_sel <= 1'b1; dev_addr <= {sec[1:0], i}; st <= S_FILL_R; end
+                    3'd2: begin dev_sel <= 2'd0; dev_addr <= {5'd0, i[5:0]}; st <= S_FILL_R; end
+                    3'd3: begin dev_sel <= 2'd1; dev_addr <= {sec[1:0], i}; st <= S_FILL_R; end
+                    3'd4: begin dev_sel <= 2'd2; dev_addr <= {7'd0, i[3:0]}; st <= S_FILL_R; end
+                    3'd5: begin b_addr <= i; b_din <= fhdr_q; b_we <= 1'b1; st <= S_BYTE; end
+                    default: begin
+                        if (fhit) begin
+                            ram_addr <= fsys;
+                            ram_rnw  <= 1'b1;
+                            ram_req  <= 1'b1;
+                            st <= S_FILL_R;
+                        end else begin b_addr <= i; b_din <= 8'hFF; b_we <= 1'b1; st <= S_BYTE; end
+                    end
                 endcase
             end
             S_FILL_R: st <= S_FILL_W;
             S_FILL_W: begin
-                if (seg != 2'd1 || ram_ready) begin
+                if ((seg != 3'd1 && seg != 3'd6) || ram_ready) begin
                     b_addr <= i;
-                    b_din  <= seg == 2'd1 ? ram_dout : (seg == 2'd2 && i[8:6] != 3'd0) ? 8'd0 : dev_q;
+                    b_din  <= (seg == 3'd1 || seg == 3'd6) ? ram_dout : dev_byte ? dev_q : 8'd0;
                     b_we   <= 1'b1;
                     st     <= S_BYTE;
                 end
@@ -298,7 +385,7 @@ module nvram #(parameter int CLK_HZ = 21_477_270)
                 i <= i + 9'd1;
                 if (i != 9'd511) st <= job_save ? S_FILL_A : S_EMPTY_A;
                 else if (job_save) st <= S_SD_REQ;
-                else st <= (seg == 2'd0 && hdr_bad) ? S_ODONE : S_NEXT;
+                else st <= ((seg == 3'd0 && hdr_bad) || (seg == 3'd5 && fl_bad)) ? S_ODONE : S_NEXT;
             end
 
             S_SD_REQ: begin
@@ -316,25 +403,42 @@ module nvram #(parameter int CLK_HZ = 21_477_270)
             S_EMPTY_R: st <= S_EMPTY_D;
             S_EMPTY_D: begin
                 case (seg)
-                    2'd0: begin
+                    3'd0: begin
                         if (i[8:4] == 5'd0 && b_q != hdr_q) hdr_bad <= 1'b1;
                         st <= S_BYTE;
                     end
-                    2'd1: begin
+                    3'd1: begin
                         ram_addr <= base[o] + {sec[10:0], i};
                         ram_din  <= b_q;
                         ram_rnw  <= 1'b0;
                         ram_req  <= 1'b1;
                         st <= S_EMPTY_M;
                     end
-                    2'd2: begin
-                        dev_sel <= 1'b0; dev_addr <= {5'd0, i[5:0]}; dev_din <= b_q;
-                        dev_we  <= i[8:6] == 3'd0;
+                    3'd2: begin
+                        dev_sel <= 2'd0; dev_addr <= {5'd0, i[5:0]}; dev_din <= b_q; dev_we <= dev_byte;
+                        st <= S_BYTE;
+                    end
+                    3'd3: begin
+                        dev_sel <= 2'd1; dev_addr <= {sec[1:0], i}; dev_din <= b_q; dev_we <= 1'b1;
+                        st <= S_BYTE;
+                    end
+                    3'd4: begin
+                        dev_sel <= 2'd2; dev_addr <= {7'd0, i[3:0]}; dev_din <= b_q; dev_we <= dev_byte;
+                        st <= S_BYTE;
+                    end
+                    3'd5: begin                             // magic and version, then the bitmap
+                        if (i[8:4] == 5'd0 && b_q != fhdr_q) fl_bad <= 1'b1;
+                        if (i[8:4] == 5'd1 && !fl_bad) fl_map[o[1]][{i[3:0], 3'd0} +: 8] <= b_q;
                         st <= S_BYTE;
                     end
                     default: begin
-                        dev_sel <= 1'b1; dev_addr <= {sec[1:0], i}; dev_din <= b_q; dev_we <= 1'b1;
-                        st <= S_BYTE;
+                        if (fhit) begin
+                            ram_addr <= fsys;
+                            ram_din  <= b_q;
+                            ram_rnw  <= 1'b0;
+                            ram_req  <= 1'b1;
+                            st <= S_EMPTY_M;
+                        end else st <= S_BYTE;
                     end
                 endcase
             end
@@ -350,7 +454,7 @@ module nvram #(parameter int CLK_HZ = 21_477_270)
             S_ODONE: begin
                 todo[o] <= 1'b0;
                 if (job_save) wrote <= 1'b1;
-                if (job_save && img_bytes[o] < need) img_bytes[o] <= need;
+                if (job_save && img_bytes[o] < {lba[22:0], 9'd0}) img_bytes[o] <= {lba[22:0], 9'd0};
                 st <= S_OWNER;
             end
 

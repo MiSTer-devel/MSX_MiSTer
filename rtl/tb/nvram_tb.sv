@@ -1,8 +1,11 @@
 // nvram: owners, images, load after the HPS ack, save, flush before an upload.
-// Models: system memory (+sdram: random latency like SDRAM ch3, else BRAM port B), RTC and
-// Matsushita memories, hps_io block devices with the image rules of Main_MiSTer (a missing
+// Models: system memory (+sdram: random latency like SDRAM ch3, else BRAM port B), RTC,
+// Matsushita and S1985 memories, hps_io block devices with the image rules of Main_MiSTer (a missing
 // file is created by a write of sector 0 and grows), Main (+nomain: none) that mounts the
 // images of a new gen and acks it (after a hello).
+// Flash of cartridge A (flash_area 0: chip 10000h, 64 kB; flash_area 1: chip 700000h, 32 kB): the
+// writes of the flash engine (fl_we) mark 64 kB chip blocks, the image gets a header sector and
+// the marked blocks after the SRAM.
 // Timeout for the ack: 40000 clk.
 `timescale 1ns/1ps
 module nvram_tb;
@@ -11,11 +14,14 @@ module nvram_tb;
     always #23 clk = ~clk;
 
     MSX::lookup_SRAM_t lookup_SRAM[4];
-    logic        rtc_en = 1, matsu_en = 1;
+    logic        rtc_en = 1, matsu_en = 1, s1985_en = 1;
     logic        upload_busy = 0, upload_pending = 0, load_sram = 0;
     wire         upload_ok, hold, pause, saved;
     logic        save_all = 0, save_dirty = 0, dev_wr = 0;
     logic  [3:0] sram_wr = 0;
+    MSX::flash_area_t flash_area[4];
+    logic        fl_we = 0;
+    logic [26:0] fl_addr = '0;
     wire   [7:0] gen;
     wire   [2:0] present;
     wire  [15:0] sectors[3];
@@ -27,31 +33,32 @@ module nvram_tb;
     logic  [7:0] ram_dout;
     wire   [7:0] ram_din;
     wire  [10:0] dev_addr;
-    wire         dev_sel, dev_we;
+    wire   [1:0] dev_sel;
+    wire         dev_we;
     wire   [7:0] dev_din;
     logic  [7:0] dev_q;
 
     block_device_if nv[3]();
 
     nvram #(.CLK_HZ(CLK_HZ)) dut (
-        .clk, .lookup_SRAM, .rtc_en, .matsu_en, .upload_busy, .upload_pending, .upload_ok,
+        .clk, .lookup_SRAM, .rtc_en, .matsu_en, .s1985_en, .upload_busy, .upload_pending, .upload_ok,
         .load_sram, .hold, .pause, .saved, .save_all, .save_dirty, .sram_wr, .dev_wr, .gen, .present,
-        .sectors, .ack_wr, .ack_gen, .hello, .nv_dev(nv), .ram_addr, .ram_req, .ram_rnw, .ram_ready,
+        .sectors, .ack_wr, .ack_gen, .hello, .flash_area, .fl_we, .fl_addr, .nv_dev(nv), .ram_addr, .ram_req, .ram_rnw, .ram_ready,
         .ram_dout, .ram_din, .dev_addr, .dev_sel, .dev_we, .dev_din, .dev_q);
 
     // ---------------- memory ----------------
     bit sdram;
-    logic [7:0] mem [0:262143];
+    logic [7:0] mem [0:1048575];
     always @(posedge clk) begin
         if (!sdram) begin
-            ram_dout <= mem[ram_addr[17:0]];
-            if (ram_req && !ram_rnw) mem[ram_addr[17:0]] <= ram_din;
+            ram_dout <= mem[ram_addr[19:0]];
+            if (ram_req && !ram_rnw) mem[ram_addr[19:0]] <= ram_din;
         end
     end
     always begin
         @(posedge clk);
         if (sdram && ram_req) begin
-            automatic logic [17:0] a = ram_addr[17:0];
+            automatic logic [19:0] a = ram_addr[19:0];
             automatic bit w = !ram_rnw;
             automatic logic [7:0] d = ram_din;
             ram_ready <= 0;
@@ -64,10 +71,15 @@ module nvram_tb;
     // ---------------- devices ----------------
     logic [7:0] rtc [0:63];
     logic [7:0] mat [0:2047];
+    logic [7:0] s19 [0:15];
     always @(posedge clk) begin
-        dev_q <= dev_sel ? mat[dev_addr] : rtc[dev_addr[5:0]];
+        dev_q <= dev_sel == 2'd2 ? s19[dev_addr[3:0]] : dev_sel == 2'd1 ? mat[dev_addr] : rtc[dev_addr[5:0]];
         if (dev_we) begin
-            if (dev_sel) mat[dev_addr] <= dev_din; else rtc[dev_addr[5:0]] <= dev_din;
+            case (dev_sel)
+                2'd0: rtc[dev_addr[5:0]] <= dev_din;
+                2'd1: mat[dev_addr] <= dev_din;
+                default: s19[dev_addr[3:0]] <= dev_din;
+            endcase
         end
     end
 
@@ -96,7 +108,7 @@ module nvram_tb;
         assign bdin[g] = nv[g].buff_din;
     end endgenerate
 
-    logic [7:0] img [3][0:65535];
+    logic [7:0] img [3][0:262143];
     bit         exists [3];
     int         fsize [3];
     int         rd_cnt [3], wr_cnt [3];
@@ -170,6 +182,7 @@ module nvram_tb;
     endtask
 
     localparam MBASE = 18'h10000, ABASE = 18'h20000, BBASE = 18'h30000;
+    localparam int F0 = 32'h40000, F1 = 32'h80000;     // memory of flash_area 0 / 1
     function automatic logic [7:0] pat(int seed, int k); return 8'(k * 13 + seed + (k >> 9)); endfunction
 
     task automatic fill_mem(int base, int size, int seed);
@@ -199,6 +212,16 @@ module nvram_tb;
         while (pause) @(posedge clk);
         repeat (5) @(posedge clk);
     endtask
+    task automatic flash_write(int a);              // the flash engine writes the memory
+        fl_addr <= 27'(a); fl_we <= 1; @(posedge clk); fl_we <= 0; repeat (2) @(posedge clk);
+    endtask
+    task automatic flash_areas(bit on);
+        for (int k = 0; k < 4; k++) flash_area[k] = '0;
+        if (on) begin
+            flash_area[0] = '{en: 1'b1, addr: 27'(F0), lo: 23'h10000, size: 17'd8};
+            flash_area[1] = '{en: 1'b1, addr: 27'(F1), lo: 23'h700000, size: 17'd4};
+        end
+    endtask
     // 0..3 sram_wr[n], 4 dev_wr, 5 save_dirty, 6 save_all
     task automatic pulse(int n);
         case (n) 4: dev_wr <= 1; 5: save_dirty <= 1; 6: save_all <= 1; default: sram_wr[n] <= 1; endcase
@@ -217,15 +240,17 @@ module nvram_tb;
         lookup_SRAM[3].addr = MBASE; lookup_SRAM[3].size = 16;
         lookup_SRAM[1].addr = ABASE; lookup_SRAM[1].size = 8;
         lookup_SRAM[2].addr = BBASE; lookup_SRAM[2].size = 2;
-        for (int k = 0; k < 262144; k++) mem[k] = 8'hFF;
+        for (int k = 0; k < 1048576; k++) mem[k] = 8'hFF;
+        flash_areas(0);
         for (int k = 0; k < 64; k++) rtc[k] = 8'h00;
         for (int k = 0; k < 2048; k++) mat[k] = 8'hFF;
+        for (int k = 0; k < 16; k++) s19[k] = 8'hFF;
         for (int n = 0; n < 3; n++) begin exists[n] = 0; fsize[n] = 0; rd_cnt[n] = 0; wr_cnt[n] = 0; end
         exists[1] = 1; fsize[1] = 8192;
         for (int k = 0; k < 8192; k++) img[1][k] = pat(1, k);
         repeat (10) @(posedge clk);
         check($sformatf("present %b, sectors %0d %0d %0d", present, sectors[0], sectors[1], sectors[2]),
-              present == 3'b111 && sectors[0] == 16'd38 && sectors[1] == 16'd16 && sectors[2] == 16'd4);
+              present == 3'b111 && sectors[0] == 16'd39 && sectors[1] == 16'd16 && sectors[2] == 16'd4);
 
         if (!main_on) begin
             // HPS without support: no wait, nothing saved
@@ -242,46 +267,50 @@ module nvram_tb;
             check($sformatf("upload 1: held %0d clk, gen %0d, A loaded (%0d bad), machine untouched", clks, gen, mem_bad(ABASE, 8192, 1)),
                   gen == 8'd1 && mem_bad(ABASE, 8192, 1) == 0 && mem_bad(MBASE, 16384, -1) == 0 && rd_cnt[0] == 0 && rd_cnt[2] == 0);
 
-            // 2: CPU writes machine SRAM, RTC, Matsushita and B; autosave saves the dirty owners
+            // 2: CPU writes machine SRAM, RTC, Matsushita, S1985 and B; autosave saves the dirty owners
             fill_mem(MBASE, 16384, 2); fill_mem(BBASE, 2048, 3);
             for (int k = 0; k < 64; k++) rtc[k] = 8'(k + 5);
             for (int k = 0; k < 2048; k++) mat[k] = pat(4, k);
+            for (int k = 0; k < 16; k++) s19[k] = pat(7, k);
             pulse(3); pulse(2); pulse(4);
             pause_seen = 0;
             pulse(5); wait_idle();
             saw_pause = pause_seen;
             begin
-                automatic int hb = 0, rb = 0;
+                automatic int hb = 0, rb = 0, sb = 0;
                 automatic string h = "MSXNVRAM";
                 for (int k = 0; k < 8; k++) if (img[0][k] !== h[k]) hb++;
-                if (img[0][8] !== 1 || img[0][9] !== 16 || img[0][10] !== 0 || img[0][11] !== 1 || img[0][12] !== 1) hb++;
+                if (img[0][8] !== 1 || img[0][9] !== 16 || img[0][10] !== 0 || img[0][11] !== 1 || img[0][12] !== 1 || img[0][13] !== 1) hb++;
                 for (int k = 0; k < 64; k++) if (img[0][512 + 16384 + k] !== 8'(k + 5)) rb++;
                 for (int k = 64; k < 512; k++) if (img[0][512 + 16384 + k] !== 8'h00) rb++;
-                check($sformatf("autosave: pause %0d, machine %0d B (header %0d, SRAM %0d, RTC %0d, Matsushita %0d bad), B %0d bad, A not written",
-                                saw_pause, fsize[0], hb, img_bad(0, 512, 16384, 2), rb, img_bad(0, 512 + 16384 + 512, 2048, 4), img_bad(2, 0, 2048, 3)),
-                      saw_pause && fsize[0] == 38 * 512 && hb == 0 && rb == 0 && img_bad(0, 512, 16384, 2) == 0 &&
+                for (int k = 0; k < 512; k++) if (img[0][512 + 16384 + 512 + 2048 + k] !== (k < 16 ? pat(7, k) : 8'h00)) sb++;
+                check($sformatf("autosave: pause %0d, machine %0d B (header %0d, SRAM %0d, RTC %0d, Matsushita %0d, S1985 %0d bad), B %0d bad, A not written",
+                                saw_pause, fsize[0], hb, img_bad(0, 512, 16384, 2), rb, img_bad(0, 512 + 16384 + 512, 2048, 4), sb, img_bad(2, 0, 2048, 3)),
+                      saw_pause && fsize[0] == 39 * 512 && hb == 0 && rb == 0 && sb == 0 && img_bad(0, 512, 16384, 2) == 0 &&
                       img_bad(0, 512 + 16384 + 512, 2048, 4) == 0 && img_bad(2, 0, 2048, 3) == 0 && wr_cnt[1] == 0);
             end
             pulse(5); repeat (3000) @(posedge clk);
-            check("autosave again: nothing dirty, nothing written", wr_cnt[0] == 38 && wr_cnt[2] == 4 && wr_cnt[1] == 0);
+            check("autosave again: nothing dirty, nothing written", wr_cnt[0] == 39 && wr_cnt[2] == 4 && wr_cnt[1] == 0);
 
             // 3: OSD button saves every owner
             pulse(6); wait_idle();
             check($sformatf("save all: writes %0d %0d %0d, 'saved' %0d (autosave none)", wr_cnt[0], wr_cnt[1], wr_cnt[2], saved_cnt),
-                  wr_cnt[0] == 76 && wr_cnt[1] == 16 && wr_cnt[2] == 8 && saved_cnt == 1);
+                  wr_cnt[0] == 78 && wr_cnt[1] == 16 && wr_cnt[2] == 8 && saved_cnt == 1);
 
             // 4: new upload wipes everything, the load brings it back
             fill_mem(MBASE, 16384, -1); fill_mem(ABASE, 8192, -1); fill_mem(BBASE, 2048, -1);
             for (int k = 0; k < 64; k++) rtc[k] = 8'h55;
             for (int k = 0; k < 2048; k++) mat[k] = 8'h55;
+            for (int k = 0; k < 16; k++) s19[k] = 8'h55;
             pulse_load(); wait_hold_low(4000000, clks);
             begin
-                automatic int rb = 0, tb = 0;
+                automatic int rb = 0, tb = 0, sb = 0;
                 for (int k = 0; k < 64; k++) if (rtc[k] !== 8'(k + 5)) rb++;
                 for (int k = 0; k < 2048; k++) if (mat[k] !== pat(4, k)) tb++;
-                check($sformatf("upload 2: gen %0d, machine %0d / RTC %0d / Matsushita %0d / A %0d / B %0d bad",
-                                gen, mem_bad(MBASE, 16384, 2), rb, tb, mem_bad(ABASE, 8192, 1), mem_bad(BBASE, 2048, 3)),
-                      gen == 8'd2 && mem_bad(MBASE, 16384, 2) == 0 && rb == 0 && tb == 0 &&
+                for (int k = 0; k < 16; k++) if (s19[k] !== pat(7, k)) sb++;
+                check($sformatf("upload 2: gen %0d, machine %0d / RTC %0d / Matsushita %0d / S1985 %0d / A %0d / B %0d bad",
+                                gen, mem_bad(MBASE, 16384, 2), rb, tb, sb, mem_bad(ABASE, 8192, 1), mem_bad(BBASE, 2048, 3)),
+                      gen == 8'd2 && mem_bad(MBASE, 16384, 2) == 0 && rb == 0 && tb == 0 && sb == 0 &&
                       mem_bad(ABASE, 8192, 1) == 0 && mem_bad(BBASE, 2048, 3) == 0);
             end
 
@@ -316,6 +345,55 @@ module nvram_tb;
             upload_pending <= 0;
             main_delay = 300;
             repeat (60000) @(posedge clk);
+
+            // 9: flash of cartridge A; its image holds 8 kB of SRAM (16 sectors) and nothing else
+            flash_areas(1);
+            for (int k = 0; k < 65536; k++) mem[F0 + k] = 8'h11;
+            for (int k = 0; k < 32768; k++) mem[F1 + k] = 8'h22;
+            pulse_load(); wait_hold_low(4000000, clks);
+            check($sformatf("flash: sectors of A %0d, old image: SRAM %0d bad, flash untouched %0d %0d",
+                            sectors[1], mem_bad(ABASE, 8192, 1), mem[F0], mem[F1 + 32767]),
+                  sectors[1] == 16'd16401 && mem_bad(ABASE, 8192, 1) == 0 && mem[F0] == 8'h11 && mem[F1 + 32767] == 8'h22);
+            fill_mem(F0, 65536, 8); fill_mem(F1, 32768, 9);
+            wa = wr_cnt[1];
+            flash_write(F0 + 32'h123); flash_write(F1 + 32'h10); flash_write(32'h50000);
+            pulse(5); wait_idle();
+            begin
+                automatic int hb = 0, b0 = 0, b1 = 0;
+                automatic string h = "MSXFLASH";
+                automatic int o = 16 * 512;
+                for (int k = 0; k < 8; k++) if (img[1][o + k] !== h[k]) hb++;
+                if (img[1][o + 8] !== 8'd1) hb++;
+                for (int k = 16; k < 32; k++)
+                    if (img[1][o + k] !== (k == 16 ? 8'h02 : k == 16 + 14 ? 8'h01 : 8'h00)) hb++;
+                for (int k = 0; k < 65536; k++) if (img[1][o + 512 + k] !== pat(8, k)) b0++;
+                for (int k = 0; k < 65536; k++) if (img[1][o + 512 + 65536 + k] !== (k < 32768 ? pat(9, k) : 8'hFF)) b1++;
+                check($sformatf("flash autosave: A %0d sectors written, file %0d B, header %0d, block 1 %0d, block 70h %0d bad",
+                                wr_cnt[1] - wa, fsize[1], hb, b0, b1),
+                      wr_cnt[1] - wa == 273 && fsize[1] == 273 * 512 && hb == 0 && b0 == 0 && b1 == 0);
+            end
+            for (int k = 0; k < 65536; k++) mem[F0 + k] = 8'h55;
+            for (int k = 0; k < 32768; k++) mem[F1 + k] = 8'h55;
+            mem[F0 + 65536] = 8'h77; mem[F1 + 32768] = 8'h77; mem[32'h50000] = 8'h77;
+            pulse_load(); wait_hold_low(4000000, clks);
+            check($sformatf("flash load: block 1 %0d, block 70h %0d bad, around %02h %02h %02h, SRAM %0d bad",
+                            mem_bad(F0, 65536, 8), mem_bad(F1, 32768, 9), mem[F0 + 65536], mem[F1 + 32768], mem[32'h50000], mem_bad(ABASE, 8192, 1)),
+                  mem_bad(F0, 65536, 8) == 0 && mem_bad(F1, 32768, 9) == 0 && mem[F0 + 65536] == 8'h77 &&
+                  mem[F1 + 32768] == 8'h77 && mem[32'h50000] == 8'h77 && mem_bad(ABASE, 8192, 1) == 0);
+            wa = wr_cnt[1];
+            pulse(6); wait_idle();
+            check($sformatf("flash: save all after the load writes the loaded blocks again (%0d sectors)", wr_cnt[1] - wa),
+                  wr_cnt[1] - wa == 273);
+            img[1][16 * 512] = 8'h00;                       // header of the flash destroyed
+            for (int k = 0; k < 65536; k++) mem[F0 + k] = 8'h55;
+            pulse_load(); wait_hold_low(4000000, clks);
+            begin
+                automatic int ch = 0;
+                for (int k = 0; k < 65536; k++) if (mem[F0 + k] !== 8'h55) ch++;
+                check($sformatf("flash: bad header, nothing loaded (%0d bytes changed), SRAM %0d bad", ch, mem_bad(ABASE, 8192, 1)),
+                      ch == 0 && mem_bad(ABASE, 8192, 1) == 0);
+            end
+            flash_areas(0);
 
             // 8: the HPS does not ack: the machine starts after the timeout, nothing is saved
             main_on = 0;

@@ -11,6 +11,7 @@
 #   TOP=<git rev>: OSD load addresses from MSX.sv (MSX1.sv before the rename) of that revision (default: working tree)
 #   EXTRA="+pack2=<Panasonic_FS-A1ST.msx> +pack2_id=Panasonic_FS-A1ST": machine pack with an SRAM
 #                block (lookup_SRAM 3) and its ID records; NOID=1: memory_upload without the ID ports
+#   NOFA=1: memory_upload without the flash_area port
 set -e
 PACK=$(realpath "$1"); FW=$(realpath "$2")
 [ -f "$OLD" ] && OLD=$(realpath "$OLD")
@@ -30,6 +31,7 @@ elif [ -n "$OLD" ]; then git -C .. show "$OLD:rtl/memory_upload.sv" > "$OUT/memo
 DEF=""; [ -n "$OLD" ] && DEF="+define+OLD_MU"     # OLD: a revision with the tables as arrays
 [ -n "$NOSZ" ] && DEF="$DEF +define+NO_SDRAM_SZ"
 [ -n "$NOID" ] && DEF="$DEF +define+NO_NV_ID"
+[ -n "$NOFA" ] && DEF="$DEF +define+NO_FLASH_AREA"
 verilator --binary --timing -O3 -Wno-fatal -Wno-lint -Wno-style $DEF \
     --top-module cart_rom_tb -Mdir "$OUT" \
     ../package.sv "$MU" "$DDR" ../lib/crc32.sv cart_rom_tb.sv \

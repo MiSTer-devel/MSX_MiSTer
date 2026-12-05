@@ -45,6 +45,10 @@
 // screen has been without it after the reset.
 // +nvtest=<machine ID>: SRAM save with a HPS that supports it (pack with ID records and an RTC):
 // the RTC memory comes from the image, the OSD button saves it, the next upload loads it again.
+// +nvs1985: the machine has an S1985, its backup RAM is the sector after the RTC.
+// +nvflash (with +nvtest, +fw, +db, +rom): the ROM in slot A is a flash cartridge whose INIT
+// programs 5Ah at chip address 10005h; SRAM Save writes its image (flash header, block 1), the
+// next upload brings the byte back into the fresh flash.
 // Run: wsl.exe -- bash rtl/tb/run_machine_boot.sh <machine.msx> <image.dsk> [expected text]
 module machine_boot_tb;
 wire            uart_txd;
@@ -316,6 +320,8 @@ end
 // sectors (a missing file is created by the write of sector 0, a file grows).
 localparam int NVB = 1 + 2*MSX::N_FDC;                  // VD of owner 0
 bit           nv_main = 0;
+bit           nv_s1985 = 0, nv_flash = 0;
+initial begin nv_s1985 = $test$plusargs("nvs1985"); nv_flash = $test$plusargs("nvflash"); end
 byte unsigned nv_files[string][$];
 string        nv_mnt[3] = '{"", "", ""};
 int           nv_reads[3] = '{0, 0, 0}, nv_writes[3] = '{0, 0, 0}, nv_acks = 0;
@@ -423,28 +429,38 @@ function automatic logic [7:0] nv_pat(int i); return 8'((i * 7 + 3) & 15); endfu
 
 // RTC memory of the machine through the SRAM save: loaded at the upload, saved by the OSD button,
 // loaded again at the next upload
-task automatic nv_scenario(input string id, inout int errors);
+task automatic nv_scenario(input string id, input bit s19, inout int errors);
     string f;
-    int bad;
+    int bad, sects;
     f = {"machine/", id};
     bad = 0;
-    if (nv_kind[0] != 1 || nv_vd[0] != NVB || nv_sect[0] != 2 || nv_idstr[0] != id || nv_kind[1] != 0 || nv_kind[2] != 0) begin
+    sects = s19 ? 3 : 2;
+    if (nv_kind[0] != 1 || nv_vd[0] != NVB || nv_sect[0] != sects || nv_idstr[0] != id || nv_kind[1] != 0 || nv_kind[2] != 0) begin
         errors++; $display("FAIL SRAM description: kinds %0d %0d %0d, VD %0d, %0d sectors, ID '%s'", nv_kind[0], nv_kind[1], nv_kind[2], nv_vd[0], nv_sect[0], nv_idstr[0]);
     end else $display("%0t SRAM description: machine '%s', VD %0d, %0d sectors", $time, nv_idstr[0], nv_vd[0], nv_sect[0]);
     for (int i = 0; i < 64; i++) if (sys.MSX.devices.dev_rtc.rtc_i.u_mem.blkram[i] !== nv_pat(i)) bad++;
-    if (bad != 0 || nv_reads[0] != 2) begin errors++; $display("FAIL RTC memory loaded: %0d of 64 bytes differ, %0d sectors read", bad, nv_reads[0]); end
+    if (bad != 0 || nv_reads[0] != sects) begin errors++; $display("FAIL RTC memory loaded: %0d of 64 bytes differ, %0d sectors read", bad, nv_reads[0]); end
     else $display("%0t RTC memory loaded from %s", $time, f);
+    if (s19) begin
+        bad = 0;
+        for (int i = 0; i < 16; i++) if (sys.MSX.devices.dev_s1985.sram[i] !== nv_pat(i + 5)) bad++;
+        if (bad != 0) begin errors++; $display("FAIL S1985 backup RAM loaded: %0d of 16 bytes differ", bad); end
+        else $display("%0t S1985 backup RAM loaded", $time);
+        sys.MSX.devices.dev_s1985.sram[9] = 8'hC3;
+    end
     if (status_menumask[10]) begin errors++; $display("FAIL SRAM Save hidden in the OSD"); end
 
     sys.MSX.devices.dev_rtc.rtc_i.u_mem.blkram[40] = 8'h0A;
     status[38] = 1; repeat (2000) @(posedge clk_core); status[38] = 0;
     repeat (20) begin wait (!sys.nv_pause); repeat (5000) @(posedge clk_core); end
-    if (nv_writes[0] != 2 || nv_files[f].size() != 1024 || nv_files[f][512 + 40] != 8'h0A || nv_files[f][0] != 8'h4D) begin
+    if (nv_writes[0] != sects || nv_files[f].size() != sects * 512 || nv_files[f][512 + 40] != 8'h0A || nv_files[f][0] != 8'h4D
+        || (s19 && nv_files[f][1024 + 9] != 8'hC3)) begin
         errors++; $display("FAIL SRAM Save: %0d sectors written, file %0d B, byte 40 = %02h", nv_writes[0], nv_files[f].size(), nv_files[f][512 + 40]);
     end else $display("%0t SRAM Save: %s written", $time, f);
     if (nv_msgs != 1) begin errors++; $display("FAIL SRAM Save: %0d 'SRAM saved' messages", nv_msgs); end
 
     sys.MSX.devices.dev_rtc.rtc_i.u_mem.blkram[40] = 8'h00;
+    if (s19) sys.MSX.devices.dev_s1985.sram[9] = 8'h00;
     ioctl_index = 16'd1; ioctl_download = 1;
     @(posedge clk_core); ioctl_addr = 27'(pack.size());
     @(posedge clk_core); ioctl_download = 0; ioctl_addr = ioctl_addr + 1'd1;
@@ -452,6 +468,45 @@ task automatic nv_scenario(input string id, inout int errors);
     if (sys.MSX.devices.dev_rtc.rtc_i.u_mem.blkram[40] !== 8'h0A || nv_gen_seen != 8'd2) begin
         errors++; $display("FAIL second upload: byte 40 = %02h, gen %0d", sys.MSX.devices.dev_rtc.rtc_i.u_mem.blkram[40], nv_gen_seen);
     end else $display("%0t second upload: RTC memory loaded again (gen %0d)", $time, nv_gen_seen);
+    if (s19 && sys.MSX.devices.dev_s1985.sram[9] !== 8'hC3) begin
+        errors++; $display("FAIL second upload: S1985 byte 9 = %02h", sys.MSX.devices.dev_s1985.sram[9]);
+    end
+endtask
+
+task automatic nv_flash_scenario(inout int errors);
+    string f;
+    int unsigned a;
+    int t, w0;
+    f = nv_mnt[1];
+    if (nv_kind[1] != 2 || nv_sect[1] != 16385 || !sys.flash_area[0].en || sys.flash_area[0].lo != 0) begin
+        errors++; $display("FAIL flash description: kind %0d, %0d sectors, flash_area en %b lo %06h", nv_kind[1], nv_sect[1], sys.flash_area[0].en, sys.flash_area[0].lo);
+        return;
+    end
+    $display("%0t flash cartridge: %s, memory %07h", $time, f, sys.flash_area[0].addr);
+    a = 32'(sys.flash_area[0].addr) + 32'h10005 - (32'd1 << MSX::BRAM_WIDTH);
+    t = 0;
+    while (sdram[25'(a)] != 8'h5A && t < 6000) begin repeat (MSX::CLK_CORE_HZ / 1000) @(posedge clk_core); t++; end
+    if (sdram[25'(a)] != 8'h5A) begin errors++; $display("FAIL flash: chip 10005h = %02h after %0d ms", sdram[25'(a)], t); return; end
+    $display("%0t flash: the ROM programmed chip 10005h after %0d ms", $time, t);
+
+    w0 = nv_writes[1];
+    status[38] = 1; repeat (2000) @(posedge clk_core); status[38] = 0;
+    t = 0;
+    while (nv_writes[1] - w0 < 129 && t < 20000) begin repeat (1000) @(posedge clk_core); t++; end
+    repeat (20000) @(posedge clk_core);
+    if (nv_writes[1] - w0 != 129 || !nv_files.exists(f) || nv_files[f].size() != 129 * 512 || nv_files[f][3] != "F"
+        || nv_files[f][16] != 8'h02 || nv_files[f][17] != 8'h00 || nv_files[f][512 + 5] != 8'h5A || nv_files[f][512 + 6] != 8'hFF) begin
+        errors++; $display("FAIL flash SRAM Save: %0d sectors written, file %0d B", nv_writes[1] - w0, nv_files.exists(f) ? nv_files[f].size() : -1);
+    end else $display("%0t flash SRAM Save: %s, header and block 1 written", $time, f);
+
+    ioctl_index = 16'd1; ioctl_download = 1;
+    @(posedge clk_core); ioctl_addr = 27'(pack.size());
+    @(posedge clk_core); ioctl_download = 0; ioctl_addr = ioctl_addr + 1'd1;
+    wait (sys.upload); wait (!sys.upload); wait (!reset);
+    a = 32'(sys.flash_area[0].addr) + 32'h10005 - (32'd1 << MSX::BRAM_WIDTH);
+    if (sdram[25'(a)] != 8'h5A || sdram[25'(a + 1)] != 8'hFF || nv_gen_seen != 8'd2) begin
+        errors++; $display("FAIL flash second upload: chip 10005h = %02h, 10006h = %02h, gen %0d", sdram[25'(a)], sdram[25'(a + 1)], nv_gen_seen);
+    end else $display("%0t flash second upload: chip 10005h loaded from the image (gen %0d)", $time, nv_gen_seen);
 endtask
 
 // ------------------------------------------------------------------ monitors
@@ -1109,6 +1164,10 @@ initial begin
         for (int i = 0; i < 8; i++) nv_files[f][i] = h[i];
         nv_files[f][8] = 8'd1; nv_files[f][11] = 8'd1;   // version, RTC
         for (int i = 0; i < 64; i++) nv_files[f][512 + i] = nv_pat(i);
+        if (nv_s1985) begin
+            nv_files[f][13] = 8'd1;
+            for (int i = 0; i < 512; i++) nv_files[f].push_back(i < 16 ? nv_pat(i + 5) : 8'h00);
+        end
     end
     // HPS downloads as at the core start (FW pack, mapper DB), the MSX pack, then the ROM (OSD)
     if (fwpk.size() > 0) begin
@@ -1160,7 +1219,8 @@ initial begin
     turbor_pause = sys.io_device[DEV_TURBOR_PAUSE][0].enable;
     if (nv_main) begin
         wait (!reset);
-        nv_scenario(nv_id, errors);
+        if (nv_flash) nv_flash_scenario(errors);
+        else nv_scenario(nv_id, nv_s1985, errors);
         if (errors == 0) $display("PASS machine_boot_tb SRAM save");
         else             $display("FAILED machine_boot_tb: %0d errors", errors);
         $finish;
