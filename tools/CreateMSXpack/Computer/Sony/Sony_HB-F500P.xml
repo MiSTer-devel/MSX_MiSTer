@@ -27,7 +27,8 @@
         <memory SHA1="1566532146fcfc28c707753777c66585dc12418a" filename="hb-f500p_disk.rom">ROM</memory>
         <device style="Sony" fdd_count="1">WD2793</device>
       </block>
-      <block start="2" count="1">  <!-- Memory Mapped FDC (registers) -->
+      <block start="2" count="1">  <!-- Memory Mapped FDC (ROM and registers) -->
+        <ref to_block="1">MEMORY</ref>
         <ref to_block="1">DEVICE</ref>
       </block>
     </secondary>

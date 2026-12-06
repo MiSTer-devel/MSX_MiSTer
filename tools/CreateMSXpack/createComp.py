@@ -475,8 +475,10 @@ def create_msx_config_block(slot, subslot, blocks, outfile, files_with_sha1, con
                 else :
                     warn(f"Error: unknown device '{typ}' in slot {slot}/{subslot}") 
         
-        if 'ref' in block:
-            (typ, attributes) = block.pop('ref', (None, None))
+        refs = block.pop('ref', [])
+        if isinstance(refs, tuple):
+            refs = [refs]
+        for (typ, attributes) in refs:   # MEMORY and DEVICE of one block combine (FDC ROM + registers)
             if typ == "DEVICE" :
                 if "to_block" in attributes :
                     value = convert_to_int(attributes["to_block"])

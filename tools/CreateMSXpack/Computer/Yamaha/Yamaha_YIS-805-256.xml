@@ -27,8 +27,9 @@
         <memory SHA1="5d04cfc0ee49aa012068a7050c4d912f402c08a7" filename="yis805-256_IC328.rom" skip="0x4000" size="16384">ROM</memory>
         <device style="National" fdd_count="2">WD2793</device>
       </block>
-      <block start="2" count="1">  <!-- Memory Mapped FDC (mirror) -->
+      <block start="2" count="1">  <!-- Memory Mapped FDC (ROM and registers) -->
         <ref to_block="1">MEMORY</ref>
+        <ref to_block="1">DEVICE</ref>
       </block>
     </secondary>
   </primary>

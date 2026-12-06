@@ -56,8 +56,9 @@
         <memory SHA1="073feb8bb645d935e099afaf61e6f04f52adee42" filename="fs-4600f_disk.rom">ROM</memory>
         <device style="National" fdd_count="1">WD2793</device>
       </block>
-      <block start="2" count="1">
+      <block start="2" count="1">  <!-- Memory Mapped FDC (ROM and registers) -->
         <ref to_block="1">MEMORY</ref>
+        <ref to_block="1">DEVICE</ref>
       </block>
     </secondary>
   </primary>

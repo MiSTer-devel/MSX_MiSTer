@@ -29,7 +29,13 @@
         <memory SHA1="33117c47543a4eb00392cb9ff4e503004999a97a" filename="v-30f_disk.rom">ROM</memory>
         <device style="Canon" fdd_count="1">WD2793</device>
       </block>
-      <block start="0" count="1">  <!-- Memory Mapped FDC (registers) -->
+      <block start="0" count="1">  <!-- FDC 2000-3FFF: upper 8 KB of the disk ROM and registers -->
+        <memory SHA1="33117c47543a4eb00392cb9ff4e503004999a97a" filename="v-30f_disk.rom" skip="0x2000" size="0x2000">ROM</memory>
+        <mapper param="1">OFFSET</mapper>
+        <ref to_block="1">DEVICE</ref>
+      </block>
+      <block start="2" count="1">  <!-- FDC A000-BFFF: as 2000-3FFF -->
+        <ref to_block="0">MEMORY</ref>
         <ref to_block="1">DEVICE</ref>
       </block>
     </secondary>

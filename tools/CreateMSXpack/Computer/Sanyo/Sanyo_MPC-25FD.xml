@@ -39,13 +39,16 @@
         <memory SHA1="bdbc75aacba4ea0f359694f304ae436914733460" filename="mpc-25fd_disk.rom">ROM</memory>
         <device style="Philips" fdd_count="1">WD2793</device>
       </block>
-      <block start="0" count="1">  <!-- Memory Mapped FDC (registers) -->
+      <block start="0" count="1">  <!-- Memory Mapped FDC (ROM and registers) -->
+        <ref to_block="1">MEMORY</ref>
         <ref to_block="1">DEVICE</ref>
       </block>
-      <block start="2" count="1">  <!-- Memory Mapped FDC (registers) -->
+      <block start="2" count="1">  <!-- Memory Mapped FDC (ROM and registers) -->
+        <ref to_block="1">MEMORY</ref>
         <ref to_block="1">DEVICE</ref>
       </block>
-      <block start="3" count="1">  <!-- Memory Mapped FDC (registers) -->
+      <block start="3" count="1">  <!-- Memory Mapped FDC (ROM and registers) -->
+        <ref to_block="1">MEMORY</ref>
         <ref to_block="1">DEVICE</ref>
       </block>
     </secondary>

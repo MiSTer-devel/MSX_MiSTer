@@ -60,8 +60,9 @@ C000h-FFFFh : cps-400s_kanji.rom
         <memory SHA1="75f5f0a5a2e8f0935f33bb3cf07b83dd3e5f3347" filename="CPC-40038" skip="32768" size="16384">ROM</memory>
         <device style="National" fdd_count="1">WD2793</device>   <!-- openMSX: 1 drive -->
       </block>
-      <block start="2" count="1">
+      <block start="2" count="1">  <!-- Memory Mapped FDC (ROM and registers) -->
         <ref to_block="1">MEMORY</ref>
+        <ref to_block="1">DEVICE</ref>
       </block>
     </secondary>
   </primary>

@@ -24,7 +24,8 @@
         <memory SHA1="12f2cc79b3d09723840bae774be48c0d721ec1c6" filename="hb-g900p_disk.rom">ROM</memory>
         <device style="Sony" fdd_count="1">WD2793</device>
       </block>
-      <block start="2" count="1">  <!-- Memory Mapped FDC (registers) -->
+      <block start="2" count="1">  <!-- Memory Mapped FDC (ROM and registers) -->
+        <ref to_block="1">MEMORY</ref>
         <ref to_block="1">DEVICE</ref>
       </block>
     </secondary>

@@ -48,6 +48,9 @@
         <memory SHA1="358e69f427390041b5aa28018550a88f996bddb6" filename="ax350ii_disk.rom">ROM</memory>
         <device style="National" fdd_count="1">WD2793</device>
       </block>
+      <block start="2" count="1">  <!-- Memory Mapped FDC (registers) -->
+        <ref to_block="1">DEVICE</ref>
+      </block>
     </secondary>
     <secondary slot="2">
       <block start="0">  <!-- Main RAM -->
