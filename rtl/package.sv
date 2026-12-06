@@ -20,7 +20,7 @@ typedef enum logic {CAS_AUDIO_FILE,CAS_AUDIO_ADC} cas_audio_src_t;
 typedef enum logic [1:0] {Z80, R800, UNKN1, UNKN2} cpu_t;
 
 typedef enum logic [3:0] {CART_TYP_SCC, CART_TYP_SCC2, CART_TYP_FM_PAC, CART_TYP_MFRSD, CART_TYP_GM2, CART_TYP_FDC, CART_MEGASCC1, CART_MEGASCC2, CART_MEGA_ASCII_8, CART_MEGA_ASCII_16, CART_TYP_UNUSED10, CART_TYP_ROM, CART_TYP_EMPTY, CART_TYP_MOONSOUND, CART_TYP_MSX_MIDI } cart_typ_t;
-typedef enum logic [4:0] {DEV_NONE, DEV_OPLL, DEV_SCC, DEV_WD2793, DEV_MSX2_RAM, DEV_LATCH_PORT, DEV_KANJI, DEV_OCM_BOOT, DEV_VDP_TMS, DEV_VDP_V99xx, DEV_RTC, DEV_PSG, DEV_PPI, DEV_RESET_STATUS, DEV_TC8566AF, DEV_OPM, DEV_YM2148, DEV_DAC, DEV_SYSTIMER, DEV_S1990, DEV_TURBOR_PCM, DEV_TURBOR_PAUSE, DEV_OPL4, DEV_MSX_MIDI, DEV_MATSUSHITA, DEV_CIEL_TURBO, DEV_S1985 } device_t;
+typedef enum logic [4:0] {DEV_NONE, DEV_OPLL, DEV_SCC, DEV_WD2793, DEV_MSX2_RAM, DEV_LATCH_PORT, DEV_KANJI, DEV_OCM_BOOT, DEV_VDP_TMS, DEV_VDP_V99xx, DEV_RTC, DEV_PSG, DEV_PPI, DEV_RESET_STATUS, DEV_TC8566AF, DEV_OPM, DEV_YM2148, DEV_DAC, DEV_SYSTIMER, DEV_S1990, DEV_TURBOR_PCM, DEV_TURBOR_PAUSE, DEV_OPL4, DEV_MSX_MIDI, DEV_MATSUSHITA, DEV_CIEL_TURBO, DEV_S1985, DEV_KANJI12, DEV_RENSHA_TURBO } device_t;
 typedef enum logic [5:0] {MAPPER_NONE, MAPPER_OFFSET, MAPPER_ASCII16, MAPPER_RTYPE, MAPPER_ASCII8, MAPPER_KOEI, MAPPER_WIZARDY, MAPPER_KONAMI, 
                           MAPPER_FMPAC, MAPPER_GM2, VY0010, MAPPER_KONAMI_SCC, MAPPER_MSX2, MAPPER_GENERIC16KB, MAPPER_CROSS_BLAIM, MAPPER_GENERIC8KB, 
                           MAPPER_HARRY_FOX, MAPPER_ZEMINA_80, MAPPER_ZEMINA_90, MAPPER_KONAMI_SCC_PLUS, 
@@ -40,6 +40,9 @@ typedef enum logic [5:0] {MAPPER_NONE, MAPPER_OFFSET, MAPPER_ASCII16, MAPPER_RTY
                           MAPPER_KUC, MAPPER_YAMANOOTO,
                           MAPPER_HALNOTE,
                           MAPPER_FRAEL,
+                          MAPPER_MSXMUSIC_WX,
+                          MAPPER_BUNSETSU, MAPPER_TCX200X, MAPPER_SKW01,
+                          MAPPER_FSA1FM1, MAPPER_FSA1FM2,
                           MAPPER_UNUSED} mapper_typ_t;
 typedef enum logic [3:0] {BLOCK_RAM, BLOCK_ROM, BLOCK_SRAM, BLOCK_DEVICE, BLOCK_MAPPER, BLOCK_CART, BLOCK_REF_MEM, BLOCK_REF_DEV, BLOCK_IO_DEVICE, BLOCK_EXPANDER, BLOCK_REF_SHARED_MEM, BLOCK_FLASH} block_t;
 typedef enum logic [2:0] {CONF_BLOCK, CONF_DEVICE, CONF_LAYOUT, CONF_CARTRIGE, CONF_BLOCK_FW, CONF_ID, CONF_UNUSED6, CONF_END} conf_t;
@@ -467,6 +470,7 @@ package MSX;
         logic           firmware_sw;    // firmware switch on (turbo R S1990 register 5, Matsushita 41h)
         logic     [1:0] r800_fast;      // R800 bus of msx_cpu: 2 speed of a real R800, 1 Z80 T states per clk, 0 at 10.7 MHz
         logic           osd_pause;      // OSD open and "Pause when OSD open" on
+        logic     [2:0] rensha_speed;   // Ren-Sha Turbo: 0 off, 1-7 autofire speed
         volume_t        volume;         // OSD Audio page
     } user_config_t;    
     

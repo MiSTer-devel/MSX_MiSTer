@@ -28,6 +28,8 @@ REPORT_NAME = 'createComp_report.txt'
 
 # Problems of the pack being built; a missing ROM means the pack is not written
 pack_log = {'missing': [], 'warnings': []}
+# (slot, subslot, page) of the blocks with a device, in the order of the pack being built
+dev_blocks = []
 
 def warn(msg):
     print(msg)
@@ -286,7 +288,7 @@ def create_msx_config_block(slot, subslot, blocks, outfile, files_with_sha1, con
                         parts = None
                         break
                     size = (len(data) + 16383) // 16384 * 16384
-                    if parts and size % len(data) == 0:
+                    if (parts or part_attributes.get('mirror') == '1') and size % len(data) == 0:
                         data = data * (size // len(data))        # repeated like the address decoding of a small ROM
                     parts.append(data + b'\xff' * (size - len(data)))
                 if parts:
@@ -330,11 +332,10 @@ def create_msx_config_block(slot, subslot, blocks, outfile, files_with_sha1, con
                             source_file.seek(file_skip_bytes)
 
                         data = source_file.read(file_size)
-                        outfile.write(data)
-                        current_size = len(data)
-                        padding_needed = ((current_size + 16383) // 16384) * 16384 - current_size
-                        if padding_needed > 0:
-                            outfile.write(b'\xff' * padding_needed)
+                        size = (len(data) + 16383) // 16384 * 16384
+                        if attributes.get('mirror') == '1' and data and size % len(data) == 0:
+                            data = data * (size // len(data))        # small ROM seen in the whole page (openMSX Mirrored)
+                        outfile.write(data + b'\xff' * (size - len(data)))
 
                     filename = None
             elif typ == 'RAM' :
@@ -360,6 +361,19 @@ def create_msx_config_block(slot, subslot, blocks, outfile, files_with_sha1, con
                         pattern = value
                         
                 params[1] = pattern
+                if "fill" in attributes or "fill_mask" in attributes :
+                    # power-on content: the byte, inverted where the parity of (offset & fill_mask) is odd
+                    fill = convert_to_int(attributes.get("fill", "0xFF"))
+                    mask = convert_to_int(attributes.get("fill_mask", "0"))
+                    if fill is None or mask is None or not 0 <= fill <= 0xFF or not 0 <= mask <= 0xFFFF :
+                        warn(f"RAM fill / fill_mask not valid in slot {slot}/{subslot}")
+                    else :
+                        if "pattern" in attributes :
+                            warn(f"RAM pattern ignored, fill is used in slot {slot}/{subslot}")
+                        params[1] = fill
+                        params[2] |= 2
+                        params[3] = mask & 0xFF
+                        params[4] = mask >> 8
                 add_block_type_to_file(address, typ, params, outfile, constants)
             else :
                 warn(f"memory type {typ} unknown in slot {slot}/{subslot}") 
@@ -425,8 +439,11 @@ def create_msx_config_block(slot, subslot, blocks, outfile, files_with_sha1, con
         if 'sram' in block:
             # battery-backed SRAM of the block's mapper (lookup_SRAM entry 3, saved with the machine)
             (value, attributes) = block.pop('sram', (None, None))
-            size = convert_to_int(value)
-            if size and size % 1024 == 0 and size // 1024 < 256:
+            size = None if value == 'SHARED' else convert_to_int(value)
+            if value == 'SHARED':
+                # size 0: the SRAM of an earlier block of the machine (FS-A1FM: two mappers, one SRAM)
+                add_block_type_to_file(address, "SRAM", params, outfile, constants)
+            elif size and size % 1024 == 0 and size // 1024 < 256:
                 params[0] = size // 1024
                 add_block_type_to_file(address, "SRAM", params, outfile, constants)
             else :
@@ -456,6 +473,7 @@ def create_msx_config_block(slot, subslot, blocks, outfile, files_with_sha1, con
                     device_param = get_device_param(constants, typ, attributes)
 
                     params[0] = constants['device'][typ]
+                    dev_blocks.append((slot, subslot, block['block_start'] & 3))
                     params[1] = device_param
 
                     add_block_type_to_file(address, "DEVICE", params, outfile, constants)
@@ -475,13 +493,21 @@ def create_msx_config_block(slot, subslot, blocks, outfile, files_with_sha1, con
                 else :
                     warn(f"Error: unknown device '{typ}' in slot {slot}/{subslot}") 
         
-        if 'ref' in block:
-            (typ, attributes) = block.pop('ref', (None, None))
+        refs = block.pop('ref', [])
+        if isinstance(refs, tuple):
+            refs = [refs]
+        for (typ, attributes) in refs:   # MEMORY and DEVICE of one block combine (FDC ROM + registers)
             if typ == "DEVICE" :
                 if "to_block" in attributes :
                     value = convert_to_int(attributes["to_block"])
                     if value is not None:
                         params[0] = value & 3
+                        if "slot" in attributes:      # device of a block in another slot (it must come first)
+                            ref_slot = convert_to_int(attributes["slot"])
+                            ref_subslot = convert_to_int(attributes.get("subslot", "0"))
+                            params[1] = 0x80 | (ref_slot & 3) << 2 | (ref_subslot & 3)
+                            if (ref_slot, ref_subslot, value & 3) not in dev_blocks:
+                                warn(f"Error: reference in slot {slot}/{subslot} to a device in {ref_slot}/{ref_subslot} block {value & 3}, which is not defined before it")
                         add_block_type_to_file(address, "REF_DEV", params, outfile, constants)
                     else :
                         warn(f"Error: reference type '{typ}' value to_block is not integger in slot {slot}/{subslot}") 
@@ -653,6 +679,7 @@ def create_msx_config(config, file_name, path, files_with_sha1, constants, outpt
     """
     file_path = os.path.join(outpt_dir, path, file_name + '.msx')
     outfile = io.BytesIO()
+    dev_blocks.clear()
 
     try:
         create_msx_config_header(config, outfile)

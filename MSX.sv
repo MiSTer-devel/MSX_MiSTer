@@ -97,8 +97,10 @@ reset_sync rst_sync_sdram (.clk(clk_sdram), .arst(~locked_sdram),          .rst(
 //  [56:55]  R800 speed: real / T-states / 10.7 MHz
 //  [83:57]  Audio page: volume of PSG, SCC, MSX-MUSIC, SFG, MoonSound, PCM, DAC, key click,
 //           tape, 3 bit each (MSX::volume_t)
-// Free: [37:35], [39], [127:84]
-// status_menumask: [12:0] msx_system, [13] MT32-pi found, [14] toggles on its mode report
+//  [86:84]  Ren-Sha Turbo: off / speed 1-7
+// Free: [37:35], [39], [127:87]
+// status_menumask: [12:0] msx_system, [13] MT32-pi found, [14] toggles on its mode report,
+// [15] msx_system (Ren-Sha Turbo)
 // (the OSD is redrawn when the mask changes)
 `include "build_id.v"
 `define VOL_STEPS ",0dB,-3dB,-6dB,-9dB,-12dB,Off,+6dB,+3dB;"
@@ -147,6 +149,7 @@ localparam CONF_STR = {
    "HBT9,Tape Rewind;",
    "-;",
    "O[14],Mouse,Port 1,Port 2;",
+   "hFO[86:84],Ren-Sha Turbo,Off,1,2,3,4,5,6,7;",
    "P2,MIDI;",
    "P2O[44:43],User Port,MT32-pi,MIDI In/Out,Off;",
    "hDP2-;",

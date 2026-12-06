@@ -40,7 +40,7 @@ C000h-FFFFh : cps-400s_kanji.rom
     </secondary>
     <secondary slot="2">
       <block start="0">
-        <memory size="131072" pattern="4">RAM</memory>
+        <memory size="131072">RAM</memory>
         <mapper>MSX2_RAM</mapper>
         <device mask="0xFC" port="0xFC" size="131072">MEM_MAPPER</device>
       </block>
@@ -60,8 +60,8 @@ C000h-FFFFh : cps-400s_kanji.rom
         <memory SHA1="75f5f0a5a2e8f0935f33bb3cf07b83dd3e5f3347" filename="CPC-40038" skip="32768" size="16384">ROM</memory>
         <device style="National" fdd_count="1">WD2793</device>   <!-- openMSX: 1 drive -->
       </block>
-      <block start="2" count="1">
-        <ref to_block="1">MEMORY</ref>
+      <block start="2" count="1">  <!-- Memory Mapped FDC (registers) -->
+        <ref to_block="1">DEVICE</ref>
       </block>
     </secondary>
   </primary>

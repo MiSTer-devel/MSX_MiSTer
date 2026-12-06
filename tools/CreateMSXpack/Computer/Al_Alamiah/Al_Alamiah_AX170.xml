@@ -15,17 +15,23 @@
       </block>
     </secondary>
   </primary>
-  <primary slot="1">
+  <primary slot="1" expander="1">  <!-- expanded, only subslot 0 is used -->
     <secondary slot="0">
       <block start="1" count="2">
         <memory SHA1="0287b2ec897b9196788cd9f10c99e1487d7adbbb" filename = "ax170_arabic.rom">ROM</memory>
+      </block>
+      <block start="0" count="1">  <!-- Arabic ROM mirrored: 0000 as 8000 -->
+        <ref to_block="2">MEMORY</ref>
+      </block>
+      <block start="3" count="1">  <!-- C000 as 4000 -->
+        <ref to_block="1">MEMORY</ref>
       </block>
     </secondary>
   </primary>
   <primary slot="3">
     <secondary slot="0">
       <block start="0" count="4">
-        <memory pattern="2">RAM</memory>
+        <memory>RAM</memory>
       </block>
     </secondary>
 <!-- Location of external slots at the end of the XML definition -->    

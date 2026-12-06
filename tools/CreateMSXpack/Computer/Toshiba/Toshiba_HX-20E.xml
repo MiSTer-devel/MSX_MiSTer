@@ -15,14 +15,14 @@
         <memory SHA1="829c00c3114f25b3dae5157c0a238b52a3ac37db" filename="hx-20E_basic-bios.rom">ROM</memory>
       </block>
       <block start="2" count="2">  <!-- Main RAM page 2, 3 -->
-        <memory size="32768" pattern="1">RAM</memory>
+        <memory size="32768" fill="0x00" fill_mask="0x0010">RAM</memory>
       </block>
     </secondary>
   </primary>
   <primary slot="3">
     <secondary slot="0">
       <block start="0" count="2">  <!-- Main RAM page 0, 1 -->
-        <memory size="32768" pattern="1">RAM</memory>
+        <memory size="32768" fill="0x00" fill_mask="0x0010">RAM</memory>
       </block>
     </secondary>
     <secondary slot="3">

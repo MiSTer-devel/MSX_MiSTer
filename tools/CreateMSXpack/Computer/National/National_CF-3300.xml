@@ -27,8 +27,8 @@
         <memory SHA1="f1525de4e0b60a6687156c2a96f8a8b2044b6c56" filename="cf-3300_disk.rom">ROM</memory>
         <device style="National" fdd_count="1">WD2793</device>
       </block>
-      <block start="2" count="1">  <!-- Memory Mapped FDC (mirror) -->
-        <ref to_block="1">MEMORY</ref>
+      <block start="2" count="1">  <!-- Memory Mapped FDC (registers) -->
+        <ref to_block="1">DEVICE</ref>
       </block>
     </secondary>
   </primary>

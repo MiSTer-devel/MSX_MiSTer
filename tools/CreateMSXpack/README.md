@@ -54,7 +54,7 @@ All are optional. A missing one only disables or breaks that one cartridge.
 
 <a id="appendix-a-rom-images-per-machine"></a>
 
-Names are those used by openMSX. 31 machines also need a KANJI font ROM (marked "KANJI font ROM"). 287 ROM images for 227 machines.
+Names are those used by openMSX. 37 machines also need a KANJI font ROM (marked "KANJI font ROM"). 305 ROM images for 234 machines.
 
 | SHA1 | File name(s) in the XML | Machines |
 |---|---|---|
@@ -70,6 +70,8 @@ Names are those used by openMSX. 31 machines also need a KANJI font ROM (marked 
 | `ee9c6a073766bef2220a57372f5c0dbfc6e55c8c` | ax370_msx2sub.rom | Al_Alamiah_AX370 |
 | `9efa744be8355675e7bfdd3976bbbfaf85d62e1d` | ax370_disk.rom, phc-70fd2_disk.rom | Al_Alamiah_AX370, Sanyo_PHC-70FD2 |
 | `1c9a5867d39f6f02a0a4ef291904623e2521c2c5` | ax370_painter.rom | Al_Alamiah_AX370 |
+| `db03211b7db46899df41db2b1dfbec972109a967` | (KANJI font ROM, no file name in XML) | Aucnet_NIA-2001, Hitachi_MB-H70, Mitsubishi_ML-G30_model_1, Mitsubishi_ML-G30_model_2, Pioneer_UC-V102, Sanyo_PHC-77, Toshiba_HX-32, Toshiba_HX-33, Toshiba_HX-34, Victor_HC-90A, Victor_HC-95A, Yamaha_YIS-805-256 |
+| `d51eb5bdce84c23d3279b99e282ba1605f2bb80b` | nia-2001_firmware.rom | Aucnet_NIA-2001 |
 | `e998f0c441f4f1800ef44e42cd1659150206cf79` | perfect_msx1_basic-bios1.rom, vg8020-20_basic-bios1.rom | Bawareth_Perfect_MSX1, Philips_VG_8020-20 |
 | `29a9169b605b5881e4a15fcfd65209a4e8679285` | perfect_msx1_arabic.rom | Bawareth_Perfect_MSX1 |
 | `2f997e8a57528518c82ab3693fdae243dbbcc508` | cbios_main_msx1.rom | MSX - C-BIOS |
@@ -83,8 +85,9 @@ Names are those used by openMSX. 31 machines also need a KANJI font ROM (marked 
 | `d99eebded5db5fce1e072d08e642c0909bc7efdd` | v20fbios.rom | Canon V-20F |
 | `d67be6d7d56d7229418f4e122f2ec27990db7d19` | v20gbios.rom | Canon V-20G |
 | `9fb289ea5c11d497ee00703f64e82575d1c59923` | v20sbios.rom | Canon V-20S |
-| `0081ea0d25bc5cd8d70b60ad8cfdc7307812c0fd` | Toshiba_HX-23F_IC2_basicbios.bin, cx7-128_basic_bios2.rom, fs-4500_basic-bios2.rom, fs-4600f_basic-bios2.rom, fs-4700f_basic-bios2.rom, fs-a1_basic-bios2.rom, fs-a1mk2_basic-bios2.rom, hb-f1_basic-bios2.rom, hb-f1ii_basic-bios2.rom, hb-f500-2_basic-bios2.rom, hb-f500_basic-bios2.rom, hb-f5_basic-bios2.rom, hb-f900_basic-bios2.rom, hb-t600_basic-bios2.rom, hc-80_basic-bios2.rom, mb-h3_basic-bios2.rom, mpc-25fd_basic-bios2.rom, mpc-25fs_basic-bios2.rom, v-25_basic-bios2.rom, yis604-128_basic_bios2.rom | Canon_V-25, Hitachi_MB-H3, National_FS-4500, National_FS-4600F, National_FS-4700F, Panasonic_FS-A1, Panasonic_FS-A1MK2, Sanyo_MPC-25FD, Sanyo_MPC-25FS, Sony_HB-F1, Sony_HB-F1II, Sony_HB-F5, Sony_HB-F500, Sony_HB-F500_v2, Sony_HB-F900, Sony_HB-T600, Toshiba_HX-23, Toshiba_HX-23F, Victor_HC-80, Yamaha_CX7-128, Yamaha_CX7M-128, Yamaha_YIS-604-128 |
-| `b8e30d604d319d511cbfbc61e5d8c38fbb9c5a33` | cx7-128_msx2sub.rom, f5_msx2sub.rom, fs-4500_msx2sub.rom, fs-4700f_msx2sub.rom, hb-f1_msx2sub.rom, hb-f500-2_msx2sub.rom, hb-f500_msx2sub.rom, hc-80_msx2sub.rom, mb-h3_msx2sub.rom, ml-g10_msx2sub.rom, ml-g30m1_msx2sub.rom, ml-g30m2_msx2sub.rom, mpc-25fd_msx2sub.rom, mpc-25fs_msx2sub.rom, v-25_msx2sub.rom, yis604-128_msx2sub.rom | Canon_V-25, Hitachi_MB-H3, Mitsubishi_ML-G10, Mitsubishi_ML-G30_model_1, Mitsubishi_ML-G30_model_2, National_FS-4500, National_FS-4700F, Sanyo_MPC-25FD, Sanyo_MPC-25FS, Sony_HB-F1, Sony_HB-F5, Sony_HB-F500, Sony_HB-F500_v2, Victor_HC-80, Yamaha_CX7-128, Yamaha_CX7M-128, Yamaha_YIS-604-128 |
+| `0081ea0d25bc5cd8d70b60ad8cfdc7307812c0fd` | C023 MSX2BASIC TMM23256.BIN, Toshiba_HX-23F_IC2_basicbios.bin, cx7-128_basic_bios2.rom, fs-4500_basic-bios2.rom, fs-4600f_basic-bios2.rom, fs-4700f_basic-bios2.rom, fs-a1_basic-bios2.rom, fs-a1fm_basic-bios2.rom, fs-a1mk2_basic-bios2.rom, hb-f1_basic-bios2.rom, hb-f1ii_basic-bios2.rom, hb-f500-2_basic-bios2.rom, hb-f500_basic-bios2.rom, hb-f5_basic-bios2.rom, hb-f900_basic-bios2.rom, hb-t600_basic-bios2.rom, hc-80_basic-bios2.rom, hc-95a_normal_basic-bios2.rom, mb-h3_basic-bios2.rom, mpc-25fd_basic-bios2.rom, mpc-25fs_basic-bios2.rom, v-25_basic-bios2.rom, v-30f_basic-bios2.rom, yis604-128_basic_bios2.rom | Canon_V-25, Canon_V-30F, Hitachi_MB-H3, National_FS-4500, National_FS-4600F, National_FS-4700F, Panasonic_FS-A1, Panasonic_FS-A1FM, Panasonic_FS-A1MK2, Sanyo_MPC-25FD, Sanyo_MPC-25FS, Sony_HB-F1, Sony_HB-F1II, Sony_HB-F5, Sony_HB-F500, Sony_HB-F500_v2, Sony_HB-F900, Sony_HB-T600, Toshiba_HX-23, Toshiba_HX-23F, Victor_HC-80, Victor_HC-90A, Victor_HC-95A, Yamaha_CX7-128, Yamaha_CX7M-128, Yamaha_YIS-604-128 |
+| `b8e30d604d319d511cbfbc61e5d8c38fbb9c5a33` | MSX2BASICEXT TMM23128P.BIN, cx7-128_msx2sub.rom, f5_msx2sub.rom, fs-4500_msx2sub.rom, fs-4700f_msx2sub.rom, hb-f1_msx2sub.rom, hb-f500-2_msx2sub.rom, hb-f500_msx2sub.rom, hc-80_msx2sub.rom, hc-95a_normal_msx2sub.rom, mb-h3_msx2sub.rom, ml-g10_msx2sub.rom, ml-g30m1_msx2sub.rom, ml-g30m2_msx2sub.rom, mpc-25fd_msx2sub.rom, mpc-25fs_msx2sub.rom, v-25_msx2sub.rom, v-30f_msx2sub.rom, yis604-128_msx2sub.rom | Canon_V-25, Canon_V-30F, Hitachi_MB-H3, Mitsubishi_ML-G10, Mitsubishi_ML-G30_model_1, Mitsubishi_ML-G30_model_2, National_FS-4500, National_FS-4700F, Sanyo_MPC-25FD, Sanyo_MPC-25FS, Sony_HB-F1, Sony_HB-F5, Sony_HB-F500, Sony_HB-F500_v2, Victor_HC-80, Victor_HC-90A, Victor_HC-95A, Yamaha_CX7-128, Yamaha_CX7M-128, Yamaha_YIS-604-128 |
+| `33117c47543a4eb00392cb9ff4e503004999a97a` | v-30f_disk.rom | Canon_V-30F |
 | `97f9a0b45ee4b34d87ca3f163df32e1f48b0f09c` | v-8_basic-bios1.rom | Canon_V-8 |
 | `a7ed5fd940f4e3a33e676840c0a83ac7ee54d972` | mx-15_basic-bios1.rom | Casio_MX-15 |
 | `affa3c5cd8db79a1450ad8a7f405a425b251653d` | cpc-300_basic-bios2.rom, cpc-300e_basic-bios2.rom | Daewoo_CPC-300, Daewoo_CPC-300E |
@@ -102,7 +105,9 @@ Names are those used by openMSX. 31 machines also need a KANJI font ROM (marked 
 | `7f8c94cb8913db32a696dec80ffc78e46693f1b7` | uk1msx048.ic37 | Eurohard_Dragon_MSX |
 | `05fedd4b9bfcf4949020c79d32c4c3f03a54fb62` | uk2msx058.ic6 | Eurohard_Dragon_MSX |
 | `3abca440cba16ac5e162b602557d30169f77adab` | bruc100_1_basic-bios1.rom | Frael_Bruc_100_1 |
+| `e4ffe02abbda17986cb161c332e9e54d24fd053c` | bruc100_1_firmware.rom | Frael_Bruc_100_1 |
 | `88611b54cdbb79aa5380570f3dfef8b3a1cc2057` | bruc100_2_basic-bios1.rom | Frael_Bruc_100_2 |
+| `85ab6946950d4e329d5703b5defcce46cd96a50e` | bruc100_2_firmware.rom | Frael_Bruc_100_2 |
 | `8e28899175aadf3bbd8c9ba63d3b82c2caa74709` | fc80han.rom | Goldstar_FC-80 |
 | `58dbe73ae80c2c409e766c3ace730ecd7bec89d0` | fc80uhan.rom | Goldstar_FC-80U, Goldstar_GFC-1080A |
 | `6b0be712b9c95c1e912252ab5703e1c0bc457d9e` | gfc1080bios.rom | Goldstar_GFC-1080 |
@@ -116,9 +121,8 @@ Names are those used by openMSX. 31 machines also need a KANJI font ROM (marked 
 | `3e005832138ffde8b1c36025754f81c2112b236d` | mb-h1_firmware.rom | Hitachi_MB-H1 |
 | `a2665c7c4b95171ace72c66d9bae4309329eb0ac` | mb-h21_firmware.rom | Hitachi_MB-H21 |
 | `74ee82cc09ffcf78f6e9a3f0d993f8f80d81444c` | mb-h3_firmware.rom | Hitachi_MB-H3 |
-| `db03211b7db46899df41db2b1dfbec972109a967` | (KANJI font ROM, no file name in XML) | Hitachi_MB-H70, Mitsubishi_ML-G30_model_1, Mitsubishi_ML-G30_model_2, Pioneer_UC-V102, Toshiba_HX-32, Toshiba_HX-33, Yamaha_YIS-805-256 |
 | `a8ccbe66c05d5a8f68e1163a88e07f2d82bf241b` | mb-h70_basic-bios2.rom | Hitachi_MB-H70 |
-| `0fbd45ef3dd7bb82d4c31f1947884f411f1ca344` | fs-4600f_msx2sub.rom, fs-5000f2_msx2sub.rom, fs-a1_msx2sub.rom, fs-a1mk2_msx2sub.rom, hb-f1ii_msx2sub.rom, hb-f1xd_msx2sub.rom, hb-f1xdmk2_msx2sub.rom, hb-f900_msx2sub.rom, hb-t600_msx2sub.rom, mb-h70_msx2sub.rom, uc-v102_msx2sub.rom | Hitachi_MB-H70, National_FS-4600F, National_FS-5000F2, Panasonic_FS-A1, Panasonic_FS-A1MK2, Pioneer_UC-V102, Sony_HB-F1II, Sony_HB-F1XD, Sony_HB-F1XDmk2, Sony_HB-F900, Sony_HB-T600 |
+| `0fbd45ef3dd7bb82d4c31f1947884f411f1ca344` | fs-4600f_msx2sub.rom, fs-5000f2_msx2sub.rom, fs-a1_msx2sub.rom, fs-a1mk2_msx2sub.rom, hb-f1ii_msx2sub.rom, hb-f1xd_msx2sub.rom, hb-f1xdmk2_msx2sub.rom, hb-f900_msx2sub.rom, hb-t600_msx2sub.rom, mb-h70_msx2sub.rom, phc-77_msx2sub.rom, uc-v102_msx2sub.rom | Hitachi_MB-H70, National_FS-4600F, National_FS-5000F2, Panasonic_FS-A1, Panasonic_FS-A1MK2, Pioneer_UC-V102, Sanyo_PHC-77, Sony_HB-F1II, Sony_HB-F1XD, Sony_HB-F1XDmk2, Sony_HB-F900, Sony_HB-T600 |
 | `6608250065bfb43b309147a81711b77cb3067a02` | mb-h70_disk.rom | Hitachi_MB-H70 |
 | `21a9f60cb6370d0617ce54c42bb7d8e40a4ab560` | ml-f120_firmware.rom | Mitsubishi_ML-F120 |
 | `0cbe0df4af45e8f531e9c761403ac9e71808f20c` | ml-fx1_basic-bios1.rom | Mitsubishi_ML-FX1 |
@@ -136,12 +140,15 @@ Names are those used by openMSX. 31 machines also need a KANJI font ROM (marked 
 | `931d6318774bd495a32ec3dabf8d0edfc9913324` | fs-4000_msxword.rom | National_FS-4000 |
 | `77bd67d5d10d459d343e79eafcd8e17eb0f209dd` | fs-4000_kanjibasic.rom | National_FS-4000 |
 | `3ce8e35790eb4689b21e14c7ecdd4b63943ee158` | fs-4500_wordfont.rom, fs-4700f_wordfont.rom | National_FS-4500, National_FS-4700F |
+| `e89ea1e8e583392e2dd9debb8a4b6a162f58ba91` | fs-4500_msxbunse.rom, fs-4700f_msxbunse.rom | National_FS-4500, National_FS-4700F |
+| `1ebb06062428fcdc66808a03761818db2bba3c73` | fs-4500_msxbudic.rom, fs-4700f_msxbudic.rom | National_FS-4500, National_FS-4700F |
 | `6442c1c5cece64c6dae90cc6ae3675f070d93e06` | fs-4500_msxjusho.rom, fs-4700f_msxjusho.rom | National_FS-4500, National_FS-4700F |
 | `3f047469b62d93904005a0ea29092e892724ce0b` | fs-4500_msxword1.rom | National_FS-4500 |
 | `df07e89fa0b1c7874f9cdf184c136f964fea4ff4` | fs-4500_kanjibasic1.rom, fs-4700f_kanjibasic1.rom | National_FS-4500, National_FS-4700F |
 | `4c8ea05c09b40c41888fa18db065575a317fda16` | fs-4500_msxword2.rom, fs-4700f_msxword2.rom | National_FS-4500, National_FS-4700F |
 | `c63db26660da96af56f8a7d3ea18544b9ae5a37c` | fs-4500_kanjibasic2.rom, fs-4700f_kanjibasic2.rom | National_FS-4500, National_FS-4700F |
-| `5e872d5853698731a0ed22fb72dbcdfd59cd19c3` | (KANJI font ROM, no file name in XML) | National_FS-4600F, National_FS-5000F2, Panasonic_FS-A1F |
+| `5e872d5853698731a0ed22fb72dbcdfd59cd19c3` | (KANJI font ROM, no file name in XML) | National_FS-4600F, National_FS-5000F2, Panasonic_FS-A1F, Panasonic_FS-A1FM |
+| `a7a23dc01314e88381eee88b4878b39931ab4818` | (KANJI font ROM, no file name in XML) | National_FS-4600F, Panasonic_FS-A1FM |
 | `31292b9ca9fe7d1d8833530f44c0a5671bfefe4e` | fs-4600f_wordfont1.rom | National_FS-4600F |
 | `3a9a942ed888dd641cddf8deada1879c454df3c6` | fs-4600f_kanjibasic.rom, fs-5000f2_kanjibasic.rom, fs-5500_kanjibasic.rom | National_FS-4600F, National_FS-5000F2, National_FS-5500F1, National_FS-5500F2 |
 | `02155fc25c9bd23e1654fe81c74486351e1ecc28` | fs-4600f_wordfont2.rom | National_FS-4600F |
@@ -161,6 +168,9 @@ Names are those used by openMSX. 31 machines also need a KANJI font ROM (marked 
 | `63098f27beac9eca6b39d837d2a552395df33fe1` | fs-a1_deskpac1.rom | Panasonic_FS-A1 |
 | `7f5b76605e3d898cc4b5aacf1d7682b82fe84353` | fs-a1_deskpac2.rom | Panasonic_FS-A1 |
 | `9a62d7a5ccda974261f7c0600476d85e10deb99b` | DA1024D0365R.rom | Panasonic_FS-A1F |
+| `d552319a19814494e3016de4b8f010e8f7b97e02` | fs-a1fm_msx2sub.rom | Panasonic_FS-A1FM |
+| `716952eab41077f18e6835d11caad6761b17d400` | fs-a1fm_firmware.rom | Panasonic_FS-A1FM |
+| `141e61cc8e0e51382e508fbd77a34b778a4f8444` | fs-a1fm_disk.rom | Panasonic_FS-A1FM |
 | `e0e99cd91e88ce2676445663f832c835d74d6fd4` | (KANJI font ROM, no file name in XML) | Panasonic_FS-A1FX |
 | `623cbca109b6410df08ee7062150a6bda4b5d5d4` | fs-a1fx_IC16.rom | Panasonic_FS-A1FX |
 | `5aff2d9b6efc723bc395b0f96f0adfa83cc54a49` | (KANJI font ROM, no file name in XML) | Panasonic_FS-A1GT, Panasonic_FS-A1ST, Panasonic_FS-A1WSX, Panasonic_FS-A1WX |
@@ -224,13 +234,15 @@ Names are those used by openMSX. 31 machines also need a KANJI font ROM (marked 
 | `bdbc75aacba4ea0f359694f304ae436914733460` | mpc-25fd_disk.rom | Sanyo_MPC-25FD |
 | `50f4098a77e7af7093e29cc8683d2b34b2d07b13` | mpc-25fs_disk.rom | Sanyo_MPC-25FS |
 | `38a645febd0e0fe86d594f27c2d14be995acc730` | hb-75d_basic-bios1.rom, mpc-64_basic-bios1.rom, phc-28p_basic-bios1.rom | Sanyo_MPC-64, Sanyo_PHC-28P, Sony_HB-75D |
-| `4ce41fcc1a603411ec4e99556409c442078f0ecf` | hb-f1xd_basic-bios2.rom, hb-f1xdmk2_basic-bios2, phc-23_basic-bios2.rom, phc-23j_basic-bios2.rom, phc-23jb_basic-bios2.rom | Sanyo_PHC-23, Sanyo_PHC-23J, Sanyo_PHC-23JB, Sony_HB-F1XD, Sony_HB-F1XDmk2 |
+| `4ce41fcc1a603411ec4e99556409c442078f0ecf` | hb-f1xd_basic-bios2.rom, hb-f1xdmk2_basic-bios2, phc-23_basic-bios2.rom, phc-23j_basic-bios2.rom, phc-23jb_basic-bios2.rom, phc-77_basic-bios2.rom | Sanyo_PHC-23, Sanyo_PHC-23J, Sanyo_PHC-23JB, Sanyo_PHC-77, Sony_HB-F1XD, Sony_HB-F1XDmk2 |
 | `fd9fa78bac25aa3c0792425b21d14e364cf7eea4` | phc-23j_msx2sub.rom, phc-23jb_msx2sub.rom | Sanyo_PHC-23, Sanyo_PHC-23J, Sanyo_PHC-23JB |
 | `b1cce60ef61c058f5e42ef7ac635018d1a431168` | phc-28s_basic-bios1.rom | Sanyo_PHC-28S |
 | `84a645becec0a25d3ab7a909cde1b242699a8662` | (KANJI font ROM, no file name in XML) | Sanyo_PHC-35J, Sanyo_PHC-70FD |
 | `b6f2ca2e8a18d6c7cd326cb8d1a1d7d747f23059` | Sanyo_PHC-70FD.rom | Sanyo_PHC-70FD |
 | `bcdb4dae303dfe5234f372d70a5e0271d3202c36` | (KANJI font ROM, no file name in XML) | Sanyo_PHC-70FD2 |
 | `22b3191d865010264001b9d896186a9818478a6b` | phc-70fd2_basickun.rom | Sanyo_PHC-70FD2 |
+| `4180544158a57c99162269e33e4f2c77c9fce84e` | phc-77_japanese_msx-write.rom | Sanyo_PHC-77 |
+| `a427b0c9a344c87b587568ecca7fee0abbe72189` | phc-77_disk.rom | Sanyo_PHC-77 |
 | `663f8c512d04d213fa616b0db5eefe3774012a4b` | hotbit_1.1_basic-bios1.rom | Sharp_HB-8000_1.1 |
 | `9425815446d468058705bae545ffa13646744a87` | hotbit_1.2_basic-bios1.rom | Sharp_HB-8000_1.2 |
 | `64adb7fcf9b86f59d8658badb02f58e61bb15712` | hb-101_firmware.rom | Sony_HB-101 |
@@ -303,9 +315,13 @@ Names are those used by openMSX. 31 machines also need a KANJI font ROM (marked 
 | `6ecf73a1dd55b363c2e68cc6245ece979aec1fc5` | Toshiba_HX-23F_IC52_subrom-jwp.bin | Toshiba_HX-23, Toshiba_HX-23F |
 | `0958361ac9b19782cf7017b2e762b416e0203f37` | Toshiba_HX-23F_IC3_rs232-jwp.bin | Toshiba_HX-23, Toshiba_HX-23F |
 | `ed589da7f359a4e139a23cd82d9a6a6fa3d70db0` | HX32-IC2.BIN | Toshiba_HX-32 |
-| `5e057526fe39d79e88e7ff1ce02ed669bd38929e` | HX33_IC7.BIN | Toshiba_HX-33 |
+| `5e057526fe39d79e88e7ff1ce02ed669bd38929e` | HX33_IC7.BIN, HX34_IC7.BIN | Toshiba_HX-33, Toshiba_HX-34 |
+| `c88ef953b21370cbaef5e82575d093d6f9047ec6` | hx-34_disk.rom | Toshiba_HX-34 |
 | `e211534064ea6f436f2e7458ded35c398f17b761` | hc-7_firmware.rom | Victor_HC-7 |
 | `7f498db2f431b9c0b42dac1c7ca46a236b780228` | hc-80_firmware.rom | Victor_HC-80 |
+| `c991440778d5dc9ba54cc0e0f8e032d2f451366f` | IC052 RS232C FDD JVC024C 27C256.BIN | Victor_HC-90A |
+| `a7a34671bddb48fa6c74182e2977f9129558ec32` | hc-95a_normal_disk.rom | Victor_HC-95A |
+| `caeffdd654394726c8c0824b21af7ff51c0b1031` | hc-95a.rom | Victor_HC-95A |
 | `afd6b92cc7c4b7aea960f6c15cde38381ad357b9` | ax-150_basic-bios.rom | Yamaha_AX150 |
 | `786091b8744e78b9201e302f798469c8ace2ab95` | ax-150_arabic.rom | Yamaha_AX150 |
 | `079c018739c37485f3d64ef2145a0267fce6e20e` | ax200_basic-bios1.rom | Yamaha_AX200 |
@@ -345,6 +361,8 @@ Names are those used by openMSX. 31 machines also need a KANJI font ROM (marked 
 | `3a481c7b7e4f0406a55952bc5b9f8cf9d699376c` | yis805-128r2_disk.rom | Yamaha_YIS-805-128R2 |
 | `609dbcbd2add28137e5c459d34cdb8012c8a1535` | yis805-256_basic-bios2.rom | Yamaha_YIS-805-256 |
 | `5d04cfc0ee49aa012068a7050c4d912f402c08a7` | yis805-256_IC328.rom | Yamaha_YIS-805-256 |
+| `e1fbe1bdc76b0c81d5652655731fe9007cf600f6` | yis805-256_jwp2_main.rom | Yamaha_YIS-805-256 |
+| `0247d1ea0e757255f4470e032655509172c2af21` | yis805-256_jwp2_data.rom | Yamaha_YIS-805-256 |
 
 </details>
 
@@ -443,7 +461,7 @@ Load the FW pack and the machine pack (and the DB if you use big ROM cartridges)
 |---|---|
 | `<machine name>` (plain line) | The XML was read and the pack is being built. The following lines belong to this machine. |
 | `ROM SHA1 not found: <sha1> (ROM name: <file>) in slot s/ss` | No file with that SHA1 in the ROM folder. Add the right dump (see Appendix A). |
-| `ROM SHA1 not found: <sha1> (device KANJI)` | The KANJI font ROM is missing. Affects the 31 machines with a KANJI font ROM in Appendix A. |
+| `ROM SHA1 not found: <sha1> (device KANJI)` | The KANJI font ROM is missing. Affects the 37 machines with a KANJI font ROM in Appendix A. |
 | `<machine name>: pack NOT written` | Some ROM of this machine is missing (lines above) or its XML is broken. The pack is not written; an old one is deleted. |
 | `Created N, not created M. Report: <file>` | End of the run. The report has the list of missing ROMs per machine. |
 | `WARNING:__main__:Missing ROM '<file>' for cartridge <NAME>. SHA1: ...` (createDev) | Firmware ROM of an extension not found (file name and cartridge as in `Extension/*.xml`, see [Firmware ROMs](#firmware-roms-for-the-fw-pack)). The cartridge is generated without its ROM: FM-PAC, GM2 and the FDC cartridge lack firmware, MoonSound ends with `NOT FW CONF` in the core. |

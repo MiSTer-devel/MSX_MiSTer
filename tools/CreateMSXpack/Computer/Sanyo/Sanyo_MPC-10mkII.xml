@@ -15,14 +15,14 @@
         <memory SHA1="302afb5d8be26c758309ca3df611ae69cced2821" filename="mpc-10mkii_basic-bios1.rom">ROM</memory>
       </block>
       <block start="2" count="2">  <!-- Main RAM -->
-        <memory size="32768" pattern="1">RAM</memory>
+        <memory size="32768" fill="0xFF" fill_mask="0x0001">RAM</memory>
       </block>
     </secondary>
   </primary>
   <primary slot="3">
     <secondary slot="0">
       <block start="1" count="1">  <!-- Light Pen Graphic ROM -->
-        <memory SHA1="c3a47480c9dd2235f40f9a53dab68e3c48adca01" filename="mpc-10mkii_firmware.rom">ROM</memory>
+        <memory SHA1="c3a47480c9dd2235f40f9a53dab68e3c48adca01" filename="mpc-10mkii_firmware.rom" mirror="1">ROM</memory>
       </block>
     </secondary>
   </primary>

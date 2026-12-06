@@ -80,15 +80,15 @@ module devices  #(parameter sysCLK)
     vram_bus_if             vram_bus_v99();
 
     // Výstupy kombinující jednotlivé zařízení
-    assign data = scc_data & fdc_data & msx2_ram_data & tms_data & v99_data & rtc_data & psg_data & ppi_data & ocm_data & reset_status_data & opm_data & ym2148_data & msx_midi_data & systimer_data & s1990_data & turbor_pcm_data & turbor_pause_data & opl4_data & matsushita_data & ciel_turbo_data & s1985_data;
+    assign data = scc_data & fdc_data & msx2_ram_data & tms_data & v99_data & rtc_data & psg_data & ppi_data & ocm_data & reset_status_data & opm_data & ym2148_data & msx_midi_data & systimer_data & s1990_data & turbor_pcm_data & turbor_pause_data & opl4_data & matsushita_data & ciel_turbo_data & s1985_data & kanji12_data;
     assign data_oe_rq = fdc_data_oe_rq;// | TC8566AF_data_oe_rq;
     assign data_to_mapper = msx2_ram_data_to_mapper & latch_port_data_to_mapper;
 
     assign reset_request = ocm_reset_request;
     assign reset_lock    = ocm_reset_lock;
 
-    assign memory_bus.addr    = kanji_ram_addr;
-    assign memory_bus.ram_cs  = kanji_ram_cs;
+    assign memory_bus.addr    = kanji_ram_addr & kanji12_ram_addr;
+    assign memory_bus.ram_cs  = kanji_ram_cs | kanji12_ram_cs;
     assign memory_bus.sram_cs = '0;
     assign memory_bus.data    = '1;
     assign memory_bus.rnw     = '1;
@@ -307,6 +307,18 @@ module devices  #(parameter sysCLK)
         .nv_q(s1985_nv_q),
         .nv_wr(s1985_nv_wr)
     );
+
+    wire [26:0] kanji12_ram_addr;
+    wire        kanji12_ram_cs;
+    wire  [7:0] kanji12_data;
+    dev_kanji12 dev_kanji12 (
+        .cpu_bus(cpu_bus),
+        .io_device(io_device[DEV_KANJI12]),
+        .io_memory(io_memory),
+        .data(kanji12_data),
+        .ram_cs(kanji12_ram_cs),
+        .ram_addr(kanji12_ram_addr)
+    );
     assign cpu_speed = ocm_speed.en        ? ocm_speed        :
                        matsushita_speed.en ? matsushita_speed : ciel_speed;
     wire machine_turbo_led = (matsushita_speed.en || ciel_speed.en) && cpu_speed.clock_sel != 2'b00;
@@ -353,6 +365,14 @@ module devices  #(parameter sysCLK)
         .nv_wr(rtc_nv_wr)
     );
 
+    wire rensha;
+    dev_rensha_turbo #(.sysCLK(sysCLK)) dev_rensha_turbo (
+        .clk(cpu_bus.clk),
+        .io_device(io_device[DEV_RENSHA_TURBO]),
+        .speed(msx_user_config.rensha_speed),
+        .signal(rensha)
+    );
+
     wire [7:0] psg_data;
     MSX::sound_t psg_sound;
     dev_psg dev_psg
@@ -366,6 +386,7 @@ module devices  #(parameter sysCLK)
         .ps2_mouse(ps2_mouse),
         .mouse_port(msx_user_config.mouse_port),
         .tape_in(tape_in),
+        .rensha(rensha),
         .psg_echo(psg_echo),
         .kana_led(kana_led)
     );
@@ -456,6 +477,7 @@ module devices  #(parameter sysCLK)
         .data(ppi_data),
         .kb_upload_memory(kb_upload_memory),
         .ps2_key(ps2_key),
+        .rensha(rensha),
         .slot_config(slot_config),
         .keybeep(keybeep),
         .tape_motor_on(tape_motor_on),

@@ -20,6 +20,7 @@
   <device mask="0xFF" port="0xA7">TURBOR_PAUSE</device>
   <device mask="0xF8" port="0xE8">MSX_MIDI</device>
   <device mask="0xFC" port="0xD8" ROM_SHA1="5aff2d9b6efc723bc395b0f96f0adfa83cc54a49" level_2_via="write">KANJI</device>
+  <device>RENSHA_TURBO</device>                                 <!-- Ren-Sha Turbo (auto fire), speed in the OSD -->
   <kbd_layout>/yX/cWdlZv//ZP//cHMh////YP9hRgH///9XUCZUAv//MFUxMgQD//+AUzNRRwX//0MnNTRWBv///0I3UgcQ//8iQDZEABH//yMkQRdFEv///yD/FRP//2Ngdxb/FP//////////df///////////////////3L/dv//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////Yv//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////hIH///+Cg4b/h4X///////90//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8=</kbd_layout>
   <primary slot="0">
     <secondary slot="0">
@@ -42,7 +43,7 @@
   <primary slot="3">
     <secondary slot="0">
       <block start="0"> <!-- main RAM: also mapped by the Panasonic mapper and the DRAM mode -->
-        <memory size="524288">RAM</memory>
+        <memory size="524288" fill="0xFF" fill_mask="0x0005">RAM</memory>
         <mapper>PANASONIC_RAM</mapper>
         <device mask="0xFC" port="0xFC" size="524288">MEM_MAPPER</device>
       </block>

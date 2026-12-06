@@ -281,7 +281,8 @@ module VDP (
     input logic         FORCED_V_MODE,
     input logic         BORDER,
     input logic [4:0]   VDP_ID,
-    input logic [6:0]   OFFSET_Y
+    input logic [6:0]   OFFSET_Y,
+    output logic        VR_MODE         // R#8 VR
 );
 
 // Internal signal declarations here
@@ -1196,6 +1197,7 @@ VDP_REGISTER U_VDP_REGISTER (
     .REG_R7_FRAME_COL       (REG_R7_FRAME_COL),
     .REG_R8_SP_OFF          (REG_R8_SP_OFF),
     .REG_R8_COL0_ON         (REG_R8_COL0_ON),
+    .REG_R8_VR              (VR_MODE),
     .REG_R9_PAL_MODE        (REG_R9_PAL_MODE),
     .REG_R9_INTERLACE_MODE  (REG_R9_INTERLACE_MODE),
     .REG_R9_Y_DOTS          (REG_R9_Y_DOTS),

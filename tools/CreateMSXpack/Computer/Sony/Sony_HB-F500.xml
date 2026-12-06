@@ -17,7 +17,7 @@
         <memory SHA1="0081ea0d25bc5cd8d70b60ad8cfdc7307812c0fd" filename="hb-f500_basic-bios2.rom">ROM</memory>
       </block>
       <block start="2" count="2">  <!-- Main RAM page 2, 3 -->
-        <memory size="32768" pattern="1">RAM</memory>
+        <memory size="32768" fill="0xFF" fill_mask="0x0050">RAM</memory>
       </block>
     </secondary>
     <secondary slot="1">
@@ -34,7 +34,7 @@
     </secondary>
     <secondary slot="2">
       <block start="0" count="2">  <!-- Main RAM page 0, 1 -->
-        <memory size="32768" pattern="1">RAM</memory>
+        <memory size="32768" fill="0x00" fill_mask="0x0050">RAM</memory>
       </block>
     </secondary>
   </primary>

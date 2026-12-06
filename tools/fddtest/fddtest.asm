@@ -356,9 +356,8 @@ FF2:    LD      (NDRV),A
         RET
 
 ; Controller type: turbo R = TC8566AF 7FF2h; else a register that keeps a written value
-; (WD sector register): National 7FBAh first (the core mirrors the National registers up
-; to 7FFFh), then 7FFAh (DGW8 tells the glue); TC8566AF at 7FF8h when 7FFAh reads as an
-; idle MSR; last Toshiba 7FF2h (written only when nothing else answered).
+; (WD sector register): National 7FBAh first, then 7FFAh (DGW8 tells the glue); TC8566AF
+; at 7FF8h when 7FFAh reads as an idle MSR; last Toshiba 7FF2h (written only when nothing else answered).
 DETGLUE:
         XOR     A
         LD      (GLUE),A
@@ -2716,7 +2715,7 @@ TW20:   LD      A,34h
         CALL    PRERRS
         JP      CRLF
 
-; W21 National: what the ROM window 7FF8h-7FFFh shows (openMSX: ROM, the core: registers)
+; W21 National: what the ROM window 7FF8h-7FFFh shows (ROM; the registers end at 7FBFh)
 TW21:   LD      A,35h
         LD      HL,N_ROMWIN
         CALL    TBEGIN

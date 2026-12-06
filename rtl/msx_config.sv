@@ -93,6 +93,7 @@ assign msx_user_config.volume                = HPS_status[83:57];  // OSD Audio 
 assign msx_user_config.ocm_dip  = {1'b1, HPS_status[11], HPS_status[24:23], HPS_status[22], 2'b11, HPS_status[15]};
 assign msx_user_config.ocm_r800 = ocmMode && HPS_status[16];
 assign msx_user_config.firmware_sw = HPS_status[26];
+assign msx_user_config.rensha_speed = HPS_status[86:84];
 // OSD R800 speed: Real, T-states, 10.7MHz
 assign msx_user_config.r800_fast   = HPS_status[56:55] == 2'd0 ? 2'd2 : HPS_status[56:55] == 2'd1 ? 2'd1 : 2'd0;
 

@@ -41,13 +41,13 @@
         <memory SHA1="bd0ad648d728c691fcee08eaaaa95e15e29c0d0d" filename="ax350iif_disk.rom">ROM</memory>
         <device style="National" fdd_count="1">WD2793</device>
       </block>
-      <block start="2" count="1">
-        <ref to_block="1">MEMORY</ref>
+      <block start="2" count="1">  <!-- Memory Mapped FDC (registers) -->
+        <ref to_block="1">DEVICE</ref>
       </block>
     </secondary>
     <secondary slot="2">
       <block>  <!-- Main RAM -->
-        <memory size="131072" pattern="4">RAM</memory>
+        <memory size="131072">RAM</memory>
         <mapper>MSX2_RAM</mapper>
         <device mask="0xFC" port="0xFC" size="131072">MEM_MAPPER</device>
       </block>

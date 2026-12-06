@@ -1,6 +1,6 @@
 <?xml version="1.0" ?>
 <!-- National FS-4700F (MSX2), converted from openMSX share/machines.
-     Not in the core: PrinterPort, Bunsetsu. The SRAMs are emulated but not saved. -->
+     Not in the core: PrinterPort. The SRAMs are saved with the machine. -->
 <msxConfig>
   <cpu>Z80</cpu>                   <!-- Z80 --> 
   <wait_count>1</wait_count>       <!-- 0 - 3 -->  
@@ -28,6 +28,11 @@
     <secondary slot="2">
       <block start="0" count="1">  <!-- Word Font -->
         <memory SHA1="3ce8e35790eb4689b21e14c7ecdd4b63943ee158" filename="fs-4700f_wordfont.rom">ROM</memory>
+      </block>
+      <block start="1" count="2">  <!-- MSX Bunsetsu Henkan: ROM, then the dictionary ROM read through BFFFh -->
+        <memory SHA1="e89ea1e8e583392e2dd9debb8a4b6a162f58ba91" filename="fs-4700f_msxbunse.rom">ROM</memory>
+        <memory SHA1="1ebb06062428fcdc66808a03761818db2bba3c73" filename="fs-4700f_msxbudic.rom">ROM</memory>
+        <mapper>BUNSETSU</mapper>
       </block>
     </secondary>
     <secondary slot="3">
@@ -63,8 +68,8 @@
         <memory SHA1="78cd7f847e77fd8cd51a647efb2725ba93f4c471" filename="fs-4700f_disk.rom">ROM</memory>
         <device style="National" fdd_count="1">WD2793</device>
       </block>
-      <block start="2" count="1">  <!-- Memory Mapped FDC (mirror) -->
-        <ref to_block="1">MEMORY</ref>
+      <block start="2" count="1">  <!-- Memory Mapped FDC (registers) -->
+        <ref to_block="1">DEVICE</ref>
       </block>
     </secondary>
   </primary>

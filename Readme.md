@@ -11,7 +11,7 @@ The core (MiSTer name `MSX`, folder `games/MSX`) is not a direct synthesis of a 
 - **MSX1** machines (TMS9918 family VDP),
 - **MSX2** machines (Yamaha V9938, RTC, memory mapper),
 - **MSX2+** machines (Yamaha V9958 with the YJK colour modes and horizontal scrolling; Panasonic, Sanyo, Sony and the CIEL Expert Turbo; Kanji ROM, MSX-MUSIC and the 5.37 / 7.16 MHz turbo where the machine has them),
-- the **MSX turbo R** Panasonic FS-A1ST and FS-A1GT (V9958, S1990, R800 mode – see [Known limitations](#known-limitations) for its speed),
+- the **MSX turbo R** Panasonic FS-A1ST and FS-A1GT and the Aucnet NIA-2001 terminal (V9958, S1990, R800 mode – see [Known limitations](#known-limitations) for its speed),
 - the **1chipMSX** (OCM-PLD style, MSX2+ class, V9958), which loads its BIOS from an SD card image.
 
 For full functionality, the core also relies on an **extension module configuration** (the *FW PACK*), which includes additional ROM binaries. It is **independent of any specific MSX model**, allowing support for:
@@ -21,17 +21,17 @@ For full functionality, the core also relies on an **extension module configurat
 The third configuration file is a **CRC32-based ROM database** (the *DB MAPPERS*), which maps known ROM checksums to their correct mapper types. This allows the core to automatically select the appropriate ROM mapper for each loaded image.
 
 ## Supported MSX Models
-**[Supported MSX models](ComputersModel.md)** – 232 machine definitions from 36 manufacturers:
+**[Supported MSX models](ComputersModel.md)** – 234 machine definitions from 37 manufacturers:
 
 | Generation | Machines |
 |---|---|
 | MSX1 | 135 (124 with a TMS99xx VDP, 11 with a V9938 and an MSX1 BIOS) |
-| MSX2 | 85 |
+| MSX2 | 86 |
 | MSX2+ | 9 |
-| MSX turbo R | 2 (Panasonic FS-A1ST, FS-A1GT) |
+| MSX turbo R | 3 (Panasonic FS-A1ST, FS-A1GT, Aucnet NIA-2001) |
 | 1chipMSX / OCM (MSX2+ class) | 1 |
 
-Two openMSX machines are not supported yet: the Panasonic FS-A1FM needs hardware the core does not have, the Aucnet NIA-2001 only lacks its definition; they are listed at the end of the model list. The ROM dumps of the machines are not part of this repository; see [Getting started](#getting-started).
+The ROM dumps of the machines are not part of this repository; see [Getting started](#getting-started).
 
 ## Getting Started
 The core needs **at least a machine pack** (ROM PACK). Everything else depends on what you want to run. Put the files on the MiSTer SD card into `/media/fat/games/MSX/`:
@@ -72,15 +72,15 @@ In short: install **Python 3**, put the ROM binaries into the `ROM` directory of
 The core also runs **without the SDRAM add-on board**, but only for smaller configurations. It has 256 KB of memory inside the FPGA. Everything the machine needs is stored there first: its ROMs, its RAM, then the cartridges in slots A and B. Only what does not fit goes to the SDRAM.
 
 **Works without SDRAM:**
-- **191 of the 232 machines**: almost all MSX1 machines and most MSX2 machines with 64 or 128 KB of RAM (e.g. Philips VG 8020, NMS 8245/8250, VG 8235, Sony HB-F1, HB-F9P).
+- **191 of the 234 machines**: almost all MSX1 machines and most MSX2 machines with 64 or 128 KB of RAM (e.g. Philips VG 8020, NMS 8245/8250, VG 8235, Sony HB-F1, HB-F9P).
 - Cartridges, as long as they fit into the rest of the 256 KB. The rest is about **160 KB** on a typical MSX1 (64 KB RAM) and about **64 KB** on a typical MSX2 (128 KB RAM). A cartridge takes the size of its ROM, plus its SRAM or RAM: FM-PAC 72 KB, Game Master 2 136 KB, SCC+ 128 KB.
 
 **Needs SDRAM:**
-- These 41 machines (a Kanji ROM, 256 KB or more of RAM, or large built-in software):
+- These 43 machines (a Kanji ROM, 256 KB or more of RAM, or large built-in software):
   - MSX1: National FS-4000, Sony HB-11, Al Alamiah AX230
-  - MSX2: Daewoo CPC-400S, Hitachi MB-H70, Mitsubishi ML-G30 (both models), National FS-4500, FS-4600F, FS-4700F, FS-5000F2, FS-5500F1, FS-5500F2, Panasonic FS-A1F, Al Alamiah AX370, Sanyo PHC-77, Sony HB-F700D/F/P/S, HB-F900, HB-G900AP, HB-T600, Victor HC-90A, HC-95A, Yamaha AX350II, AX350IIF, AX500, YIS-805/256
+  - MSX2: Daewoo CPC-400S, Hitachi MB-H70, Mitsubishi ML-G30 (both models), National FS-4500, FS-4600F, FS-4700F, FS-5000F2, FS-5500F1, FS-5500F2, Panasonic FS-A1F, FS-A1FM, Al Alamiah AX370, Sanyo PHC-77, Sony HB-F700D/F/P/S, HB-F900, HB-G900AP, HB-T600, Victor HC-90A, HC-95A, Yamaha AX350II, AX350IIF, AX500, YIS-805/256
   - MSX2+: Panasonic FS-A1FX, FS-A1WX, FS-A1WSX, Sanyo PHC-35J, PHC-70FD, PHC-70FD2, Sony HB-F1XDJ, HB-F1XV, CIEL Expert Turbo
-  - MSX turbo R: Panasonic FS-A1ST, FS-A1GT; and the 1chipMSX
+  - MSX turbo R: Panasonic FS-A1ST, FS-A1GT, Aucnet NIA-2001; and the 1chipMSX
 - MoonSound, MegaFlashROM SCC+ SD, ASCII16-X, Konami Ultimate Collection, Yamanooto, MegaRAM and MegaSCC.
 - Any ROM cartridge bigger than the free space: most MegaROM games on an MSX2, ROMs of 256 KB and more on any machine.
 
@@ -103,9 +103,10 @@ With SDRAM, a 32 MB module is enough. The largest machine (1chipMSX) needs about
 | Tape Monitor | On (default) / Off: the tape signal is heard in the sound output while the motor runs. Not shown on the 1chipMSX. |
 | Cas File (`.CAS`) | Tape image, shown when Tape Input is File. |
 | Tape Rewind | Rewinds the tape image. |
-| Firmware switch | Off / On, only on machines that have one: turbo R, the Panasonic, National and Sanyo machines with the Matsushita switched I/O, and machines with built-in software behind the switch (Sanyo PHC-77: Off leaves the MSX-Write slot empty). |
+| Firmware switch | Off / On, only on machines that have one: turbo R, the Panasonic, National and Sanyo machines with the Matsushita switched I/O, the Panasonic FS-A1FM, and machines with built-in software behind the switch (Sanyo PHC-77: Off leaves the MSX-Write slot empty). |
 | R800 speed | Real (speed of a real R800) / T-states (Z80 cycle counts, one per 21.5 MHz clock) / 10.7MHz (Z80 cycle counts at 10.7 MHz). Shown with the firmware switch, used by the turbo R; takes effect the next time the R800 is switched on. |
 | Mouse | Port 1 (default) / Port 2: the joystick port a PS/2 mouse takes over when it moves; a joystick on that port takes it back. |
+| Ren-Sha Turbo | Off (default) / 1–7: auto fire of the space key and of trigger A of both joystick ports, about 15 to 63 presses per second. Only on machines that have this switch: Panasonic FS-A1FX, FS-A1WX, FS-A1WSX, FS-A1ST, FS-A1GT, Sanyo PHC-35J, PHC-70FD, Sony HB-F1II, HB-F1XD, HB-F1XDmk2, HB-F1XDJ, HB-F1XV. |
 | MIDI | **User Port**: MT32-pi (default; a [MT32-pi](https://github.com/dwhinham/mt32-pi) or just MIDI OUT on pin 1), MIDI In/Out (MIDI adapter: OUT on pin 1, IN on pin 0), Off. Once a MT32-pi is found, its options appear: Use MT32-pi, Show Info (No / Yes: a message when its mode changes / LCD-On / LCD-Auto: its display in the top left corner of the picture, always or for 3 s after a change), the default Synth (Munt, FluidSynth), Munt ROM, SoundFont, and Reset Hanging Notes. |
 | Video | Aspect ratio, scandoubler (None, HQ2x, CRT 25/50/75 %), Vertical Crop, Scale (Normal, V-Integer, Narrower/Wider HV-Integer, HV-Integer), Border (applies to the TMS and V99xx VDP), Status LEDs (Off, On, Auto: the labels FDD, CAPS, KANA, PAUSE, TURBO and R800 at the bottom of the picture while the LED is lit, in Auto only for 3 seconds after an LED changes). |
 | Audio | Volume of each sound source in the mix: PSG, SCC, MSX-MUSIC, SFG (OPM), MoonSound, PCM (turbo R), DAC (Konami Synthesizer, Konami Ultimate Collection), Key click, Tape. Steps 0 dB (default), −3, −6, −9, −12 dB, Off, +6, +3 dB; the list goes down from 0 dB and wraps over Off to the gains. A source the machine does not have is not affected. On the 1chipMSX the volumes set by its own software (ports 45h–46h) apply as well. |
@@ -145,7 +146,7 @@ The battery-backed memories and the flash of flash cartridges are saved on the S
 
 | Owner | File | What is in it |
 |---|---|---|
-| the machine | `saves/MSX/machine/<machine>.sav` | RTC memory (screen settings, colours, title, password of the MSX2 BIOS), the 2 KB SRAM of the Matsushita switched I/O, the SRAM of the Panasonic mapper (FS-A1ST, FS-A1WX, FS-A1WSX 16 KB, FS-A1GT 32 KB), of the National mapper (FS-4600F 4 KB) and of the Halnote (HB-F1XDJ, HB-F1XV 16 KB), the 16 bytes of the S1985 MSX-Engine (Sony HB-F1XD, HB-F700, National FS-4500, ...) |
+| the machine | `saves/MSX/machine/<machine>.sav` | RTC memory (screen settings, colours, title, password of the MSX2 BIOS), the 2 KB SRAM of the Matsushita switched I/O, the SRAM of the Panasonic mapper (FS-A1ST, FS-A1WX, FS-A1WSX 16 KB, FS-A1GT, NIA-2001 32 KB), of the FS-A1FM firmware (8 KB), of the National mapper (FS-4600F 4 KB), of the Halnote (HB-F1XDJ, HB-F1XV 16 KB) and of the word processors of the Toshiba HX-33 / HX-34 and Yamaha YIS-805/256 (2 KB), the 16 bytes of the S1985 MSX-Engine (Sony HB-F1XD, HB-F700, National FS-4500, ...) |
 | a ROM cartridge with SRAM or flash | `saves/MSX/rom/<CRC32 of the ROM>.sav` | the SRAM as it is (KOEI, ASCII with SRAM, Wizardry, Game Master 2 ROM, ...); the changed flash blocks (ASCII16-X, Konami Ultimate Collection, Yamanooto) |
 | a cartridge chosen in the OSD | `saves/MSX/cart/<cartridge>_<A or B>.sav` | FM-PAC (`FM_PAC_A.sav`), Game Master 2 (`GM2_A.sav`), the changed flash blocks of the MegaFlashROM SCC+ SD (`MFRSD_A.sav`) |
 
@@ -161,10 +162,11 @@ The core includes the following hardware modules:
 - `RTC` – [Ricoh RP-5C01 Real-Time Clock](https://www.msx.org/wiki/Ricoh_RP-5C01) (time from MiSTer; its memory is saved with the machine)
 - `PSG` – [AY-3-8910 / YM2149 Programmable Sound Generator](https://www.msx.org/wiki/General_Instrument_AY-3-8910)
 - `VDP` – [Video Display Processor (TMS family)](https://www.msx.org/wiki/Texas_Instruments_TMS9918), PAL or NTSC per machine definition
-- `VDP` – Yamaha [V9938](https://www.msx.org/wiki/Yamaha_V9938) / [V9958](https://www.msx.org/wiki/Yamaha_V9958), 128 KB VRAM
+- `VDP` – Yamaha [V9938](https://www.msx.org/wiki/Yamaha_V9938) / [V9958](https://www.msx.org/wiki/Yamaha_V9958), 128 KB VRAM (64 or 16 KB per machine definition)
 - `CPU` – [Z80](https://www.msx.org/wiki/Z80) at 3.58 MHz with the MSX wait state in every opcode fetch; NMOS or CMOS behaviour by the machine's [MSX-Engine](https://www.msx.org/wiki/MSX-Engine) (the T9769 also with its wait state on the VDP ports); 5.37 MHz turbo of the Panasonic FS-A1FX, FS-A1WX and FS-A1WSX, 7.16 MHz turbo of the CIEL Expert Turbo; R800 mode of the turbo R, see [Known limitations](#known-limitations)
 - `MEM_MAPPER` – MSX2 memory mapper
 - `KANJI` – [Kanji ROM](https://www.msx.org/wiki/Kanji_ROM) (levels 1 and 2; Hangul variants)
+- `KANJI12` – Kanji 12×12 font of the National FS-4600F (switched I/O)
 - `FDD` – Floppy Disk Drive emulation on raw `.DSK` images (720K, 640K, 360K, 320K; disk change supported)
 - `WD2793` – [Floppy Disk Controller](https://www.msx.org/wiki/Western_Digital_WD2793), read and write including Write Track (format); a write-protected image ignores writes; register wiring of the Philips, National, Sony, Canon, Sanyo, Toshiba and Victor floppy interfaces
 - `TC8566AF` – Toshiba floppy disk controller of the Panasonic FS-A1F and FS-A1ST, read and write
@@ -180,6 +182,9 @@ The core includes the following hardware modules:
 - `SFG05` – [Yamaha SFG-05](https://www.msx.org/wiki/Yamaha_SFG-05)
 - Matsushita switched I/O (Panasonic, National and Sanyo MSX2 / MSX2+): turbo switch, firmware switch, 2 KB firmware SRAM
 - S1985 MSX-Engine switched I/O: 16-byte backup RAM (saved with the machine), colour / pattern register
+- `RENSHA_TURBO` – Ren-Sha Turbo (auto fire) of the Panasonic, Sanyo and Sony machines that have it, speed set in the OSD
+- hardware of the built-in word processors: MSX Bunsetsu Henkan with its dictionary (National FS-4500, FS-4700F), Toshiba TCX-2001/2002 (HX-33, HX-34), Yamaha Kanji Word Processor (YIS-805/256), the last two with a 2 KB SRAM
+- firmware and modem ROM mappers of the Panasonic FS-A1FM with their 8 KB SRAM and the firmware switch (the modem itself is not emulated)
 - CIEL Expert Turbo: turbo switch
 - turbo R: `S1990` system controller (Z80/R800 and ROM/DRAM switch, firmware switch), PCM, Pause key with LEDs, system timer; see [MSX turbo R](https://www.msx.org/wiki/MSX_turbo_R)
 - [1chipMSX](https://www.msx.org/wiki/1chipMSX): IPL ROM, switched I/O ports 40-4F with the PSG / SCC / OPLL / master volumes, ESE-RAM, MegaSD with SD card (VHD), turbo 3.58 / 5.37 / 10.74 MHz
@@ -218,7 +223,7 @@ Cartridge ROMs are assigned to a mapper by the CRC32 database (`vampier.db`, bui
 
 ROM types of the database without a configuration in the core are not written into `vampier.db` (e.g. MatraCompilation, Namco, Manbow2, the Halnote cartridge). Such a ROM up to 64 KB runs as plain ROM, a bigger one stops with *Not find CRC32 in DB*. The full list with counts is in [tools/CreateCRC/report.md](tools/CreateCRC/report.md). Also not supported: MU-PACK.
 
-Machine-internal mappers (National FS-4600F, Yamaha SFG, Panasonic turbo R, the Halnote firmware mapper of the Sony HB-F1XDJ / HB-F1XV, the firmware switch of the Frael Bruc 100, memory mapper, ESE RAM) come from the machine definition and are not selectable.
+Machine-internal mappers (National FS-4600F, Yamaha SFG, Panasonic turbo R, Panasonic FS-A1FM, the Halnote firmware mapper of the Sony HB-F1XDJ / HB-F1XV, the firmware switch of the Frael Bruc 100, memory mapper, ESE RAM) come from the machine definition and are not selectable.
 
 ## Supported Expansion Cartridges
 The OSD offers the following types in **Slot1** and **Slot2**:

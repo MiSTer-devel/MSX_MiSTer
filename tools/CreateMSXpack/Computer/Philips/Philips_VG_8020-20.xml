@@ -15,7 +15,7 @@
   <primary slot="3" expander = "1" expander_wo = "0">
     <secondary slot="2">
       <block>
-        <memory pattern="2">RAM</memory>
+        <memory fill="0x00" fill_mask="0x0001">RAM</memory>
       </block>
     </secondary>
   </primary>

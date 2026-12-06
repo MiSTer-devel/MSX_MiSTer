@@ -1,7 +1,7 @@
 <?xml version="1.0" ?>
 <!-- Victor HC-95A (MSX2), converted from openMSX share/machines.
-     Not in the core: PrinterPort, MSX-RS232, copy of the FDC registers 7FF8-7FFC and of
-     the system control register 7FFDh in slot 0-1 (both are in the FDC slot 3). -->
+     Not in the core: PrinterPort, MSX-RS232 (its ROM with the system control menu is there),
+     turbo mode (HD64180) and superimpose. -->
 <msxConfig>
   <cpu>Z80</cpu>                   <!-- Z80 --> 
   <wait_count>1</wait_count>       <!-- 0 - 3 -->  
@@ -12,6 +12,15 @@
   <device mask="0xFE" port="0xB4">RTC</device>
   <device mask="0xFE" port="0xD8" ROM_SHA1="db03211b7db46899df41db2b1dfbec972109a967">KANJI</device>
   <kbd_layout>/yX/cWdlZv//ZP//cHMh////YP9hRgH///9XUCZUAv//MFUxMgQD//+AUzNRRwX//0MnNTRWBv///0I3UgcQ//8iQDZEABH//yMkQRdFEv///yD/FRP//2Ngdxb/FP//////////df///////////////////3L/dv//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////Yv//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////hIH///+Cg4b/h4X///////90//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8=</kbd_layout>
+  <!-- The FDC slot comes first: slot 0-1 refers to its registers -->
+  <primary slot="3">
+    <secondary slot="0">
+      <block start="1" count="1">  <!-- Memory Mapped FDC -->
+        <memory SHA1="a7a34671bddb48fa6c74182e2977f9129558ec32" filename="hc-95a_normal_disk.rom">ROM</memory>
+        <device style="Victor" fdd_count="2">WD2793</device>
+      </block>
+    </secondary>
+  </primary>
   <primary slot="0">
     <secondary slot="0">
       <block start="0" count="2">  <!-- MSX BIOS with BASIC ROM -->
@@ -22,20 +31,16 @@
       <block start="0" count="1">  <!-- MSX Sub ROM -->
         <memory SHA1="b8e30d604d319d511cbfbc61e5d8c38fbb9c5a33" filename="hc-95a_normal_msx2sub.rom">ROM</memory>
       </block>
+      <block start="1" count="1">  <!-- System control ROM (also RS-232C); FDC registers 7FF8-7FFD as in slot 3 -->
+        <memory SHA1="caeffdd654394726c8c0824b21af7ff51c0b1031" filename="hc-95a.rom">ROM</memory>
+        <ref to_block="1" slot="3" subslot="0">DEVICE</ref>
+      </block>
     </secondary>
     <secondary slot="2">
       <block start="0">  <!-- Main RAM -->
         <memory size="262144" pattern="1">RAM</memory>
         <mapper>MSX2_RAM</mapper>
         <device mask="0xFC" port="0xFC" size="262144">MEM_MAPPER</device>
-      </block>
-    </secondary>
-  </primary>
-  <primary slot="3">
-    <secondary slot="0">
-      <block start="1" count="1">  <!-- Memory Mapped FDC -->
-        <memory SHA1="a7a34671bddb48fa6c74182e2977f9129558ec32" filename="hc-95a_normal_disk.rom">ROM</memory>
-        <device style="Victor" fdd_count="2">WD2793</device>
       </block>
     </secondary>
   </primary>

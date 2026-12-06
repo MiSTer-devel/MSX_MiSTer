@@ -1,6 +1,6 @@
 <?xml version="1.0" ?>
 <!-- Yamaha YIS-805/256 (MSX2), converted from openMSX share/machines.
-     Not in the core: S1985, MSX-RS232, YamahaSKW01, PrinterPort. -->
+     Not in the core: S1985, MSX-RS232, PrinterPort. The SRAM is saved with the machine. -->
 <msxConfig>
   <cpu>Z80</cpu>                   <!-- Z80 --> 
   <wait_count>1</wait_count>       <!-- 0 - 3 -->  
@@ -27,8 +27,8 @@
         <memory SHA1="5d04cfc0ee49aa012068a7050c4d912f402c08a7" filename="yis805-256_IC328.rom" skip="0x4000" size="16384">ROM</memory>
         <device style="National" fdd_count="2">WD2793</device>
       </block>
-      <block start="2" count="1">  <!-- Memory Mapped FDC (mirror) -->
-        <ref to_block="1">MEMORY</ref>
+      <block start="2" count="1">  <!-- Memory Mapped FDC (registers) -->
+        <ref to_block="1">DEVICE</ref>
       </block>
     </secondary>
   </primary>
@@ -38,9 +38,17 @@
         <memory SHA1="41e056e33ee4f548f6af30257717bc40e3cf8238" filename="yis805-256_painter.rom">ROM</memory>
       </block>
     </secondary>
+    <secondary slot="1">
+      <block start="0" count="3">  <!-- Kanji Word Processor v2 (as Yamaha SKW-01): main ROM, data ROM, 2 kB SRAM -->
+        <memory SHA1="e1fbe1bdc76b0c81d5652655731fe9007cf600f6" filename="yis805-256_jwp2_main.rom">ROM</memory>
+        <memory SHA1="0247d1ea0e757255f4470e032655509172c2af21" filename="yis805-256_jwp2_data.rom">ROM</memory>
+        <mapper>SKW01</mapper>
+        <sram>2048</sram>
+      </block>
+    </secondary>
     <secondary slot="2">
       <block start="0">  <!-- Main RAM -->
-        <memory size="262144" pattern="1">RAM</memory>
+        <memory size="262144" fill="0x00" fill_mask="0x0800">RAM</memory>
         <mapper>MSX2_RAM</mapper>
         <device mask="0xFC" port="0xFC" size="262144">MEM_MAPPER</device>
       </block>

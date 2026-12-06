@@ -153,7 +153,8 @@ assign status_menumask[9:4]   = msx_config.fdd[5:0];
 assign status_menumask[10]    = nv_present == 3'd0 || !nv_hps_ok;         // no SRAM to save, or a Main that cannot
 assign status_menumask[11]    = msx_user_config.cas_audio_src == CAS_AUDIO_ADC || io_device[DEV_OCM_BOOT][0].enable;   // no CAS file (OCM: no tape)
 assign status_menumask[12]    = io_device[DEV_S1990][0].enable || io_device[DEV_MATSUSHITA][0].enable || fw_switch;   // firmware switch
-assign status_menumask[15:13] = '0;
+assign status_menumask[14:13] = '0;
+assign status_menumask[15]    = io_device[DEV_RENSHA_TURBO][0].enable;    // Ren-Sha Turbo of the machine
 
 // a machine error first; "SRAM saved" (CONF_STR info 25) after SRAM Save
 assign info_req = error != ERR_NONE || nv_saved;

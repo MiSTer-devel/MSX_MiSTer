@@ -45,7 +45,7 @@
     </secondary>
     <secondary slot="3">
       <block start="0">  <!-- Main RAM -->
-        <memory size="65536" pattern="1">RAM</memory>
+        <memory size="65536" fill="0xFF" fill_mask="0x0001">RAM</memory>
       </block>
     </secondary>
   </primary>

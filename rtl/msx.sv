@@ -328,6 +328,7 @@ msx_slots msx_slots
    .ocm_slot2_mode(ocm_slot2_mode),
    .ocm_xmr(ocm_xmr),
    .ocm_ipl_en(ocm_ipl_en),
+   .firmware_sw(msx_user_config.firmware_sw),
    .ocm_slot0_mode(ocm_slot0_mode),
    .ocm_mmc_on(ocm_mmc_on),
    .psg_echo(psg_echo),

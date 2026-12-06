@@ -26,6 +26,7 @@ module dev_psg (
     input         [24:0]   ps2_mouse,
     input                  mouse_port,      // 0 = port 1, 1 = port 2
     input                  tape_in,
+    input                  rensha,          // Ren-Sha Turbo: trigger A reads as released
     input                  psg_echo,        // Yamanooto ECHO: a cartridge PSG also on A0h-A1h
     output                 kana_led,        // port B bit 7 = 0 (Japanese machines)
     output           [7:0] data
@@ -77,7 +78,7 @@ module dev_psg (
                    (io_device[1].param[0] ? psg_ioB[1]  : '1) &
                    (io_device[2].param[0] ? psg_ioB[2]  : '1); 
 
-    assign ioA   = {tape_in, 1'b0, ioB[6] ? joyB : joyA};
+    assign ioA   = {tape_in, 1'b0, (ioB[6] ? joyB : joyA) | {1'b0, rensha, 4'd0}};
     assign kana_led = ~ioB[7];
 
     assign io_en = cpu_bus.iorq && ~cpu_bus.m1;

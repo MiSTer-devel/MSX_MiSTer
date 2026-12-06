@@ -14,7 +14,7 @@
         <memory SHA1="302afb5d8be26c758309ca3df611ae69cced2821" filename="mpc3_basic-bios1.rom">ROM</memory>
       </block>
       <block start="3" count="1">  <!-- Main RAM -->
-        <memory size="16384" pattern="1">RAM</memory>
+        <memory size="16384" fill="0xFF" fill_mask="0x0001">RAM</memory>
       </block>
     </secondary>
   </primary>

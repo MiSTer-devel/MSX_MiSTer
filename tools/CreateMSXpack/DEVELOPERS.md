@@ -27,8 +27,8 @@ CreateCRC: vampier.db (CRC32 -> FW ID)                                          
 |---|---|---|
 | `conf.json` | `conf_t` | record types (BLOCK 0, DEVICE 1, KEYBOARD_LAYOUT 2, CARTRIGE 3, END 7) |
 | `block.json` | `block_t` | block types 0-11 |
-| `device.json` | `device_t` (5 bit) | device names 0-26 (MEM_MAPPER = `DEV_MSX2_RAM`, TMS99xx = `DEV_VDP_TMS`, V99xx = `DEV_VDP_V99xx`) |
-| `mapper.json` | `mapper_typ_t` (6 bit) | mapper names 0-47 (the spellings `GENRIC_16KB`/`GENRIC_8KB` are as in the RTL) |
+| `device.json` | `device_t` (5 bit) | device names 0-28 (MEM_MAPPER = `DEV_MSX2_RAM`, TMS99xx = `DEV_VDP_TMS`, V99xx = `DEV_VDP_V99xx`) |
+| `mapper.json` | `mapper_typ_t` (6 bit) | mapper names 0-53 (the spellings `GENRIC_16KB`/`GENRIC_8KB` are as in the RTL) |
 | `cart_device.json` | `cart_typ_t` | FW IDs: 0-14 menu cartridges, 20-60 ROM mappers selected by the DB |
 | `deviceParams.json` | `io_device.param` use of each device module | named device parameters, see section 2.6 |
 
@@ -60,7 +60,7 @@ The element text is a name from `device.json`; an unknown name prints `Device '<
 | Attribute | Meaning |
 |---|---|
 | `port`, `mask` | 8 bit each. The device decodes an access when `(addr & mask) == port` |
-| named parameters | encoded through `deviceParams.json` (section 2.6): `MODE` (TMS99xx: PAL/NTSC), `VDP_ID` (V99xx: V9938/V9958), `system` (PSG: true = the machine PSG with the joystick/keyboard ports), `OCM` (PPI), `inverted` (RESET_STATUS), `turbo` and `sram` (MATSUSHITA: the 5.37 MHz turbo switch and the 2 kB SRAM are present), `hangul` and `level_2_via` (KANJI, as openMSX: `hangul="true"` 7-bit row; `level_2_via` `read` (default), `write` (FS-A1ST / GT), `interlocked_write_read` (FS-A1WX / WSX, Sanyo PHC-35J / 70FD), `only_level_1` (DAh / DBh act as D8h / D9h, mask 0xFC)). `S1985` (switched I/O FEh, port 40h mask F0h) has no parameter; every machine with `<engine>S1985</engine>` declares it |
+| named parameters | encoded through `deviceParams.json` (section 2.6): `MODE` (TMS99xx: PAL/NTSC), `VDP_ID` and `VRAM` (V99xx: V9938/V9958, video RAM 128/64/16 kB), `system` (PSG: true = the machine PSG with the joystick/keyboard ports), `OCM` (PPI), `inverted` (RESET_STATUS), `turbo` and `sram` (MATSUSHITA: the 5.37 MHz turbo switch and the 2 kB SRAM are present), `hangul` and `level_2_via` (KANJI, as openMSX: `hangul="true"` 7-bit row; `level_2_via` `read` (default), `write` (FS-A1ST / GT), `interlocked_write_read` (FS-A1WX / WSX, Sanyo PHC-35J / 70FD), `only_level_1` (DAh / DBh act as D8h / D9h, mask 0xFC)). `S1985` (switched I/O FEh, port 40h mask F0h) has no parameter; every machine with `<engine>S1985</engine>` declares it. `KANJI12` (switched I/O F7h, port 40h mask F0h, Kanji 12x12 font of the National FS-4600F in `ROM_SHA1`) has none either. `RENSHA_TURBO` (Ren-Sha Turbo auto fire, speed in the OSD) is written without `port` and `mask` |
 | `param` | raw 8-bit parameter for devices **without** an entry in `deviceParams.json` |
 | `ROM_SHA1`, `rom_skip`, `rom_size` | the device's own ROM, appended to the record (KANJI font) |
 | `shared_slot`, `shared_subslot`, `shared_block`, `shared_size` (all required together), `shared_offset` (default 0) | the device memory is a window into an existing block (1chipMSX KANJI uses the ESE-RAM block) |
@@ -91,18 +91,18 @@ Children, each at most once per block (except `<device>`, which may repeat, e.g.
 
 | Child | Attributes and content | Effect |
 |---|---|---|
-| `<memory>ROM</memory>` | `SHA1` (lowercase hex, required), `filename` (informational, printed in the "not found" message), `skip` and `size` (bytes, decimal or hex, cut a slice from the dump), `exactFilename` (path, bypasses the SHA1 lookup; supported, unused) | ROM block. Stored in the pack padded with FF to a multiple of 16 kB. Several `<memory>ROM</memory>` in one block form one ROM, one after another; each further ROM is repeated up to a multiple of 16 kB instead of the FF padding (Frael Bruc 100: BIOS 32 kB, then the firmware for the `FRAEL` mapper) |
-| `<memory>RAM</memory>` | `size` (bytes, default = pages x 16 kB), `pattern` (fill, default 1) | RAM block. 4 MB is encoded as 0. `size="8192"` in a one-page block: 8 kB in the upper half of the page, the lower half unmapped (Casio PV-7: E000-FFFF). Fill patterns: 1 = FF, 2 = 00, 3/4/5 = DRAM power-on stripes (0 = "data from DDR", do not use for RAM). Machines use 1-5 |
+| `<memory>ROM</memory>` | `SHA1` (lowercase hex, required), `filename` (informational, printed in the "not found" message), `skip` and `size` (bytes, decimal or hex, cut a slice from the dump), `exactFilename` (path, bypasses the SHA1 lookup; supported, unused), `mirror="1"` (a ROM smaller than 16 kB is repeated up to 16 kB instead of the FF padding) | ROM block. Stored in the pack padded with FF to a multiple of 16 kB; with `mirror="1"` a small ROM is seen in the whole page, as openMSX does for a ROM smaller than its `<mem>` window (Yamaha CX5MII-128: sub ROM 8 kB in 4000-7FFF). Several `<memory>ROM</memory>` in one block form one ROM, one after another; each further ROM is repeated up to a multiple of 16 kB instead of the FF padding (Frael Bruc 100: BIOS 32 kB, then the firmware for the `FRAEL` mapper) |
+| `<memory>RAM</memory>` | `size` (bytes, default = pages x 16 kB), `fill` + `fill_mask` or `pattern` (power-on content, default FF) | RAM block. 4 MB is encoded as 0. `size="8192"` in a one-page block: 8 kB in the upper half of the page, the lower half unmapped (Casio PV-7: E000-FFFF). Power-on content: the byte `fill` (default `0xFF`), inverted at the offsets where the number of set bits of (offset AND `fill_mask`) is odd; the offset counts from the start of the block and wraps at 64 kB. A mask bit n inverts the content every 2^n bytes: `fill="0x00" fill_mask="0x0080"` = 128 x 00, 128 x FF; `fill="0xFF" fill_mask="0x0001"` = FF 00 FF 00; `fill="0x00" fill_mask="0x0101"` = 00 FF, inverted every 256 bytes; `fill="0xF0" fill_mask="0x0040"` = 64 x F0, 64 x 0F. `pattern` is the older form with five fixed contents: 1 = FF, 2 = 00, 3 = FF/0102, 4 = 00/0101, 5 = 00/0080; with `fill` it is ignored |
 | `<shared_memory>` | text `ROM` = read-only, anything else read/write; `slot`, `subslot`, `block` (source), `offset`, `size` (bytes) | a window into another block's memory. The source block must already exist in the pack. `offset` and `size` are used in whole 16 kB units (truncated) |
-| `<mapper>NAME</mapper>` | name from `mapper.json`; optional `param` 0-3, `firmware_switch="1"` | MAPPER record. `firmware_switch`: the block is behind the firmware switch of the machine and reads as empty while the OSD Firmware switch is Off (Sanyo PHC-77, MSX-Write); the OSD item then appears for the machine. `param` is used by `DRAM` (which 16 kB page of the top 64 kB RAM), `MSXDOS2` (bank register: 0 6000-6FFF, 1 7FF0, 2 7FFE) and `PANASONIC` (1 = the SRAM mirrored over banks 80h-87h, FS-A1WX / WSX). A ROM block without a mapper is linear (`MAPPER_OFFSET`) in the core |
-| `<sram>SIZE</sram>` | bytes, a multiple of 1024, below 256 kB | battery SRAM of the block's mapper: Panasonic (FS-A1ST 16384, FS-A1GT 32768, FS-A1WX / WSX 16384), National (FS-4600F 4096) and Halnote (HB-F1XDJ / XV 16384). One per machine: it is the SRAM of the machine, saved with it; FFh after a pack load until its save is loaded |
+| `<mapper>NAME</mapper>` | name from `mapper.json`; optional `param` 0-3, `firmware_switch="1"` | MAPPER record. `firmware_switch`: the block is behind the firmware switch of the machine and reads as empty while the OSD Firmware switch is Off (Sanyo PHC-77, MSX-Write); the OSD item then appears for the machine. `param` is used by `DRAM` (which 16 kB page of the top 64 kB RAM), `MSXDOS2` (bank register: 0 6000-6FFF, 1 7FF0, 2 7FFE) `PANASONIC` (1 = the SRAM mirrored over banks 80h-87h, FS-A1WX / WSX) and `OFFSET` (1 = the memory only in the upper 8 kB of the page at offset 0, the lower half unmapped: Canon V-30F disk ROM at 2000h / A000h). A ROM block without a mapper is linear (`MAPPER_OFFSET`) in the core. The word processor mappers take the ROMs of their block in this order (several `<memory>`, or one cut by `skip` / `size`): `BUNSETSU` 32 kB ROM + 128 kB dictionary (pages 1-2), `TCX200X` 16 kB RS-232C ROM + 64 kB word processor ROM (pages 1-2, with `<sram>`), `SKW01` 48 kB main ROM + 32 kB data ROM (pages 0-2, with `<sram>`). The Panasonic FS-A1FM has two mappers over one firmware ROM and one 8 kB SRAM: `FSA1FM1` (slot 3-1, page 1; with the ROM and `<sram>`; it reads the firmware switch, so the OSD item appears) and `FSA1FM2` (slot 3-3, pages 0-2; the ROM through `<shared_memory>`, the SRAM through `<sram>SHARED</sram>`) |
+| `<sram>SIZE</sram>` | bytes, a multiple of 1024, below 256 kB; or `SHARED` | battery SRAM of the block's mapper: Panasonic (FS-A1ST 16384, FS-A1GT 32768, FS-A1WX / WSX 16384), National (FS-4600F 4096), Halnote (HB-F1XDJ / XV 16384), Toshiba TCX-200x (HX-33 / HX-34 2048) Yamaha SKW-01 (YIS-805/256 2048) and Panasonic FS-A1FM (8192). One per machine: it is the SRAM of the machine, saved with it; FFh after a pack load until its save is loaded. `<sram>SHARED</sram>` (SRAM record of size 0) gives the block the SRAM that an earlier block of the machine defined: the two mappers of the FS-A1FM work with one SRAM |
 | `<cart>A</cart>` | `A`/`a`/`0` or `B`/`b`/`1` | marks this block as the cartridge slot A or B (SLOT record). Normally `<block start="0">` (all 4 pages) |
 | `<device>NAME</device>` | `port` + `mask` (adds an IO_DEVICE record; mask defaults to FF if only `port` is given), named parameters or raw `param` | device bound to this block (memory-mapped device or device with a mapper): `MEM_MAPPER`, `WD2793`, `TC8566AF`, `OPM`, `YM2148`, `SCC`, ... |
-| `<ref to_block="n">DEVICE</ref>` or `MEMORY` | `to_block` 0-3 | `DEVICE`: this block also selects the device of block `n` (FDC registers visible in page 2 too). `MEMORY`: copy memory, mapper, mapper param and offset of block `n` |
+| `<ref to_block="n">DEVICE</ref>` or `MEMORY` | `to_block` 0-3; `DEVICE` also `slot`, `subslot` | `DEVICE`: this block also selects the device of block `n` (FDC registers visible in page 2 too). `MEMORY`: copy memory, mapper, mapper param and offset of block `n`. A block may have both, `MEMORY` and `DEVICE` (Canon V-30F: part of the disk ROM and the FDC registers in pages 0 and 2). Do not mirror a disk ROM into page 2 unless the machine really has it there: the BIOS finds its header at 8000h, starts the disk ROM twice and Disk BASIC reports four drives. The WD2793 interfaces of the National, Sanyo, Philips, Sony, Toshiba and Victor style show the ROM in page 1 only |
 
-`REF_*` refer to a block in the **same slot and subslot**, and the referenced block must come first.
+`REF_*` refer to a block in the **same slot and subslot**, and the referenced block must come first. `DEVICE` with `slot` (and `subslot`, default 0) refers to a block of another slot: `<ref to_block="1" slot="3" subslot="0">DEVICE</ref>` (Victor HC-90A / HC-95A: the FDC registers of slot 3 also in slot 0-1). The `<primary>` of that slot must then stand before the referring one in the XML; createComp warns otherwise.
 
-A machine has at most one `<sram>` (lookup_SRAM entry 3). The RTC memory, the 2 kB SRAM of `MATSUSHITA` and the 16 bytes of `S1985` need no `<sram>`: they live in the device. The RTC memory and the Matsushita SRAM are saved with the machine, the S1985 bytes are not. All are FFh after a pack load until the save is loaded.
+A machine has at most one `<sram>` with a size (lookup_SRAM entry 3); other blocks may use it with `<sram>SHARED</sram>`. The RTC memory, the 2 kB SRAM of `MATSUSHITA` and the 16 bytes of `S1985` need no `<sram>`: they live in the device. The RTC memory and the Matsushita SRAM are saved with the machine, the S1985 bytes are not. All are FFh after a pack load until the save is loaded.
 
 ### 2.5 FDC rules
 
@@ -127,7 +127,8 @@ For a device with an entry, each named attribute contributes bits and the result
 | | `ioRegs` ""/7FF2/7FF8 | bits 1:0 = 0/1/2 | register model |
 | | `single_sided` | bit 4 | |
 | MEM_MAPPER | `size` bytes, divided by 16384, 1..255 | number of segments; absent = 0 = 256 segments (4 MB) | `msx2_ram.sv` |
-| V99xx | `VDP_ID` V9938/V9958/UNKNOWN | values 0/2/1 | `v99.sv` |
+| V99xx | `VDP_ID` V9938/V9958/UNKNOWN | bits 4:0 = 0/2/1 | `v99.sv` |
+| | `VRAM` 128/64/16 (kB) | bits 6:5 = 0/1/2; absent = 128 | missing video RAM reads FFh and ignores writes; 16 kB is mirrored as in openMSX |
 | TMS99xx | `MODE` PAL/NTSC | 0/1 | `tms.sv` |
 | PSG | `system` | bit 0 | `psg.sv` |
 | PPI | `OCM` | bit 0 | `ppi.sv` |
@@ -153,7 +154,7 @@ Derived from `Computer/Philips/Philips_NMS_8245.xml`.
   <wait_count>1</wait_count>             <!-- M1 wait states -->
   <cpu_frequency>0</cpu_frequency>       <!-- 0=3.58 1=5.37 2=10.7 3=7.16 MHz -->
   <!-- I/O devices of the machine: decoded when (port & mask) == port -->
-  <device mask="0xFC" port="0x98" VDP_ID="V9938">V99xx</device>   <!-- MSX1: <device mask="0xFE" port="0x98" MODE="PAL">TMS99xx</device> -->
+  <device mask="0xFC" port="0x98" VDP_ID="V9938">V99xx</device>   <!-- less video RAM: VRAM="64" or VRAM="16"; MSX1: <device mask="0xFE" port="0x98" MODE="PAL">TMS99xx</device> -->
   <device mask="0xF8" port="0xA0" system="true">PSG</device>
   <device mask="0xF8" port="0xA8">PPI</device>
   <device mask="0xFE" port="0xB4">RTC</device>
@@ -199,6 +200,7 @@ Reference files for special features:
 | Feature | File |
 |---|---|
 | direct `<block>` under `<primary>` + `expander="1"` | `Computer/Philips/Philips_VG_8020-19.xml` |
+| `OFFSET` `param="1"` with a ROM slice, `MEMORY` + `DEVICE` refs in one block | `Computer/Canon/Canon_V-30F.xml` |
 | ROM slices (`skip`/`size`), `DRAM` mapper `param`, `PANASONIC`, `TURBO_R_FDC`, TC8566AF, `ROM_SHA1` KANJI, turbo R devices | `Computer/Panasonic/Panasonic_FS-A1ST.xml` |
 | `shared_memory`, `shared_*` device, `expander_init`, OCM devices, 4 MB mapper | `Computer/OCM/1chipMSX.xml` |
 | two devices in one block (OPM + YM2148) | `Computer/Yamaha/Yamaha_CX5MII_128.xml` |
@@ -313,14 +315,14 @@ The OSD item value is converted to `cart_typ_t` in `rtl/msx_config.sv`, and the 
 
 | Block type | Name | Parameters (createComp) |
 |---|---|---|
-| 0 | RAM | p0 = size/16 kB (0 = 256 = 4 MB), p1 = fill pattern, p2 bit 0 = 8 kB in the upper half of the page (p0 = 1) |
+| 0 | RAM | p0 = size/16 kB (0 = 256 = 4 MB), p1 = fill pattern 1-5, p2 bit 0 = 8 kB in the upper half of the page (p0 = 1); p2 bit 1 = generic fill: p1 = byte, p3, p4 = address mask low and high byte |
 | 1 | ROM | p0, p1 = ceil(size/16 kB) low and high byte; data follows |
 | 2 | SRAM | p0 = size/1 kB. FW pack: the SRAM of the cartridge (lookup_SRAM 1 / 2), machine pack: of the machine (3) |
 | 3 | DEVICE | p0 = device id, p1 = param; FW pack: p2 bit 0 = the device uses the block's memory (`memory="block"`) |
 | 4 | MAPPER | p0 = mapper id, p1 = (param&3)<<2, bit 5 firmware switch |
 | 5 | SLOT (cartridge) | p0 = 0 (A) / 1 (B) |
 | 6 | REF_MEM | p0 = to_block |
-| 7 | REF_DEV | p0 = to_block |
+| 7 | REF_DEV | p0 = to_block, p1 = 0x80 \| slot<<2 \| subslot for a block of another slot (0 = same slot) |
 | 8 | IO_DEVICE | p0 = port, p1 = mask, p2 = param |
 | 9 | EXPANDER | addr = slot<<6 only; p0 = wo<<1 \| enable, p1 = init value of FFFFh |
 | 10 | SHARED_MEM | p0 = slot<<4\|subslot<<2\|block, p1 = offset/16 kB, p2 = size/16 kB, p3 = ro |
@@ -343,10 +345,11 @@ The OSD item value is converted to `cart_typ_t` in `rtl/msx_config.sv`, and the 
 5. Do not mix `<block>` and `<secondary>` in one `<primary>`.
 6. SHA1 values in XML must be lowercase hex.
 7. createComp builds a pack in memory and writes it only when no ROM is missing and no exception occurred; otherwise an existing `.msx` of that machine is deleted. Missing ROMs (block `SHA1` / `exactFilename`, device `ROM_SHA1`) are collected for the whole machine, so the report lists all of them. Other errors are only warnings in the report. Test: `py -m unittest discover tests`.
-8. A machine has one `<sram>` (lookup_SRAM entry 3); a second one would replace the first.
+8. A machine has one `<sram>` with a size (lookup_SRAM entry 3); a second one would replace the first. A block that works with the same SRAM uses `<sram>SHARED</sram>` and must come after it.
 9. `expander_wo` is stored but ignored by the RTL.
 10. Run the tools from inside `tools/CreateMSXpack` (JSON tables by relative name). The ROM folder can be elsewhere: `--rom-dir` in both tools.
 11. Both extension XMLs must be edited together.
+12. **`<ref>` applies only to the first page of its block.** A block with `count` above 1 gets the reference in its first page only; write one block with `count="1"` per page.
 
 ## 7. Console messages
 

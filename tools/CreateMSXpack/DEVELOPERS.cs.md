@@ -27,8 +27,8 @@ CreateCRC: vampier.db (CRC32 -> FW ID)                                          
 |---|---|---|
 | `conf.json` | `conf_t` | typy záznamů (BLOCK 0, DEVICE 1, KEYBOARD_LAYOUT 2, CARTRIGE 3, END 7) |
 | `block.json` | `block_t` | typy bloků 0-11 |
-| `device.json` | `device_t` (5 bitů) | názvy zařízení 0-26 (MEM_MAPPER = `DEV_MSX2_RAM`, TMS99xx = `DEV_VDP_TMS`, V99xx = `DEV_VDP_V99xx`) |
-| `mapper.json` | `mapper_typ_t` (6 bitů) | názvy mapperů 0-47 (psaní `GENRIC_16KB`/`GENRIC_8KB` je shodné s RTL) |
+| `device.json` | `device_t` (5 bitů) | názvy zařízení 0-28 (MEM_MAPPER = `DEV_MSX2_RAM`, TMS99xx = `DEV_VDP_TMS`, V99xx = `DEV_VDP_V99xx`) |
+| `mapper.json` | `mapper_typ_t` (6 bitů) | názvy mapperů 0-53 (psaní `GENRIC_16KB`/`GENRIC_8KB` je shodné s RTL) |
 | `cart_device.json` | `cart_typ_t` | FW ID: 0-14 cartridge z nabídky, 20-60 mappery ROM vybírané podle DB |
 | `deviceParams.json` | použití `io_device.param` v modulu každého zařízení | pojmenované parametry zařízení, viz oddíl 2.6 |
 
@@ -60,7 +60,7 @@ Text prvku je název z `device.json`; neznámý název vypíše `Device '<x>' ne
 | Atribut | Význam |
 |---|---|
 | `port`, `mask` | každý 8 bitů. Zařízení reaguje na přístup, když `(addr & mask) == port` |
-| pojmenované parametry | kódují se přes `deviceParams.json` (oddíl 2.6): `MODE` (TMS99xx: PAL/NTSC), `VDP_ID` (V99xx: V9938/V9958), `system` (PSG: true = PSG počítače s porty pro joystick/klávesnici), `OCM` (PPI), `inverted` (RESET_STATUS), `turbo` a `sram` (MATSUSHITA: počítač má přepínač turba 5,37 MHz a 2 kB SRAM), `hangul` a `level_2_via` (KANJI, jako openMSX: `hangul="true"` 7bitový řádek; `level_2_via` `read` (výchozí), `write` (FS-A1ST / GT), `interlocked_write_read` (FS-A1WX / WSX, Sanyo PHC-35J / 70FD), `only_level_1` (DAh / DBh se chovají jako D8h / D9h, maska 0xFC)). `S1985` (přepínané I/O FEh, port 40h maska F0h) parametr nemá; uvádí ho každý počítač s `<engine>S1985</engine>` |
+| pojmenované parametry | kódují se přes `deviceParams.json` (oddíl 2.6): `MODE` (TMS99xx: PAL/NTSC), `VDP_ID` a `VRAM` (V99xx: V9938/V9958, videopaměť 128/64/16 kB), `system` (PSG: true = PSG počítače s porty pro joystick/klávesnici), `OCM` (PPI), `inverted` (RESET_STATUS), `turbo` a `sram` (MATSUSHITA: počítač má přepínač turba 5,37 MHz a 2 kB SRAM), `hangul` a `level_2_via` (KANJI, jako openMSX: `hangul="true"` 7bitový řádek; `level_2_via` `read` (výchozí), `write` (FS-A1ST / GT), `interlocked_write_read` (FS-A1WX / WSX, Sanyo PHC-35J / 70FD), `only_level_1` (DAh / DBh se chovají jako D8h / D9h, maska 0xFC)). `S1985` (přepínané I/O FEh, port 40h maska F0h) parametr nemá; uvádí ho každý počítač s `<engine>S1985</engine>`. Ani `KANJI12` (přepínané I/O F7h, port 40h maska F0h, font kanji 12x12 stroje National FS-4600F v `ROM_SHA1`) parametr nemá. `RENSHA_TURBO` (automatická střelba Ren-Sha Turbo, rychlost v OSD) se píše bez `port` a `mask` |
 | `param` | surový 8bitový parametr pro zařízení **bez** záznamu v `deviceParams.json` |
 | `ROM_SHA1`, `rom_skip`, `rom_size` | vlastní ROM zařízení, připojená k záznamu (font KANJI) |
 | `shared_slot`, `shared_subslot`, `shared_block`, `shared_size` (všechny povinné společně), `shared_offset` (výchozí 0) | paměť zařízení je okno do existujícího bloku (KANJI v 1chipMSX používá blok ESE-RAM) |
@@ -91,18 +91,18 @@ Potomci, každý nejvýše jednou na blok (kromě `<device>`, který se smí opa
 
 | Potomek | Atributy a obsah | Účinek |
 |---|---|---|
-| `<memory>ROM</memory>` | `SHA1` (malá hexadecimální písmena, povinný), `filename` (informativní, vypíše se ve zprávě „not found“), `skip` a `size` (bajty, desítkově nebo hexadecimálně, vyříznou úsek z dumpu), `exactFilename` (cesta, obchází hledání podle SHA1; podporováno, nepoužito) | blok ROM. V packu je doplněn FF na násobek 16 kB. Více `<memory>ROM</memory>` v jednom bloku tvoří jednu ROM, jednu za druhou; každá další ROM se místo doplnění FF opakuje na násobek 16 kB (Frael Bruc 100: BIOS 32 kB, za ním firmware pro mapper `FRAEL`) |
-| `<memory>RAM</memory>` | `size` (bajty, výchozí = stránky x 16 kB), `pattern` (výplň, výchozí 1) | blok RAM. 4 MB se kóduje jako 0. `size="8192"` v bloku o jedné stránce: 8 kB v horní polovině stránky, dolní polovina nezapojená (Casio PV-7: E000-FFFF). Vzory výplně: 1 = FF, 2 = 00, 3/4/5 = pruhy jako po zapnutí DRAM (0 = „data z DDR“, pro RAM nepoužívat). Počítače používají 1-5 |
+| `<memory>ROM</memory>` | `SHA1` (malá hexadecimální písmena, povinný), `filename` (informativní, vypíše se ve zprávě „not found“), `skip` a `size` (bajty, desítkově nebo hexadecimálně, vyříznou úsek z dumpu), `exactFilename` (cesta, obchází hledání podle SHA1; podporováno, nepoužito), `mirror="1"` (ROM menší než 16 kB se místo doplnění FF opakuje do 16 kB) | blok ROM. V packu je doplněn FF na násobek 16 kB; s `mirror="1"` je malá ROM vidět v celé stránce, jako to dělá openMSX u ROM menší než její okno `<mem>` (Yamaha CX5MII-128: sub ROM 8 kB ve 4000-7FFF). Více `<memory>ROM</memory>` v jednom bloku tvoří jednu ROM, jednu za druhou; každá další ROM se místo doplnění FF opakuje na násobek 16 kB (Frael Bruc 100: BIOS 32 kB, za ním firmware pro mapper `FRAEL`) |
+| `<memory>RAM</memory>` | `size` (bajty, výchozí = stránky x 16 kB), `fill` + `fill_mask` nebo `pattern` (obsah po zapnutí, výchozí FF) | blok RAM. 4 MB se kóduje jako 0. `size="8192"` v bloku o jedné stránce: 8 kB v horní polovině stránky, dolní polovina nezapojená (Casio PV-7: E000-FFFF). Obsah po zapnutí: bajt `fill` (výchozí `0xFF`), invertovaný na offsetech, kde je počet jedničkových bitů (offset AND `fill_mask`) lichý; offset se počítá od začátku bloku a přetáčí se po 64 kB. Bit n masky obrací obsah každých 2^n bajtů: `fill="0x00" fill_mask="0x0080"` = 128 x 00, 128 x FF; `fill="0xFF" fill_mask="0x0001"` = FF 00 FF 00; `fill="0x00" fill_mask="0x0101"` = 00 FF, obrácené každých 256 bajtů; `fill="0xF0" fill_mask="0x0040"` = 64 x F0, 64 x 0F. `pattern` je starší zápis s pěti pevnými obsahy: 1 = FF, 2 = 00, 3 = FF/0102, 4 = 00/0101, 5 = 00/0080; s `fill` se ignoruje |
 | `<shared_memory>` | text `ROM` = jen pro čtení, cokoli jiného čtení/zápis; `slot`, `subslot`, `block` (zdroj), `offset`, `size` (bajty) | okno do paměti jiného bloku. Zdrojový blok už musí v packu existovat. `offset` a `size` se použijí v celých 16kB jednotkách (zaokrouhleno dolů) |
-| `<mapper>NAME</mapper>` | název z `mapper.json`; volitelný `param` 0-3, `firmware_switch="1"` | záznam MAPPER. `firmware_switch`: blok je za přepínačem firmwaru stroje a při vypnuté volbě OSD Firmware switch je prázdný (Sanyo PHC-77, MSX-Write); volba se pak u stroje v OSD ukáže. `param` používá `DRAM` (která 16kB stránka horních 64 kB RAM), `MSXDOS2` (registr banky: 0 6000-6FFF, 1 7FF0, 2 7FFE) a `PANASONIC` (1 = SRAM zrcadlená přes banky 80h-87h, FS-A1WX / WSX). Blok ROM bez mapperu je v jádře lineární (`MAPPER_OFFSET`) |
-| `<sram>SIZE</sram>` | bajty, násobek 1024, pod 256 kB | SRAM s baterií mapperu bloku: Panasonic (FS-A1ST 16384, FS-A1GT 32768, FS-A1WX / WSX 16384), National (FS-4600F 4096) a Halnote (HB-F1XDJ / XV 16384). Jedna na počítač: je to SRAM počítače a ukládá se s ním; po nahrání packu má FFh, dokud se nenačte uložený stav |
+| `<mapper>NAME</mapper>` | název z `mapper.json`; volitelný `param` 0-3, `firmware_switch="1"` | záznam MAPPER. `firmware_switch`: blok je za přepínačem firmwaru stroje a při vypnuté volbě OSD Firmware switch je prázdný (Sanyo PHC-77, MSX-Write); volba se pak u stroje v OSD ukáže. `param` používá `DRAM` (která 16kB stránka horních 64 kB RAM), `MSXDOS2` (registr banky: 0 6000-6FFF, 1 7FF0, 2 7FFE) `PANASONIC` (1 = SRAM zrcadlená přes banky 80h-87h, FS-A1WX / WSX) a `OFFSET` (1 = paměť jen v horních 8 kB stránky od offsetu 0, dolní polovina nepřipojená: disk ROM Canon V-30F na 2000h / A000h). Blok ROM bez mapperu je v jádře lineární (`MAPPER_OFFSET`). Mappery textových editorů berou ROM svého bloku v tomto pořadí (více `<memory>`, nebo jedna s výřezem `skip` / `size`): `BUNSETSU` 32 kB ROM + 128 kB slovník (stránky 1-2), `TCX200X` 16 kB ROM RS-232C + 64 kB ROM textového editoru (stránky 1-2, s `<sram>`), `SKW01` 48 kB hlavní ROM + 32 kB datová ROM (stránky 0-2, s `<sram>`). Panasonic FS-A1FM má dva mappery nad jednou ROM firmwaru a jednou 8 kB SRAM: `FSA1FM1` (slot 3-1, stránka 1; s ROM a `<sram>`; čte přepínač firmwaru, takže se volba v OSD ukáže) a `FSA1FM2` (slot 3-3, stránky 0-2; ROM přes `<shared_memory>`, SRAM přes `<sram>SHARED</sram>`) |
+| `<sram>SIZE</sram>` | bajty, násobek 1024, pod 256 kB; nebo `SHARED` | SRAM s baterií mapperu bloku: Panasonic (FS-A1ST 16384, FS-A1GT 32768, FS-A1WX / WSX 16384), National (FS-4600F 4096), Halnote (HB-F1XDJ / XV 16384), Toshiba TCX-200x (HX-33 / HX-34 2048) Yamaha SKW-01 (YIS-805/256 2048) a Panasonic FS-A1FM (8192). Jedna na počítač: je to SRAM počítače a ukládá se s ním; po nahrání packu má FFh, dokud se nenačte uložený stav. `<sram>SHARED</sram>` (záznam SRAM s velikostí 0) dá bloku SRAM, kterou definoval dřívější blok počítače: oba mappery FS-A1FM pracují s jednou SRAM |
 | `<cart>A</cart>` | `A`/`a`/`0` nebo `B`/`b`/`1` | označí blok jako slot cartridge A nebo B (záznam SLOT). Obvykle `<block start="0">` (všechny 4 stránky) |
 | `<device>NAME</device>` | `port` + `mask` (přidá záznam IO_DEVICE; maska je FF, když je zadán jen `port`), pojmenované parametry nebo surový `param` | zařízení vázané na tento blok (zařízení mapované do paměti nebo zařízení s mapperem): `MEM_MAPPER`, `WD2793`, `TC8566AF`, `OPM`, `YM2148`, `SCC`, ... |
-| `<ref to_block="n">DEVICE</ref>` nebo `MEMORY` | `to_block` 0-3 | `DEVICE`: tento blok také vybírá zařízení bloku `n` (registry FDC viditelné i ve stránce 2). `MEMORY`: zkopíruje paměť, mapper, parametr mapperu a offset bloku `n` |
+| `<ref to_block="n">DEVICE</ref>` nebo `MEMORY` | `to_block` 0-3; `DEVICE` také `slot`, `subslot` | `DEVICE`: tento blok také vybírá zařízení bloku `n` (registry FDC viditelné i ve stránce 2). `MEMORY`: zkopíruje paměť, mapper, parametr mapperu a offset bloku `n`. Blok smí mít oba, `MEMORY` i `DEVICE` (Canon V-30F: část diskové ROM a registry FDC ve stránkách 0 a 2). Diskovou ROM nezrcadlete do stránky 2, pokud ji tam stroj opravdu nemá: BIOS najde její hlavičku na 8000h, spustí diskovou ROM dvakrát a Disk BASIC ohlásí čtyři jednotky. Řadiče WD2793 stylu National, Sanyo, Philips, Sony, Toshiba a Victor mají ROM jen ve stránce 1 |
 
-`REF_*` odkazují na blok ve **stejném slotu a podslotu** a odkazovaný blok musí být první.
+`REF_*` odkazují na blok ve **stejném slotu a podslotu** a odkazovaný blok musí být první. `DEVICE` se `slot` (a `subslot`, výchozí 0) odkazuje na blok jiného slotu: `<ref to_block="1" slot="3" subslot="0">DEVICE</ref>` (Victor HC-90A / HC-95A: registry FDC ze slotu 3 i ve slotu 0-1). `<primary>` toho slotu pak musí v XML stát před odkazujícím; createComp jinak vypíše varování.
 
-Počítač má nejvýše jedno `<sram>` (položka 3 lookup_SRAM). Paměť RTC, 2 kB SRAM zařízení `MATSUSHITA` a 16 bajtů `S1985` žádné `<sram>` nepotřebují, jsou v zařízení. Paměť RTC a SRAM Matsushita se ukládají s počítačem, bajty S1985 ne. Po nahrání packu mají všechny FFh, dokud se nenačte uložený stav.
+Počítač má nejvýše jedno `<sram>` s velikostí (položka 3 lookup_SRAM); další bloky ji mohou použít přes `<sram>SHARED</sram>`. Paměť RTC, 2 kB SRAM zařízení `MATSUSHITA` a 16 bajtů `S1985` žádné `<sram>` nepotřebují, jsou v zařízení. Paměť RTC a SRAM Matsushita se ukládají s počítačem, bajty S1985 ne. Po nahrání packu mají všechny FFh, dokud se nenačte uložený stav.
 
 ### 2.5 Pravidla pro FDC
 
@@ -127,7 +127,8 @@ U zařízení se záznamem každý pojmenovaný atribut přispívá bity a výsl
 | | `ioRegs` ""/7FF2/7FF8 | bity 1:0 = 0/1/2 | model registrů |
 | | `single_sided` | bit 4 | |
 | MEM_MAPPER | `size` v bajtech, děleno 16384, 1..255 | počet segmentů; chybí = 0 = 256 segmentů (4 MB) | `msx2_ram.sv` |
-| V99xx | `VDP_ID` V9938/V9958/UNKNOWN | hodnoty 0/2/1 | `v99.sv` |
+| V99xx | `VDP_ID` V9938/V9958/UNKNOWN | bity 4:0 = 0/2/1 | `v99.sv` |
+| | `VRAM` 128/64/16 (kB) | bity 6:5 = 0/1/2; chybí = 128 | chybějící videopaměť čte FFh a zápis ignoruje; 16 kB se zrcadlí jako v openMSX |
 | TMS99xx | `MODE` PAL/NTSC | 0/1 | `tms.sv` |
 | PSG | `system` | bit 0 | `psg.sv` |
 | PPI | `OCM` | bit 0 | `ppi.sv` |
@@ -153,7 +154,7 @@ Odvozeno z `Computer/Philips/Philips_NMS_8245.xml`.
   <wait_count>1</wait_count>             <!-- M1 wait states -->
   <cpu_frequency>0</cpu_frequency>       <!-- 0=3.58 1=5.37 2=10.7 3=7.16 MHz -->
   <!-- I/O devices of the machine: decoded when (port & mask) == port -->
-  <device mask="0xFC" port="0x98" VDP_ID="V9938">V99xx</device>   <!-- MSX1: <device mask="0xFE" port="0x98" MODE="PAL">TMS99xx</device> -->
+  <device mask="0xFC" port="0x98" VDP_ID="V9938">V99xx</device>   <!-- méně videopaměti: VRAM="64" nebo VRAM="16"; MSX1: <device mask="0xFE" port="0x98" MODE="PAL">TMS99xx</device> -->
   <device mask="0xF8" port="0xA0" system="true">PSG</device>
   <device mask="0xF8" port="0xA8">PPI</device>
   <device mask="0xFE" port="0xB4">RTC</device>
@@ -199,6 +200,7 @@ Referenční soubory pro zvláštní funkce:
 | Funkce | Soubor |
 |---|---|
 | přímý `<block>` pod `<primary>` + `expander="1"` | `Computer/Philips/Philips_VG_8020-19.xml` |
+| `OFFSET` `param="1"` s výřezem ROM, ref `MEMORY` + `DEVICE` v jednom bloku | `Computer/Canon/Canon_V-30F.xml` |
 | výřezy ROM (`skip`/`size`), `param` mapperu `DRAM`, `PANASONIC`, `TURBO_R_FDC`, TC8566AF, KANJI přes `ROM_SHA1`, zařízení turbo R | `Computer/Panasonic/Panasonic_FS-A1ST.xml` |
 | `shared_memory`, zařízení se `shared_*`, `expander_init`, zařízení OCM, mapper 4 MB | `Computer/OCM/1chipMSX.xml` |
 | dvě zařízení v jednom bloku (OPM + YM2148) | `Computer/Yamaha/Yamaha_CX5MII_128.xml` |
@@ -313,14 +315,14 @@ Hodnota položky OSD se převede na `cart_typ_t` v `rtl/msx_config.sv` a zavadě
 
 | Typ bloku | Název | Parametry (createComp) |
 |---|---|---|
-| 0 | RAM | p0 = velikost/16 kB (0 = 256 = 4 MB), p1 = vzor výplně, p2 bit 0 = 8 kB v horní polovině stránky (p0 = 1) |
+| 0 | RAM | p0 = velikost/16 kB (0 = 256 = 4 MB), p1 = vzor výplně 1-5, p2 bit 0 = 8 kB v horní polovině stránky (p0 = 1); p2 bit 1 = obecná výplň: p1 = bajt, p3, p4 = maska adresy, dolní a horní bajt |
 | 1 | ROM | p0, p1 = ceil(velikost/16 kB), dolní a horní bajt; následují data |
 | 2 | SRAM | p0 = velikost/1 kB. FW pack: SRAM cartridge (lookup_SRAM 1 / 2), pack počítače: SRAM počítače (3) |
 | 3 | DEVICE | p0 = id zařízení, p1 = param; FW pack: p2 bit 0 = zařízení používá paměť bloku (`memory="block"`) |
 | 4 | MAPPER | p0 = id mapperu, p1 = (param&3)<<2, bit 5 přepínač firmwaru |
 | 5 | SLOT (cartridge) | p0 = 0 (A) / 1 (B) |
 | 6 | REF_MEM | p0 = to_block |
-| 7 | REF_DEV | p0 = to_block |
+| 7 | REF_DEV | p0 = to_block, p1 = 0x80 \| slot<<2 \| subslot pro blok jiného slotu (0 = stejný slot) |
 | 8 | IO_DEVICE | p0 = port, p1 = mask, p2 = param |
 | 9 | EXPANDER | addr = pouze slot<<6; p0 = wo<<1 \| enable, p1 = počáteční hodnota FFFFh |
 | 10 | SHARED_MEM | p0 = slot<<4\|subslot<<2\|block, p1 = offset/16 kB, p2 = velikost/16 kB, p3 = ro |
@@ -343,10 +345,11 @@ Hodnota položky OSD se převede na `cart_typ_t` v `rtl/msx_config.sv` a zavadě
 5. Nemíchejte `<block>` a `<secondary>` v jednom `<primary>`.
 6. SHA1 v XML musí být malými hexadecimálními písmeny.
 7. createComp sestaví pack v paměti a zapíše ho, jen když nechybí žádná ROM a nenastala výjimka; jinak existující `.msx` toho počítače smaže. Chybějící ROM (`SHA1` / `exactFilename` bloku, `ROM_SHA1` zařízení) se sbírají za celý počítač, takže report vypíše všechny. Ostatní chyby jsou v reportu jen varování. Test: `py -m unittest discover tests`.
-8. Počítač má jedno `<sram>` (položka 3 lookup_SRAM); druhé by přepsalo první.
+8. Počítač má jedno `<sram>` s velikostí (položka 3 lookup_SRAM); druhé by přepsalo první. Blok, který pracuje se stejnou SRAM, použije `<sram>SHARED</sram>` a musí být až za ním.
 9. `expander_wo` se uloží, ale RTL ho ignoruje.
 10. Nástroje spouštějte zevnitř `tools/CreateMSXpack` (tabulky JSON podle relativního názvu). Složka s ROM může být jinde: `--rom-dir` v obou nástrojích.
 11. Obě XML rozšíření se musí upravovat společně.
+12. **`<ref>` platí jen pro první stránku svého bloku.** Blok s `count` větším než 1 dostane referenci jen v první stránce; pro každou stránku napište jeden blok s `count="1"`.
 
 ## 7. Zprávy v konzoli
 

@@ -21,6 +21,7 @@ module dev_ppi (
     input  MSX::io_device_t io_device[3],
     input  MSX::kb_memory_t kb_upload_memory,
     input            [10:0] ps2_key,
+    input                   rensha,             // Ren-Sha Turbo: the space key reads as released
     output            [7:0] data,
     output            [7:0] slot_config,
     output                  tape_motor_on,
@@ -53,7 +54,7 @@ module dev_ppi (
         .wrn(~cpu_bus.wr),
         .csn(~cs_enable),
         .porta_din(8'h0),
-        .portb_din(d_from_kb),
+        .portb_din(d_from_kb | {7'd0, rensha && ppi_out_c[3:0] == 4'd8}),
         .portc_din(8'h0),
         .porta_dout(ppi_out_a),
         .portb_dout(),

@@ -1,6 +1,6 @@
 <?xml version="1.0" ?>
 <!-- Sony HB-F1XDJ (MSX2+), converted from openMSX share/machines.
-     Not in the core: PrinterPort. The SRAM of the MSX-JE is emulated but not saved. -->
+     Not in the core: PrinterPort. The SRAM of the MSX-JE is saved with the machine. -->
 <msxConfig>
   <cpu>Z80</cpu>                   <!-- Z80 --> 
   <wait_count>1</wait_count>       <!-- 0 - 3 -->  
@@ -14,6 +14,7 @@
   <device mask="0xFE" port="0x7C">OPLL</device>                     <!-- MSX-MUSIC -->
   <device mask="0xFF" port="0xF4">RESET_STATUS</device>
   <device mask="0xFC" port="0xD8" ROM_SHA1="218d91eb6df2823c924d3774a9f455492a10aecb" level_2_via="read">KANJI</device>
+  <device>RENSHA_TURBO</device>                                 <!-- Ren-Sha Turbo (auto fire), speed in the OSD -->
   <kbd_layout>/yX/cWdlZv//ZP//cHMh////YP9hRgH///9XUCZUAv//MFUxMgQD//+AUzNRRwX//0MnNTRWBv///0I3UgcQ//8iQDZEABH//yMkQRdFEv///yD/FRP//2Ngdxb/FP//////////df///////////////////3L/dv//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////Yv//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////hIH///+Cg4b/h4X///////90//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8=</kbd_layout>
   <primary slot="0">
     <secondary slot="0">

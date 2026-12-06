@@ -3,7 +3,7 @@
   <cpu>Z80</cpu>                   <!-- Z80 --> 
   <wait_count>1</wait_count>       <!-- 0 - 3 -->  
   <cpu_frequency>0</cpu_frequency> <!-- 0-3.58, 1-5.37, 2-10.7, 3-7.16 MHz -->
-  <device mask="0xFC" port="0x98" VDP_ID="V9938">V99xx</device>
+  <device mask="0xFC" port="0x98" VDP_ID="V9938" VRAM="16">V99xx</device>
   <device mask="0xF8" port="0xA0" system="true">PSG</device>
   <device mask="0xF8" port="0xA8">PPI</device>
   <kbd_layout>/yX/cWdlZv//ZP//cHMh////YP9hRgH///9XUCZUAv//MFUxMgQD//+AUzNRRwX//0MnNTRWBv///0I3UgcQ//8iQDZEABH//yMkQRdFEv///yD/FRP//2Ngdxb/FP//////////df///////////////////3L/dv//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////Yv//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////hIH///+Cg4b/h4X///////90//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8=</kbd_layout>
@@ -13,7 +13,7 @@
         <memory SHA1="302afb5d8be26c758309ca3df611ae69cced2821" filename = "cx11_basic-bios1.rom">ROM</memory> <!-- MSX BIOS with BASIC ROM -->
       </block>
       <block start="2" count="2">
-        <memory pattern="3">RAM</memory>    <!-- "Main RAM" -->
+        <memory fill="0xFF" fill_mask="0x0001">RAM</memory>    <!-- "Main RAM" -->
       </block>
     </secondary>
   </primary>

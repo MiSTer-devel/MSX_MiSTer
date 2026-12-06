@@ -14,6 +14,7 @@
   <device mask="0xFF" port="0xF4" inverted="true">RESET_STATUS</device>
   <device mask="0xFC" port="0xD8" ROM_SHA1="84a645becec0a25d3ab7a909cde1b242699a8662" level_2_via="interlocked_write_read">KANJI</device>
   <device mask="0xF0" port="0x40">MATSUSHITA</device>               <!-- switched I/O 08h, no turbo, no SRAM -->
+  <device>RENSHA_TURBO</device>                                 <!-- Ren-Sha Turbo (auto fire), speed in the OSD -->
   <kbd_layout>/yX/cWdlZv//ZP//cHMh////YP9hRgH///9XUCZUAv//MFUxMgQD//+AUzNRRwX//0MnNTRWBv///0I3UgcQ//8iQDZEABH//yMkQRdFEv///yD/FRP//2Ngdxb/FP//////////df///////////////////3L/dv//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////Yv//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////hIH///+Cg4b/h4X///////90//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8=</kbd_layout>
   <primary slot="0">
     <secondary slot="0">
@@ -25,7 +26,7 @@
   <primary slot="3">
     <secondary slot="0">
       <block start="0">  <!-- Main RAM -->
-        <memory size="65536" pattern="1">RAM</memory>
+        <memory size="65536" fill="0x00" fill_mask="0x0001">RAM</memory>
         <mapper>MSX2_RAM</mapper>
         <device mask="0xFC" port="0xFC" size="65536">MEM_MAPPER</device>
       </block>

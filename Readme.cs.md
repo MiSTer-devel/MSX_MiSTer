@@ -11,7 +11,7 @@ Jádro (na MiSTeru `MSX`, složka `games/MSX`) není přímou syntézou konkrét
 - stroje **MSX1** (VDP řady TMS9918),
 - stroje **MSX2** (Yamaha V9938, RTC, paměťový mapper),
 - stroje **MSX2+** (Yamaha V9958 s barevnými režimy YJK a vodorovným posunem; Panasonic, Sanyo, Sony a CIEL Expert Turbo; ROM Kanji, MSX-MUSIC a turbo 5,37 / 7,16 MHz tam, kde je stroj má),
-- **MSX turbo R** Panasonic FS-A1ST a FS-A1GT (V9958, S1990, režim R800 – jeho rychlost viz [Známá omezení](#známá-omezení)),
+- **MSX turbo R** Panasonic FS-A1ST a FS-A1GT a terminál Aucnet NIA-2001 (V9958, S1990, režim R800 – jeho rychlost viz [Známá omezení](#známá-omezení)),
 - **1chipMSX** (ve stylu OCM-PLD, třída MSX2+, V9958), který zavádí BIOS z obrazu SD karty.
 
 Pro plnou funkci jádro potřebuje také **konfiguraci rozšiřujících modulů** (*FW PACK*) s dalšími ROM. Je **nezávislá na konkrétním modelu MSX** a umožňuje:
@@ -21,17 +21,17 @@ Pro plnou funkci jádro potřebuje také **konfiguraci rozšiřujících modulů
 Třetím konfiguračním souborem je **databáze ROM podle CRC32** (*DB MAPPERS*), která známým kontrolním součtům přiřazuje správný typ mapperu. Jádro tak pro každý načtený obraz ROM samo vybere vhodný mapper.
 
 ## Podporované modely MSX
-**[Podporované modely MSX](ComputersModel.cs.md)** – 232 definic strojů od 36 výrobců:
+**[Podporované modely MSX](ComputersModel.cs.md)** – 234 definic strojů od 37 výrobců:
 
 | Generace | Strojů |
 |---|---|
 | MSX1 | 135 (124 s VDP TMS99xx, 11 s V9938 a BIOSem MSX1) |
-| MSX2 | 85 |
+| MSX2 | 86 |
 | MSX2+ | 9 |
-| MSX turbo R | 2 (Panasonic FS-A1ST, FS-A1GT) |
+| MSX turbo R | 3 (Panasonic FS-A1ST, FS-A1GT, Aucnet NIA-2001) |
 | 1chipMSX / OCM (třída MSX2+) | 1 |
 
-Dva stroje z openMSX zatím podporované nejsou: Panasonic FS-A1FM potřebuje hardware, který jádro nemá, Aucnet NIA-2001 jen nemá definici; jsou vypsané na konci seznamu modelů. Obrazy ROM strojů nejsou součástí tohoto repozitáře, viz [Začínáme](#začínáme).
+Obrazy ROM strojů nejsou součástí tohoto repozitáře, viz [Začínáme](#začínáme).
 
 ## Začínáme
 Jádro potřebuje **alespoň balíček stroje** (ROM PACK). Zbytek závisí na tom, co chcete spustit. Soubory dejte na SD kartu MiSTeru do `/media/fat/games/MSX/`:
@@ -72,15 +72,15 @@ Stručně: nainstalujte **Python 3**, ROM dejte do adresáře `ROM` v `tools/Cre
 Jádro běží i **bez přídavné desky SDRAM**, ale jen v menších sestavách. Uvnitř FPGA má 256 KB paměti. Tam se ukládá nejdřív vše, co stroj potřebuje: jeho ROM, jeho RAM a pak cartridge ve slotech A a B. Teprve to, co se nevejde, jde do SDRAM.
 
 **Bez SDRAM funguje:**
-- **191 z 232 strojů**: téměř všechny MSX1 a většina MSX2 s 64 nebo 128 KB RAM (např. Philips VG 8020, NMS 8245/8250, VG 8235, Sony HB-F1, HB-F9P).
+- **191 z 234 strojů**: téměř všechny MSX1 a většina MSX2 s 64 nebo 128 KB RAM (např. Philips VG 8020, NMS 8245/8250, VG 8235, Sony HB-F1, HB-F9P).
 - Cartridge, pokud se vejdou do zbytku z 256 KB. Zbývá asi **160 KB** u běžného MSX1 (64 KB RAM) a asi **64 KB** u běžného MSX2 (128 KB RAM). Cartridge zabere velikost své ROM a k tomu svou SRAM nebo RAM: FM-PAC 72 KB, Game Master 2 136 KB, SCC+ 128 KB.
 
 **Potřebuje SDRAM:**
-- Těchto 41 strojů (ROM s kanji, 256 KB RAM a víc nebo velký vestavěný software):
+- Těchto 43 strojů (ROM s kanji, 256 KB RAM a víc nebo velký vestavěný software):
   - MSX1: National FS-4000, Sony HB-11, Al Alamiah AX230
-  - MSX2: Daewoo CPC-400S, Hitachi MB-H70, Mitsubishi ML-G30 (oba modely), National FS-4500, FS-4600F, FS-4700F, FS-5000F2, FS-5500F1, FS-5500F2, Panasonic FS-A1F, Al Alamiah AX370, Sanyo PHC-77, Sony HB-F700D/F/P/S, HB-F900, HB-G900AP, HB-T600, Victor HC-90A, HC-95A, Yamaha AX350II, AX350IIF, AX500, YIS-805/256
+  - MSX2: Daewoo CPC-400S, Hitachi MB-H70, Mitsubishi ML-G30 (oba modely), National FS-4500, FS-4600F, FS-4700F, FS-5000F2, FS-5500F1, FS-5500F2, Panasonic FS-A1F, FS-A1FM, Al Alamiah AX370, Sanyo PHC-77, Sony HB-F700D/F/P/S, HB-F900, HB-G900AP, HB-T600, Victor HC-90A, HC-95A, Yamaha AX350II, AX350IIF, AX500, YIS-805/256
   - MSX2+: Panasonic FS-A1FX, FS-A1WX, FS-A1WSX, Sanyo PHC-35J, PHC-70FD, PHC-70FD2, Sony HB-F1XDJ, HB-F1XV, CIEL Expert Turbo
-  - MSX turbo R: Panasonic FS-A1ST, FS-A1GT; a 1chipMSX
+  - MSX turbo R: Panasonic FS-A1ST, FS-A1GT, Aucnet NIA-2001; a 1chipMSX
 - MoonSound, MegaFlashROM SCC+ SD, ASCII16-X, Konami Ultimate Collection, Yamanooto, MegaRAM a MegaSCC.
 - Každá ROM cartridge větší než volné místo: většina her MegaROM na MSX2, ROM od 256 KB na jakémkoli stroji.
 
@@ -103,9 +103,10 @@ Se SDRAM stačí modul 32 MB. Největší stroj (1chipMSX) potřebuje asi 8 MB, 
 | Tape Monitor | On (výchozí) / Off: signál z pásky je slyšet ve zvuku, dokud běží motor. Na 1chipMSX se nezobrazuje. |
 | Cas File (`.CAS`) | Obraz pásky, zobrazuje se při Tape Input = File. |
 | Tape Rewind | Přetočí obraz pásky na začátek. |
-| Firmware switch | Off / On, jen u strojů, které přepínač mají: turbo R, stroje Panasonic, National a Sanyo se zařízením Matsushita (switched I/O) a stroje s vestavěným softwarem za přepínačem (Sanyo PHC-77: Off nechá slot MSX-Write prázdný). |
+| Firmware switch | Off / On, jen u strojů, které přepínač mají: turbo R, stroje Panasonic, National a Sanyo se zařízením Matsushita (switched I/O) Panasonic FS-A1FM a stroje s vestavěným softwarem za přepínačem (Sanyo PHC-77: Off nechá slot MSX-Write prázdný). |
 | R800 speed | Real (rychlost skutečného R800) / T-states (počty taktů Z80, jeden na takt 21,5 MHz) / 10.7MHz (počty taktů Z80 na 10,7 MHz). Zobrazuje se s přepínačem firmwaru, používá ho turbo R; projeví se při příštím zapnutí R800. |
 | Mouse | Port 1 (výchozí) / Port 2: joystickový port, který myš PS/2 převezme, když se pohne; joystick na tom portu ho vrátí. |
+| Ren-Sha Turbo | Off (výchozí) / 1–7: automatická střelba mezerníkem a tlačítkem A obou joystickových portů, asi 15 až 63 stisků za sekundu. Jen u strojů, které tento přepínač mají: Panasonic FS-A1FX, FS-A1WX, FS-A1WSX, FS-A1ST, FS-A1GT, Sanyo PHC-35J, PHC-70FD, Sony HB-F1II, HB-F1XD, HB-F1XDmk2, HB-F1XDJ, HB-F1XV. |
 | MIDI | **User Port**: MT32-pi (výchozí; [MT32-pi](https://github.com/dwhinham/mt32-pi) nebo jen MIDI OUT na pinu 1), MIDI In/Out (adaptér MIDI: OUT na pinu 1, IN na pinu 0), Off. Jakmile se MT32-pi najde, objeví se jeho volby: Use MT32-pi, Show Info (No / Yes: zpráva při změně jeho režimu / LCD-On / LCD-Auto: jeho displej v levém horním rohu obrazu, stále nebo 3 s po změně), výchozí Synth (Munt, FluidSynth), Munt ROM, SoundFont a Reset Hanging Notes. |
 | Video | Poměr stran, scandoubler (None, HQ2x, CRT 25/50/75 %), Vertical Crop, Scale (Normal, V-Integer, Narrower/Wider HV-Integer, HV-Integer), Border (platí pro VDP TMS i V99xx), Status LEDs (Off, On, Auto: popisky FDD, CAPS, KANA, PAUSE, TURBO a R800 dole v obraze, dokud LED svítí, v Auto jen 3 sekundy po změně některé LED). |
 | Audio | Hlasitost každého zdroje zvuku ve směsi: PSG, SCC, MSX-MUSIC, SFG (OPM), MoonSound, PCM (turbo R), DAC (Konami Synthesizer, Konami Ultimate Collection), Key click (cvakání kláves), Tape (páska). Kroky 0 dB (výchozí), −3, −6, −9, −12 dB, Off, +6, +3 dB; seznam od 0 dB klesá a přes Off přechází na zesílení. Zdroj, který stroj nemá, se neprojeví. Na 1chipMSX platí navíc hlasitosti nastavené jeho vlastním softwarem (porty 45h–46h). |
@@ -145,7 +146,7 @@ Paměti zálohované baterií a obsah flash v cartridge se ukládají na SD kart
 
 | Majitel | Soubor | Co je v něm |
 |---|---|---|
-| počítač | `saves/MSX/machine/<stroj>.sav` | paměť RTC (nastavení obrazovky, barvy, úvodní text, heslo BIOSu MSX2), 2 KB SRAM switched I/O Matsushita, SRAM mapperu Panasonic (FS-A1ST, FS-A1WX, FS-A1WSX 16 KB, FS-A1GT 32 KB), mapperu National (FS-4600F 4 KB) a Halnote (HB-F1XDJ, HB-F1XV 16 KB), 16 bajtů MSX-Engine S1985 (Sony HB-F1XD, HB-F700, National FS-4500, …) |
+| počítač | `saves/MSX/machine/<stroj>.sav` | paměť RTC (nastavení obrazovky, barvy, úvodní text, heslo BIOSu MSX2), 2 KB SRAM switched I/O Matsushita, SRAM mapperu Panasonic (FS-A1ST, FS-A1WX, FS-A1WSX 16 KB, FS-A1GT, NIA-2001 32 KB), firmwaru FS-A1FM (8 KB), mapperu National (FS-4600F 4 KB), Halnote (HB-F1XDJ, HB-F1XV 16 KB) a textových editorů Toshiba HX-33 / HX-34 a Yamaha YIS-805/256 (2 KB), 16 bajtů MSX-Engine S1985 (Sony HB-F1XD, HB-F700, National FS-4500, …) |
 | ROM cartridge se SRAM nebo flash | `saves/MSX/rom/<CRC32 ROM>.sav` | SRAM tak, jak je (KOEI, ASCII se SRAM, Wizardry, ROM Game Master 2, …); změněné bloky flash (ASCII16-X, Konami Ultimate Collection, Yamanooto) |
 | cartridge vybraná v OSD | `saves/MSX/cart/<cartridge>_<A nebo B>.sav` | FM-PAC (`FM_PAC_A.sav`), Game Master 2 (`GM2_A.sav`), změněné bloky flash MegaFlashROM SCC+ SD (`MFRSD_A.sav`) |
 
@@ -161,10 +162,11 @@ Jádro obsahuje tyto hardwarové moduly:
 - `RTC` – [hodiny reálného času Ricoh RP-5C01](https://www.msx.org/wiki/Ricoh_RP-5C01) (čas se bere z MiSTeru; paměť se ukládá se strojem)
 - `PSG` – [generátor zvuku AY-3-8910 / YM2149](https://www.msx.org/wiki/General_Instrument_AY-3-8910)
 - `VDP` – [grafický procesor řady TMS](https://www.msx.org/wiki/Texas_Instruments_TMS9918), PAL nebo NTSC podle definice stroje
-- `VDP` – Yamaha [V9938](https://www.msx.org/wiki/Yamaha_V9938) / [V9958](https://www.msx.org/wiki/Yamaha_V9958), 128 KB VRAM
+- `VDP` – Yamaha [V9938](https://www.msx.org/wiki/Yamaha_V9938) / [V9958](https://www.msx.org/wiki/Yamaha_V9958), 128 KB VRAM (64 nebo 16 KB podle definice stroje)
 - `CPU` – [Z80](https://www.msx.org/wiki/Z80) na 3,58 MHz s čekacím stavem MSX v každém výběru operačního kódu; chování NMOS nebo CMOS podle [MSX-Engine](https://www.msx.org/wiki/MSX-Engine) stroje (T9769 i s čekacím stavem na portech VDP); turbo 5,37 MHz u Panasonic FS-A1FX, FS-A1WX a FS-A1WSX, turbo 7,16 MHz u CIEL Expert Turbo; režim R800 u turbo R, viz [Známá omezení](#známá-omezení)
 - `MEM_MAPPER` – paměťový mapper MSX2
 - `KANJI` – [Kanji ROM](https://www.msx.org/wiki/Kanji_ROM) (úrovně 1 a 2; varianty pro hangul)
+- `KANJI12` – font kanji 12×12 stroje National FS-4600F (switched I/O)
 - `FDD` – emulace disketové mechaniky nad surovými obrazy `.DSK` (720K, 640K, 360K, 320K; podporována výměna disku)
 - `WD2793` – [řadič disket](https://www.msx.org/wiki/Western_Digital_WD2793), čtení i zápis včetně Write Track (formátování); obraz chráněný proti zápisu zápisy ignoruje; zapojení registrů disketových rozhraní Philips, National, Sony, Canon, Sanyo, Toshiba a Victor
 - `TC8566AF` – řadič disket Toshiba v Panasonic FS-A1F a FS-A1ST, čtení i zápis
@@ -180,6 +182,9 @@ Jádro obsahuje tyto hardwarové moduly:
 - `SFG05` – [Yamaha SFG-05](https://www.msx.org/wiki/Yamaha_SFG-05)
 - Matsushita switched I/O (MSX2 / MSX2+ Panasonic, National a Sanyo): přepínač turba, přepínač firmware, 2 KB SRAM firmwaru
 - S1985 MSX-Engine switched I/O: 16 bajtů zálohované paměti (ukládá se se strojem), registr barvy / vzoru
+- `RENSHA_TURBO` – Ren-Sha Turbo (automatická střelba) strojů Panasonic, Sanyo a Sony, které ho mají, rychlost se nastavuje v OSD
+- hardware vestavěných textových editorů: MSX Bunsetsu Henkan se slovníkem (National FS-4500, FS-4700F), Toshiba TCX-2001/2002 (HX-33, HX-34), Yamaha Kanji Word Processor (YIS-805/256), oba poslední s 2 KB SRAM
+- mappery ROM firmwaru a modemu Panasonic FS-A1FM s 8 KB SRAM a přepínačem firmwaru (samotný modem se neemuluje)
 - CIEL Expert Turbo: přepínač turba
 - turbo R: řadič systému `S1990` (přepínání Z80/R800 a ROM/DRAM, přepínač firmware), PCM, klávesa Pause s LED, systémový časovač; viz [MSX turbo R](https://www.msx.org/wiki/MSX_turbo_R)
 - [1chipMSX](https://www.msx.org/wiki/1chipMSX): IPL ROM, přepínané I/O porty 40-4F s hlasitostmi PSG / SCC / OPLL / master, ESE-RAM, MegaSD s SD kartou (VHD), turbo 3,58 / 5,37 / 10,74 MHz
@@ -218,7 +223,7 @@ ROM cartridge se k mapperu přiřazují podle databáze CRC32 (`vampier.db`, vyt
 
 Typy ROM z databáze, pro které jádro nemá konfiguraci, se do `vampier.db` nezapisují (např. MatraCompilation, Namco, Manbow2, cartridge Halnote). Taková ROM do 64 KB poběží jako obyčejná ROM, větší skončí hláškou *Not find CRC32 in DB*. Úplný seznam s počty je v [tools/CreateCRC/report.md](tools/CreateCRC/report.md). Nepodporován je také MU-PACK.
 
-Mappery uvnitř stroje (National FS-4600F, Yamaha SFG, Panasonic turbo R, firmwarový mapper Halnote u Sony HB-F1XDJ / HB-F1XV, přepínání firmwaru Frael Bruc 100, paměťový mapper, ESE RAM) vycházejí z definice stroje a nelze je volit.
+Mappery uvnitř stroje (National FS-4600F, Yamaha SFG, Panasonic turbo R, Panasonic FS-A1FM, firmwarový mapper Halnote u Sony HB-F1XDJ / HB-F1XV, přepínání firmwaru Frael Bruc 100, paměťový mapper, ESE RAM) vycházejí z definice stroje a nelze je volit.
 
 ## Podporované rozšiřující cartridge
 OSD nabízí v **Slot1** a **Slot2** tyto typy:
