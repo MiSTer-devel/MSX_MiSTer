@@ -28,6 +28,28 @@ DEVICE_ROM_XML = """<?xml version="1.0" ?>
 </msxConfig>
 """
 
+# FDC block 1 with its ROM in page 2 too: one block with both refs (MEMORY + DEVICE)
+TWO_REFS_XML = """<?xml version="1.0" ?>
+<msxConfig>
+  <device mask="0xFE" port="0x98" MODE="PAL">TMS99xx</device>
+  <primary slot="0">
+    <block start="0" count="2">
+      <memory SHA1="2f997e8a57528518c82ab3693fdae243dbbcc508" filename="cbios_main_msx1.rom">ROM</memory>
+    </block>
+  </primary>
+  <primary slot="3">
+    <block start="1" count="1">
+      <memory SHA1="9fbbe400dbaf186aeba42e170d9424b032412c42" filename="cbios_logo_msx1.rom">ROM</memory>
+      <device style="National" fdd_count="1">WD2793</device>
+    </block>
+    <block start="2" count="1">
+      <ref to_block="1">MEMORY</ref>
+      <ref to_block="1">DEVICE</ref>
+    </block>
+  </primary>
+</msxConfig>
+"""
+
 
 class CreateCompTest(unittest.TestCase):
     def setUp(self):
@@ -53,9 +75,9 @@ class CreateCompTest(unittest.TestCase):
             with open(dst, 'w') as f:
                 f.write(text)
 
-    def run_tool(self):
+    def run_tool(self, *extra):
         r = subprocess.run([sys.executable, 'createComp.py', '--xml-dir', os.path.dirname(self.xml),
-                            '--rom-dir', self.rom, '--output-dir', self.out],
+                            '--rom-dir', self.rom, '--output-dir', self.out, *extra],
                            cwd=TOOL_DIR, capture_output=True, text=True)
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
         return r.stdout
@@ -114,6 +136,15 @@ class CreateCompTest(unittest.TestCase):
         rep = self.report()
         self.assertIn('Created: 0', rep)
         self.assertIn('Not created: 2', rep)
+
+    def test_two_refs_in_block(self):
+        self.add_roms(CBIOS_ROMS)
+        self.add_xml('TwoRefs', TWO_REFS_XML)
+        out = self.run_tool('--debug')
+        self.assertTrue(os.path.isfile(self.pack('TwoRefs')), out)
+        block2 = [l for l in out.splitlines() if l.startswith('BLOCK:') and ' 3/0/2 ' in l]
+        self.assertTrue(any('REF_MEM(6)' in l for l in block2), block2)
+        self.assertTrue(any('REF_DEV(7)' in l for l in block2), block2)
 
 
 if __name__ == '__main__':
