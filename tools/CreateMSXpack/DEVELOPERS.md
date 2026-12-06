@@ -28,7 +28,7 @@ CreateCRC: vampier.db (CRC32 -> FW ID)                                          
 | `conf.json` | `conf_t` | record types (BLOCK 0, DEVICE 1, KEYBOARD_LAYOUT 2, CARTRIGE 3, END 7) |
 | `block.json` | `block_t` | block types 0-11 |
 | `device.json` | `device_t` (5 bit) | device names 0-26 (MEM_MAPPER = `DEV_MSX2_RAM`, TMS99xx = `DEV_VDP_TMS`, V99xx = `DEV_VDP_V99xx`) |
-| `mapper.json` | `mapper_typ_t` (6 bit) | mapper names 0-46 (the spellings `GENRIC_16KB`/`GENRIC_8KB` are as in the RTL) |
+| `mapper.json` | `mapper_typ_t` (6 bit) | mapper names 0-47 (the spellings `GENRIC_16KB`/`GENRIC_8KB` are as in the RTL) |
 | `cart_device.json` | `cart_typ_t` | FW IDs: 0-14 menu cartridges, 20-60 ROM mappers selected by the DB |
 | `deviceParams.json` | `io_device.param` use of each device module | named device parameters, see section 2.6 |
 
@@ -91,7 +91,7 @@ Children, each at most once per block (except `<device>`, which may repeat, e.g.
 
 | Child | Attributes and content | Effect |
 |---|---|---|
-| `<memory>ROM</memory>` | `SHA1` (lowercase hex, required), `filename` (informational, printed in the "not found" message), `skip` and `size` (bytes, decimal or hex, cut a slice from the dump), `exactFilename` (path, bypasses the SHA1 lookup; supported, unused) | ROM block. Stored in the pack padded with FF to a multiple of 16 kB |
+| `<memory>ROM</memory>` | `SHA1` (lowercase hex, required), `filename` (informational, printed in the "not found" message), `skip` and `size` (bytes, decimal or hex, cut a slice from the dump), `exactFilename` (path, bypasses the SHA1 lookup; supported, unused) | ROM block. Stored in the pack padded with FF to a multiple of 16 kB. Several `<memory>ROM</memory>` in one block form one ROM, one after another; each further ROM is repeated up to a multiple of 16 kB instead of the FF padding (Frael Bruc 100: BIOS 32 kB, then the firmware for the `FRAEL` mapper) |
 | `<memory>RAM</memory>` | `size` (bytes, default = pages x 16 kB), `pattern` (fill, default 1) | RAM block. 4 MB is encoded as 0. `size="8192"` in a one-page block: 8 kB in the upper half of the page, the lower half unmapped (Casio PV-7: E000-FFFF). Fill patterns: 1 = FF, 2 = 00, 3/4/5 = DRAM power-on stripes (0 = "data from DDR", do not use for RAM). Machines use 1-5 |
 | `<shared_memory>` | text `ROM` = read-only, anything else read/write; `slot`, `subslot`, `block` (source), `offset`, `size` (bytes) | a window into another block's memory. The source block must already exist in the pack. `offset` and `size` are used in whole 16 kB units (truncated) |
 | `<mapper>NAME</mapper>` | name from `mapper.json`; optional `param` 0-3, `firmware_switch="1"` | MAPPER record. `firmware_switch`: the block is behind the firmware switch of the machine and reads as empty while the OSD Firmware switch is Off (Sanyo PHC-77, MSX-Write); the OSD item then appears for the machine. `param` is used by `DRAM` (which 16 kB page of the top 64 kB RAM), `MSXDOS2` (bank register: 0 6000-6FFF, 1 7FF0, 2 7FFE) and `PANASONIC` (1 = the SRAM mirrored over banks 80h-87h, FS-A1WX / WSX). A ROM block without a mapper is linear (`MAPPER_OFFSET`) in the core |
@@ -109,7 +109,7 @@ A machine has at most one `<sram>` (lookup_SRAM entry 3). The RTC memory, the 2 
 - The core has **one FDC position** (and one TC8566AF). A second FDC at an occupied position raises the OSD error `FDC already in machine`.
 - **The internal FDC wins over an FDC cartridge.** If the machine has an FDC and the user selects the FDC cartridge in slot A, the loader silently repeats the load without cartridge A. This is not an error.
 - A slot cartridge FDC (`VY0010`) is possible **only in slot A** (the FW pack configures it with 1 drive). In slot B, or if the FDC position is not built, the error is `Device not in this core build`.
-- Device copy limits (`MSX::N_*` in `rtl/package.sv`, counted over the machine and both cartridges): OPLL 2, OPM 1, SCC 2, PSG 2, DAC 2, LATCH_PORT 2, MEM_MAPPER 2, RESET_STATUS 1, OPL4 1, FDC positions 1, TC8566AF 1; others 1. Exceeding a limit gives `DEVICE MISSING`.
+- Device copy limits (`MSX::N_*` in `rtl/package.sv`, counted over the machine and both cartridges): OPLL 2, OPM 1, SCC 2, PSG 2, DAC 2, LATCH_PORT 3, MEM_MAPPER 2, RESET_STATUS 1, OPL4 1, FDC positions 1, TC8566AF 1; others 1. Exceeding a limit gives `DEVICE MISSING`.
 
 ### 2.6 Device parameter encoding (`deviceParams.json`)
 

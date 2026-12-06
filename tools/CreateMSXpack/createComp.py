@@ -216,6 +216,36 @@ def add_block_type_to_file(address, typ, params, outfile, constants):
     for i in range(len(params)):
         params[i] = 0
     
+def read_rom_data(attributes, slot, subslot, files_with_sha1):
+    """
+    Reads one <memory ...>ROM</memory> (SHA1 or exactFilename, skip, size).
+
+    :return: bytes, or None when the ROM is missing.
+    """
+    filename = None
+    if 'exactFilename' in attributes:
+        filename = attributes['exactFilename']
+        if not os.path.isfile(filename):
+            missing_rom(f"ROM file not found: {filename} in slot {slot}/{subslot}", filename)
+            return None
+    elif 'SHA1' not in attributes:
+        missing_rom(f"Missing SHA1 for ROM in slot {slot}/{subslot}", f"no SHA1 in XML (slot {slot}/{subslot})")
+        return None
+    elif attributes['SHA1'] not in files_with_sha1:
+        rom_name = attributes.get('filename', '?')
+        missing_rom(f"ROM SHA1 not found: {attributes['SHA1']} (ROM name: {rom_name}) in slot {slot}/{subslot}",
+                    f"{rom_name}  SHA1 {attributes['SHA1']}")
+        return None
+    else:
+        filename = files_with_sha1[attributes['SHA1']]
+    file_size = os.path.getsize(filename)
+    if 'size' in attributes:
+        file_size = convert_to_int(attributes['size'])
+    with open(filename, 'rb') as source_file:
+        if 'skip' in attributes:
+            source_file.seek(convert_to_int(attributes['skip']))
+        return source_file.read(file_size)
+
 def create_msx_config_block(slot, subslot, blocks, outfile, files_with_sha1, constants):
     """
     Writes a block configuration to the output file, including any ROM data if applicable.
@@ -238,8 +268,35 @@ def create_msx_config_block(slot, subslot, blocks, outfile, files_with_sha1, con
 
         address = ((slot & 3) << 6) | ((subslot & 3) << 4) | ((block['block_start'] & 3) << 2) | ((block['block_count'] - 1) & 3)
         if 'memory' in block:
-            (typ, attributes) = block.pop('memory', (None, None)) 
-            if typ == 'ROM' :
+            memory = block.pop('memory', (None, None))
+            if isinstance(memory, list):
+                # several ROMs in one block, one after another (Frael Bruc 100: BIOS, then firmware)
+                (typ, attributes) = ('ROM_LIST', None)
+            else:
+                (typ, attributes) = memory
+            if typ == 'ROM_LIST' :
+                parts = []
+                for (part_typ, part_attributes) in memory:
+                    if part_typ != 'ROM':
+                        warn(f"Only ROM may be combined in one block, not {part_typ} in slot {slot}/{subslot}")
+                        parts = None
+                        break
+                    data = read_rom_data(part_attributes, slot, subslot, files_with_sha1)
+                    if data is None:
+                        parts = None
+                        break
+                    size = (len(data) + 16383) // 16384 * 16384
+                    if parts and size % len(data) == 0:
+                        data = data * (size // len(data))        # repeated like the address decoding of a small ROM
+                    parts.append(data + b'\xff' * (size - len(data)))
+                if parts:
+                    data = b''.join(parts)
+                    rom_blocks = len(data) // 16384
+                    params[0] = rom_blocks & 0xFF
+                    params[1] = rom_blocks >> 8
+                    add_block_type_to_file(address, 'ROM', params, outfile, constants)
+                    outfile.write(data)
+            elif typ == 'ROM' :
                 filename = None	
                 if 'exactFilename' in attributes:
                     filename = attributes['exactFilename']

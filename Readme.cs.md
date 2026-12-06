@@ -218,7 +218,7 @@ ROM cartridge se k mapperu přiřazují podle databáze CRC32 (`vampier.db`, vyt
 
 Typy ROM z databáze, pro které jádro nemá konfiguraci, se do `vampier.db` nezapisují (např. MatraCompilation, Namco, Manbow2, cartridge Halnote). Taková ROM do 64 KB poběží jako obyčejná ROM, větší skončí hláškou *Not find CRC32 in DB*. Úplný seznam s počty je v [tools/CreateCRC/report.md](tools/CreateCRC/report.md). Nepodporován je také MU-PACK.
 
-Mappery uvnitř stroje (National FS-4600F, Yamaha SFG, Panasonic turbo R, firmwarový mapper Halnote u Sony HB-F1XDJ / HB-F1XV, paměťový mapper, ESE RAM) vycházejí z definice stroje a nelze je volit.
+Mappery uvnitř stroje (National FS-4600F, Yamaha SFG, Panasonic turbo R, firmwarový mapper Halnote u Sony HB-F1XDJ / HB-F1XV, přepínání firmwaru Frael Bruc 100, paměťový mapper, ESE RAM) vycházejí z definice stroje a nelze je volit.
 
 ## Podporované rozšiřující cartridge
 OSD nabízí v **Slot1** a **Slot2** tyto typy:
