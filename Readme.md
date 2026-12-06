@@ -161,7 +161,7 @@ The core includes the following hardware modules:
 - `RTC` – [Ricoh RP-5C01 Real-Time Clock](https://www.msx.org/wiki/Ricoh_RP-5C01) (time from MiSTer; its memory is saved with the machine)
 - `PSG` – [AY-3-8910 / YM2149 Programmable Sound Generator](https://www.msx.org/wiki/General_Instrument_AY-3-8910)
 - `VDP` – [Video Display Processor (TMS family)](https://www.msx.org/wiki/Texas_Instruments_TMS9918), PAL or NTSC per machine definition
-- `VDP` – Yamaha [V9938](https://www.msx.org/wiki/Yamaha_V9938) / [V9958](https://www.msx.org/wiki/Yamaha_V9958), 128 KB VRAM
+- `VDP` – Yamaha [V9938](https://www.msx.org/wiki/Yamaha_V9938) / [V9958](https://www.msx.org/wiki/Yamaha_V9958), 128 KB VRAM (64 or 16 KB per machine definition)
 - `CPU` – [Z80](https://www.msx.org/wiki/Z80) at 3.58 MHz with the MSX wait state in every opcode fetch; NMOS or CMOS behaviour by the machine's [MSX-Engine](https://www.msx.org/wiki/MSX-Engine) (the T9769 also with its wait state on the VDP ports); 5.37 MHz turbo of the Panasonic FS-A1FX, FS-A1WX and FS-A1WSX, 7.16 MHz turbo of the CIEL Expert Turbo; R800 mode of the turbo R, see [Known limitations](#known-limitations)
 - `MEM_MAPPER` – MSX2 memory mapper
 - `KANJI` – [Kanji ROM](https://www.msx.org/wiki/Kanji_ROM) (levels 1 and 2; Hangul variants)

@@ -51,10 +51,23 @@ module dev_v99 (
     assign video_bus.interlace = io_device[0].enable ? interlace                       : '0;
     assign video_bus.f1     = io_device[0].enable ? f1                                 : '0;
 
-    assign vram_bus.addr    = io_device[0].enable ? vramm_addr[15:0]                   : '1;
+    // VRAM fitted (openMSX VDPVRAM): 0 = 128 kB, 1 = 64 kB, 2 = 16 kB. A missing chip reads FF
+    // and ignores writes. 64 kB: no upper bank. 16 kB: one chip mirrored; VR = 1: no upper
+    // bank, VR = 0: nothing at the addresses with bit 14.
+    wire  [1:0] vram_sz  = io_device[0].param[6:5];
+    wire        vram_16k = vram_sz == 2'd2;
+    wire        vr;
+    wire        a14_gone = vram_16k && !vr && vramm_addr[14];
+    wire        hi_gone  = vram_sz == 2'd1 || (vram_16k && vr);
+    wire        wr_lo    = vram_16k ? !a14_gone && !(vr && vramm_addr[16]) : !vramm_addr[16];
+    wire        wr_hi    = vram_sz == 2'd0 && vramm_addr[16];
+    wire  [7:0] q_lo     = a14_gone ? 8'hFF : vram_bus.q_lo;
+    wire  [7:0] q_hi     = (a14_gone || hi_gone) ? 8'hFF : vram_16k ? vram_bus.q_lo : vram_bus.q_hi;
+
+    assign vram_bus.addr    = io_device[0].enable ? {vram_16k ? 2'b00 : vramm_addr[15:14], vramm_addr[13:0]} : '1;
     assign vram_bus.data    = io_device[0].enable ? vram_data                          : '1;
-    assign vram_bus.we_lo   = io_device[0].enable ? ~vram_we & DLClk & ~vramm_addr[16] : '0;
-    assign vram_bus.we_hi   = io_device[0].enable ? ~vram_we & DLClk &  vramm_addr[16] : '0;
+    assign vram_bus.we_lo   = io_device[0].enable ? ~vram_we & DLClk & wr_lo           : '0;
+    assign vram_bus.we_hi   = io_device[0].enable ? ~vram_we & DLClk & wr_hi           : '0;
 
     assign interrupt        = io_device[0].enable ? ~interrupt_n                       : '0;
 
@@ -84,7 +97,7 @@ module dev_v99 (
         .PRAMOE_N(),
         .PRAMWE_N(vram_we),
         .PRAMADR(vramm_addr),
-        .PRAMDBI({vram_bus.q_hi, vram_bus.q_lo}),
+        .PRAMDBI({q_hi, q_lo}),
         .PRAMDBO(vram_data),
         .VDPSPEEDMODE(0), //TODO
         .CENTERYJK_R25_N(0), //TODO
@@ -104,7 +117,8 @@ module dev_v99 (
         .NTSC_PAL_TYPE('1), //TODO
         .FORCED_V_MODE('0), //TODO
         .BORDER(border),
-        .VDP_ID(io_device[0].param[4:0])
+        .VDP_ID(io_device[0].param[4:0]),
+        .VR_MODE(vr)
     );
 
 endmodule

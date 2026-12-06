@@ -161,7 +161,7 @@ Jádro obsahuje tyto hardwarové moduly:
 - `RTC` – [hodiny reálného času Ricoh RP-5C01](https://www.msx.org/wiki/Ricoh_RP-5C01) (čas se bere z MiSTeru; paměť se ukládá se strojem)
 - `PSG` – [generátor zvuku AY-3-8910 / YM2149](https://www.msx.org/wiki/General_Instrument_AY-3-8910)
 - `VDP` – [grafický procesor řady TMS](https://www.msx.org/wiki/Texas_Instruments_TMS9918), PAL nebo NTSC podle definice stroje
-- `VDP` – Yamaha [V9938](https://www.msx.org/wiki/Yamaha_V9938) / [V9958](https://www.msx.org/wiki/Yamaha_V9958), 128 KB VRAM
+- `VDP` – Yamaha [V9938](https://www.msx.org/wiki/Yamaha_V9938) / [V9958](https://www.msx.org/wiki/Yamaha_V9958), 128 KB VRAM (64 nebo 16 KB podle definice stroje)
 - `CPU` – [Z80](https://www.msx.org/wiki/Z80) na 3,58 MHz s čekacím stavem MSX v každém výběru operačního kódu; chování NMOS nebo CMOS podle [MSX-Engine](https://www.msx.org/wiki/MSX-Engine) stroje (T9769 i s čekacím stavem na portech VDP); turbo 5,37 MHz u Panasonic FS-A1FX, FS-A1WX a FS-A1WSX, turbo 7,16 MHz u CIEL Expert Turbo; režim R800 u turbo R, viz [Známá omezení](#známá-omezení)
 - `MEM_MAPPER` – paměťový mapper MSX2
 - `KANJI` – [Kanji ROM](https://www.msx.org/wiki/Kanji_ROM) (úrovně 1 a 2; varianty pro hangul)

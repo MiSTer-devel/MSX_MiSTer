@@ -96,6 +96,17 @@ RAM_FILL_XML = """<?xml version="1.0" ?>
 </msxConfig>
 """
 
+VRAM_XML = """<?xml version="1.0" ?>
+<msxConfig>
+  <device mask="0xFC" port="0x98" VDP_ID="%s"%s>V99xx</device>
+  <primary slot="0">
+    <block start="0" count="2">
+      <memory SHA1="2f997e8a57528518c82ab3693fdae243dbbcc508" filename="cbios_main_msx1.rom">ROM</memory>
+    </block>
+  </primary>
+</msxConfig>
+"""
+
 
 class CreateCompTest(unittest.TestCase):
     def setUp(self):
@@ -222,6 +233,21 @@ class CreateCompTest(unittest.TestCase):
         self.assertTrue(bytes([0, 0x43, 0, 4, 1, 0, 0, 0]) in recs)             # default: FF
         self.assertTrue(bytes([0, 0x83, 0, 4, 4, 0, 0, 0]) in recs)             # pattern 4
         self.assertTrue(bytes([0, 0xC3, 0, 4, 0xF0, 2, 0x40, 0x41]) in recs)    # byte F0, mask 4140
+
+    def test_vram_size(self):
+        self.add_roms(CBIOS_ROMS)
+        cases = {'V128': ('V9938', '', 0x00), 'V64': ('V9938', ' VRAM="64"', 0x20),
+                 'V16': ('V9938', ' VRAM="16"', 0x40), 'V58': ('V9958', ' VRAM="128"', 0x02)}
+        for name, (vdp, vram, _) in cases.items():
+            self.add_xml(name, VRAM_XML % (vdp, vram))
+        self.run_tool()
+        for name, (_, _, param) in cases.items():
+            with open(self.pack(name), 'rb') as f:
+                pack = f.read()
+            recs = [pack[i:i + 8] for i in range(8, len(pack), 8)]
+            vdp = [r for r in recs if r[2] == 0x98 and r[3] == 0xFC]
+            self.assertEqual(len(vdp), 1, name)
+            self.assertEqual(vdp[0][4], param, name)          # VDP_ID [4:0], VRAM size [6:5]
 
 
 if __name__ == '__main__':

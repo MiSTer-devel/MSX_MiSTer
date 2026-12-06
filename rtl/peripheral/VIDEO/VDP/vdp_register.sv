@@ -156,6 +156,7 @@ module VDP_REGISTER (
     output logic [7:0] REG_R7_FRAME_COL,
     output logic REG_R8_SP_OFF,
     output logic REG_R8_COL0_ON,
+    output logic REG_R8_VR,                 // VRAM type: 1 = 64K chips
     output logic REG_R9_PAL_MODE,
     output logic REG_R9_INTERLACE_MODE,
     output logic REG_R9_Y_DOTS,
@@ -425,6 +426,7 @@ module VDP_REGISTER (
             REG_R7_FRAME_COL        <= '0;
             REG_R8_SP_OFF           <= 1'b0;
             REG_R8_COL0_ON          <= 1'b0;
+            REG_R8_VR               <= 1'b0;
             REG_R9_PAL_MODE         <= FORCED_V_MODE;
             FF_R9_2PAGE_MODE        <= 1'b0;
             REG_R9_INTERLACE_MODE   <= 1'b0;
@@ -573,6 +575,7 @@ module VDP_REGISTER (
                     5'b01000: begin // #08
                         REG_R8_SP_OFF <= VDPP1DATA[1];
                         REG_R8_COL0_ON <= VDPP1DATA[5];
+                        REG_R8_VR <= VDPP1DATA[3];
                     end
                     5'b01001: begin // #09
                         REG_R9_PAL_MODE <= VDPP1DATA[1];

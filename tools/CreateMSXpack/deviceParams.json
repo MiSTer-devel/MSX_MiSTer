@@ -78,6 +78,14 @@
             "max": 2,
             "default": 0,
             "values": [0, 2, 1]
+        },
+        "VRAM": {
+            "param_type": "enum",
+            "enums": ["128", "64", "16"],
+            "min": null,
+            "max": null,
+            "default": 0,
+            "value_offset": 5
         }
     },
     "TMS99xx": {

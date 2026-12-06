@@ -67,7 +67,7 @@ Notes on the tables:
 | [V-20F](https://www.msx.org/wiki/Canon_V-20_%28FR%29) | MSX1 | French (AZERTY) adaptation of the V-20. | 64 KB RAM |
 | [V-20G](https://www.msx.org/wiki/Canon_V-20_%28EU%29) † | MSX1 | Regional variant of the European V-20 with its own BIOS dump. | 64 KB RAM |
 | [V-20S](https://www.msx.org/wiki/Canon_V-20_%28EU%29) † | MSX1 | Regional variant of the European V-20 with its own BIOS dump. | 64 KB RAM |
-| [V-25](https://www.msx.org/wiki/Canon_V-25) | MSX2 | Very basic MSX2, one of the few with only 64 KB VRAM. | 64 KB mapper, RTC |
+| [V-25](https://www.msx.org/wiki/Canon_V-25) | MSX2 | Very basic MSX2, one of the few with only 64 KB VRAM. | 64 KB mapper, 64 KB VRAM, RTC |
 | [V-30F](https://www.msx.org/wiki/Canon_V-30F) | MSX2 | Early Japanese desktop MSX2, Canon's flagship model. | 64 KB mapper, RTC, FDC + 1 drive |
 | [V-8](https://www.msx.org/wiki/Canon_V-8) | MSX1 | Very compact and minimal MSX1 without a printer port. | 16 KB RAM, one cartridge slot |
 
@@ -141,7 +141,7 @@ Notes on the tables:
 | [MB-H1](https://www.msx.org/wiki/Hitachi_MB-H1) | MSX1 | Very compact Japanese MSX1 with built-in software. | 32 KB RAM, firmware ROM |
 | [MB-H2](https://www.msx.org/wiki/Hitachi_MB-H2) | MSX1 | Compact Japanese MSX1 with a built-in data recorder (recorder not emulated). | 64 KB RAM, firmware ROM |
 | [MB-H21](https://www.msx.org/wiki/Hitachi_MB-H21) | MSX1 | Japanese MSX1 with built-in software (speed control not emulated). | 32 KB RAM, firmware ROM |
-| [MB-H3](https://www.msx.org/wiki/Hitachi_MB-H3) | MSX2 | First Hitachi MSX2, with only 64 KB VRAM (touch pad not emulated). | 64 KB RAM, RTC, firmware ROM |
+| [MB-H3](https://www.msx.org/wiki/Hitachi_MB-H3) | MSX2 | First Hitachi MSX2, with only 64 KB VRAM (touch pad not emulated). | 64 KB RAM, 64 KB VRAM, RTC, firmware ROM |
 | [MB-H50](https://www.msx.org/wiki/Hitachi_MB-H50) | MSX1 | Compact MSX1 with an external keyboard (extra LEDs not emulated). | 64 KB RAM |
 | [MB-H70](https://www.msx.org/wiki/Hitachi_MB-H70) | MSX2 | Expandable MSX2 with two disk drives, based on the Mitsubishi ML-G30 model 2. | 128 KB mapper, RTC, Kanji ROM, FDC + 2 drives, 4 cartridge slots (2 in the core) |
 
@@ -332,11 +332,11 @@ Notes on the tables:
 | [SVI-728 (DK)](https://www.msx.org/wiki/Spectravideo_SVI-728) † | MSX1 | Danish version of the SVI-728. | 64 KB RAM |
 | [SVI-728 (ES)](https://www.msx.org/wiki/Spectravideo_SVI-728) † | MSX1 | Spanish version of the SVI-728. | 64 KB RAM |
 | [SVI-728 (SE)](https://www.msx.org/wiki/Spectravideo_SVI-728) † | MSX1 | Swedish version of the SVI-728. | 64 KB RAM |
-| [SVI-738 X'PRESS](https://www.msx.org/wiki/Spectravideo_SVI-738) | MSX1 (V9938) | Complete MSX1 with a V9938, RS-232C and a single-sided drive. | V9938, 64 KB RAM, FDC + 1 single-sided drive, one cartridge slot, not emulated: RS-232C |
-| [SVI-738 X'PRESS (DE)](https://www.msx.org/wiki/Spectravideo_SVI-738) † | MSX1 (V9938) | SVI-738 for the German market. | V9938, 64 KB RAM, FDC + 1 single-sided drive, one cartridge slot, not emulated: RS-232C |
-| [SVI-738 X'PRESS (DK)](https://www.msx.org/wiki/Spectravideo_SVI-738) † | MSX1 (V9938) | SVI-738 for the Danish and Norwegian market. | V9938, 64 KB RAM, FDC + 1 single-sided drive, one cartridge slot, not emulated: RS-232C |
-| [SVI-738 X'PRESS (PL)](https://www.msx.org/wiki/Spectravideo_SVI-738) † | MSX1 (V9938) | SVI-738 for the Polish market. | V9938, 64 KB RAM, FDC + 1 single-sided drive, one cartridge slot, not emulated: RS-232C |
-| [SVI-738 X'PRESS (SE)](https://www.msx.org/wiki/Spectravideo_SVI-738) † | MSX1 (V9938) | SVI-738 for the Swedish and Finnish market. | V9938, 64 KB RAM, FDC + 1 single-sided drive, one cartridge slot, not emulated: RS-232C |
+| [SVI-738 X'PRESS](https://www.msx.org/wiki/Spectravideo_SVI-738) | MSX1 (V9938) | Complete MSX1 with a V9938, RS-232C and a single-sided drive. | V9938 (16 KB VRAM), 64 KB RAM, FDC + 1 single-sided drive, one cartridge slot, not emulated: RS-232C |
+| [SVI-738 X'PRESS (DE)](https://www.msx.org/wiki/Spectravideo_SVI-738) † | MSX1 (V9938) | SVI-738 for the German market. | V9938 (16 KB VRAM), 64 KB RAM, FDC + 1 single-sided drive, one cartridge slot, not emulated: RS-232C |
+| [SVI-738 X'PRESS (DK)](https://www.msx.org/wiki/Spectravideo_SVI-738) † | MSX1 (V9938) | SVI-738 for the Danish and Norwegian market. | V9938 (16 KB VRAM), 64 KB RAM, FDC + 1 single-sided drive, one cartridge slot, not emulated: RS-232C |
+| [SVI-738 X'PRESS (PL)](https://www.msx.org/wiki/Spectravideo_SVI-738) † | MSX1 (V9938) | SVI-738 for the Polish market. | V9938 (16 KB VRAM), 64 KB RAM, FDC + 1 single-sided drive, one cartridge slot, not emulated: RS-232C |
+| [SVI-738 X'PRESS (SE)](https://www.msx.org/wiki/Spectravideo_SVI-738) † | MSX1 (V9938) | SVI-738 for the Swedish and Finnish market. | V9938 (16 KB VRAM), 64 KB RAM, FDC + 1 single-sided drive, one cartridge slot, not emulated: RS-232C |
 
 ## Talent
 | Model | Gen | Description | Key built-in hardware |
@@ -354,7 +354,7 @@ Notes on the tables:
 | [HX-21](https://www.msx.org/wiki/Toshiba_HX-21) | MSX1 | Japanese MSX1 with a RAM disk, stereo PSG and word processor. | 64 KB RAM, Software Utility ROM |
 | [HX-22](https://www.msx.org/wiki/Toshiba_HX-22) | MSX1 | HX-21 with RS-232C. | 64 KB RAM, Software Utility ROM, not emulated: RS-232C |
 | [HX-22I](https://www.msx.org/wiki/Toshiba_HX-22I) | MSX1 | Italian MSX1 with a built-in word processor. | 64 KB RAM, Word Processor ROM, not emulated: RS-232C |
-| [HX-23](https://www.msx.org/wiki/Toshiba_HX-23) | MSX2 | Rare Japanese MSX2 with stereo PSG, 64 KB VRAM and a word processor. | 64 KB RAM, RTC, Japanese Word Processor part2 ROM |
+| [HX-23](https://www.msx.org/wiki/Toshiba_HX-23) | MSX2 | Rare Japanese MSX2 with stereo PSG, 64 KB VRAM and a word processor. | 64 KB RAM, 64 KB VRAM, RTC, Japanese Word Processor part2 ROM |
 | [HX-23F](https://www.msx.org/wiki/Toshiba_HX-23F) | MSX2 | HX-23 with RS-232C and 128 KB VRAM. | 64 KB RAM, RTC, Japanese Word Processor part2 ROM, not emulated: RS-232C |
 | [HX-32](https://www.msx.org/wiki/Toshiba_HX-32) | MSX1 | Japanese MSX1 with a RAM disk, Kanji ROM, stereo PSG and word processor. | 64 KB RAM, Kanji ROM, Software Utility ROM |
 | [HX-33](https://www.msx.org/wiki/Toshiba_HX-33) | MSX2 | Japanese MSX2 with stereo PSG and a built-in word processor. | 64 KB mapper, RTC, Kanji ROM, not emulated: RS-232C, word processor ROM (TCX-200x) |
@@ -373,14 +373,14 @@ Notes on the tables:
 | Model | Gen | Description | Key built-in hardware |
 |---|---|---|---|
 | [AX150](https://www.msx.org/wiki/Sakhr_AX-150) | MSX1 | Arabic MSX1 with built-in software. | 64 KB RAM, Arabic ROM |
-| [AX200](https://www.msx.org/wiki/Sakhr_AX-200) | MSX1 (V9938) | Arabic MSX1 with built-in software and the SFG-05 module. | V9938, 64 KB RAM, SFG-05 (OPM + YM2148 MIDI) |
+| [AX200](https://www.msx.org/wiki/Sakhr_AX-200) | MSX1 (V9938) | Arabic MSX1 with built-in software and the SFG-05 module. | V9938 (16 KB VRAM), 64 KB RAM, SFG-05 (OPM + YM2148 MIDI) |
 | [AX350II](https://www.msx.org/wiki/Sakhr_AX-350II) | MSX2 | Arabic MSX2 sold by Al Alamiah, with a disk drive and built-in software. | 128 KB mapper, RTC, FDC + 1 drive, Sakhr Word Processor, Sakhr Files fragment, Painter ROM |
 | [AX350IIF](https://www.msx.org/wiki/Sakhr_AX-350II) † | MSX2 | Arabic/French MSX2 made by Yamaha for Al Alamiah, with a drive and built-in software. | 128 KB mapper, RTC, Arabic ROM, word processor, Painter, FDC + 1 drive |
 | [AX500](https://www.msx.org/wiki/Sakhr_AX-500) | MSX2 | Arabic MSX2 sold by Al Alamiah, with 256 KB RAM, two drives and built-in software. | 256 KB mapper, RTC, FDC + 2 drives, Arabic BASIC, Arabic Word Processor, Sakhr Files ROM, 3 cartridge slots (2 in the core) |
-| [CX11](https://www.msx.org/wiki/Yamaha_CX11) | MSX1 (V9938) | Japanese music MSX1 with a V9938 and the SFG-01 FM unit. | V9938, 32 KB RAM, SFG-01 (OPM + YM2148 MIDI) |
+| [CX11](https://www.msx.org/wiki/Yamaha_CX11) | MSX1 (V9938) | Japanese music MSX1 with a V9938 and the SFG-01 FM unit. | V9938 (16 KB VRAM), 32 KB RAM, SFG-01 (OPM + YM2148 MIDI) |
 | [CX5F](https://www.msx.org/wiki/Yamaha_CX5F) | MSX1 | Japanese music computer with the built-in SFG-01. | 32 KB RAM, SFG-01 (OPM + YM2148 MIDI) |
 | [CX5M](https://www.msx.org/wiki/Yamaha_CX5M) | MSX1 | International synthesizer MSX1 with the built-in SFG-01. | 32 KB RAM, SFG-01 (OPM + YM2148 MIDI) |
-| [CX5MII](https://www.msx.org/wiki/Yamaha_CX5MII) | MSX1 (V9938) | CX5M successor: MSX1 with a V9938 and the SFG-05. | V9938, 64 KB mapper, SFG-05 (OPM + YM2148 MIDI), 80-column sub ROM, FM Voicing Program II |
+| [CX5MII](https://www.msx.org/wiki/Yamaha_CX5MII) | MSX1 (V9938) | CX5M successor: MSX1 with a V9938 and the SFG-05. | V9938 (16 KB VRAM), 64 KB mapper, SFG-05 (OPM + YM2148 MIDI), 80-column sub ROM, FM Voicing Program II |
 | [CX5MII/128](https://www.msx.org/wiki/Yamaha_CX5MII) † | MSX1 (V9938) | CX5MII with 128 KB RAM. | V9938, 128 KB mapper, SFG-05, sub ROM, FM Voicing Program II |
 | [CX5MU](https://www.msx.org/wiki/Yamaha_CX5M) † | MSX1 | US version of the CX5M with its own BIOS. | 32 KB RAM, SFG-01 (OPM + YM2148 MIDI) |
 | [CX7/128](https://www.msx.org/wiki/Yamaha_CX7/128) | MSX2 | Music computer like the CX7M/128, but without the SFG-05. | 128 KB mapper, RTC, 3 cartridge slots (2 in the core) |
@@ -388,9 +388,9 @@ Notes on the tables:
 | [SX-100](https://www.msx.org/wiki/Yamaha_SX-100) | MSX1 | Game-oriented MSX1 with 32 KB RAM. | 32 KB RAM, one cartridge slot |
 | [YIS-503](https://www.msx.org/wiki/Yamaha_YIS-503) | MSX1 | Like the CX5F, but without the sound module. | 32 KB RAM, 3 cartridge slots (2 in the core) |
 | [YIS-503F](https://www.msx.org/wiki/Yamaha_YIS-503F) | MSX1 | European MSX1 like the CX5M, but without the SFG module. | 32 KB RAM, 3 cartridge slots (2 in the core) |
-| [YIS-503II](https://www.msx.org/wiki/Yamaha_YIS-503II) | MSX1 (V9938) | Japanese MSX1 with a V9938. | V9938, 64 KB RAM |
+| [YIS-503II](https://www.msx.org/wiki/Yamaha_YIS-503II) | MSX1 (V9938) | Japanese MSX1 with a V9938. | V9938 (16 KB VRAM), 64 KB RAM |
 | [YIS-503IIIR](https://www.msx.org/wiki/Yamaha_YIS-503IIIR) | MSX2 | Soviet classroom MSX2 (student station); network module not emulated. | 128 KB mapper, RTC, CP/M ROM |
-| [YIS-503IIR](https://www.msx.org/wiki/Yamaha_YIS-503IIR) | MSX1 (V9938) | Soviet school version of the YIS-503II; network module not emulated. | V9938, 64 KB RAM |
+| [YIS-503IIR](https://www.msx.org/wiki/Yamaha_YIS-503IIR) | MSX1 (V9938) | Soviet school version of the YIS-503II; network module not emulated. | V9938 (16 KB VRAM), 64 KB RAM |
 | [YIS-604/128](https://www.msx.org/wiki/Yamaha_YIS-604/128) | MSX2 | Home computer identical to the CX7M/128. | 128 KB mapper, RTC |
 | [YIS-805/128R2](https://www.msx.org/wiki/Yamaha_YIS-805/128R2) | MSX2 | Soviet classroom MSX2 (teacher station) with The Painter; network module not emulated. | 128 KB mapper, RTC, FDC + 2 drives, Painter ROM |
 | [YIS-805/256](https://www.msx.org/wiki/Yamaha_YIS-805) † | MSX2 | Japanese MSX2 with 256 KB RAM, The Painter and a word processor (not emulated). | 256 KB mapper, RTC, Kanji ROM, FDC + 2 drives, The Painter ROM, 3 cartridge slots (2 in the core), not emulated: RS-232C, word processor ROM (SKW-01) |

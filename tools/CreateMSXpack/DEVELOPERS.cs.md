@@ -60,7 +60,7 @@ Text prvku je název z `device.json`; neznámý název vypíše `Device '<x>' ne
 | Atribut | Význam |
 |---|---|
 | `port`, `mask` | každý 8 bitů. Zařízení reaguje na přístup, když `(addr & mask) == port` |
-| pojmenované parametry | kódují se přes `deviceParams.json` (oddíl 2.6): `MODE` (TMS99xx: PAL/NTSC), `VDP_ID` (V99xx: V9938/V9958), `system` (PSG: true = PSG počítače s porty pro joystick/klávesnici), `OCM` (PPI), `inverted` (RESET_STATUS), `turbo` a `sram` (MATSUSHITA: počítač má přepínač turba 5,37 MHz a 2 kB SRAM), `hangul` a `level_2_via` (KANJI, jako openMSX: `hangul="true"` 7bitový řádek; `level_2_via` `read` (výchozí), `write` (FS-A1ST / GT), `interlocked_write_read` (FS-A1WX / WSX, Sanyo PHC-35J / 70FD), `only_level_1` (DAh / DBh se chovají jako D8h / D9h, maska 0xFC)). `S1985` (přepínané I/O FEh, port 40h maska F0h) parametr nemá; uvádí ho každý počítač s `<engine>S1985</engine>` |
+| pojmenované parametry | kódují se přes `deviceParams.json` (oddíl 2.6): `MODE` (TMS99xx: PAL/NTSC), `VDP_ID` a `VRAM` (V99xx: V9938/V9958, videopaměť 128/64/16 kB), `system` (PSG: true = PSG počítače s porty pro joystick/klávesnici), `OCM` (PPI), `inverted` (RESET_STATUS), `turbo` a `sram` (MATSUSHITA: počítač má přepínač turba 5,37 MHz a 2 kB SRAM), `hangul` a `level_2_via` (KANJI, jako openMSX: `hangul="true"` 7bitový řádek; `level_2_via` `read` (výchozí), `write` (FS-A1ST / GT), `interlocked_write_read` (FS-A1WX / WSX, Sanyo PHC-35J / 70FD), `only_level_1` (DAh / DBh se chovají jako D8h / D9h, maska 0xFC)). `S1985` (přepínané I/O FEh, port 40h maska F0h) parametr nemá; uvádí ho každý počítač s `<engine>S1985</engine>` |
 | `param` | surový 8bitový parametr pro zařízení **bez** záznamu v `deviceParams.json` |
 | `ROM_SHA1`, `rom_skip`, `rom_size` | vlastní ROM zařízení, připojená k záznamu (font KANJI) |
 | `shared_slot`, `shared_subslot`, `shared_block`, `shared_size` (všechny povinné společně), `shared_offset` (výchozí 0) | paměť zařízení je okno do existujícího bloku (KANJI v 1chipMSX používá blok ESE-RAM) |
@@ -127,7 +127,8 @@ U zařízení se záznamem každý pojmenovaný atribut přispívá bity a výsl
 | | `ioRegs` ""/7FF2/7FF8 | bity 1:0 = 0/1/2 | model registrů |
 | | `single_sided` | bit 4 | |
 | MEM_MAPPER | `size` v bajtech, děleno 16384, 1..255 | počet segmentů; chybí = 0 = 256 segmentů (4 MB) | `msx2_ram.sv` |
-| V99xx | `VDP_ID` V9938/V9958/UNKNOWN | hodnoty 0/2/1 | `v99.sv` |
+| V99xx | `VDP_ID` V9938/V9958/UNKNOWN | bity 4:0 = 0/2/1 | `v99.sv` |
+| | `VRAM` 128/64/16 (kB) | bity 6:5 = 0/1/2; chybí = 128 | chybějící videopaměť čte FFh a zápis ignoruje; 16 kB se zrcadlí jako v openMSX |
 | TMS99xx | `MODE` PAL/NTSC | 0/1 | `tms.sv` |
 | PSG | `system` | bit 0 | `psg.sv` |
 | PPI | `OCM` | bit 0 | `ppi.sv` |
@@ -153,7 +154,7 @@ Odvozeno z `Computer/Philips/Philips_NMS_8245.xml`.
   <wait_count>1</wait_count>             <!-- M1 wait states -->
   <cpu_frequency>0</cpu_frequency>       <!-- 0=3.58 1=5.37 2=10.7 3=7.16 MHz -->
   <!-- I/O devices of the machine: decoded when (port & mask) == port -->
-  <device mask="0xFC" port="0x98" VDP_ID="V9938">V99xx</device>   <!-- MSX1: <device mask="0xFE" port="0x98" MODE="PAL">TMS99xx</device> -->
+  <device mask="0xFC" port="0x98" VDP_ID="V9938">V99xx</device>   <!-- méně videopaměti: VRAM="64" nebo VRAM="16"; MSX1: <device mask="0xFE" port="0x98" MODE="PAL">TMS99xx</device> -->
   <device mask="0xF8" port="0xA0" system="true">PSG</device>
   <device mask="0xF8" port="0xA8">PPI</device>
   <device mask="0xFE" port="0xB4">RTC</device>

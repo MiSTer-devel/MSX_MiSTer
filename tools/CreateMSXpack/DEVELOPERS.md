@@ -60,7 +60,7 @@ The element text is a name from `device.json`; an unknown name prints `Device '<
 | Attribute | Meaning |
 |---|---|
 | `port`, `mask` | 8 bit each. The device decodes an access when `(addr & mask) == port` |
-| named parameters | encoded through `deviceParams.json` (section 2.6): `MODE` (TMS99xx: PAL/NTSC), `VDP_ID` (V99xx: V9938/V9958), `system` (PSG: true = the machine PSG with the joystick/keyboard ports), `OCM` (PPI), `inverted` (RESET_STATUS), `turbo` and `sram` (MATSUSHITA: the 5.37 MHz turbo switch and the 2 kB SRAM are present), `hangul` and `level_2_via` (KANJI, as openMSX: `hangul="true"` 7-bit row; `level_2_via` `read` (default), `write` (FS-A1ST / GT), `interlocked_write_read` (FS-A1WX / WSX, Sanyo PHC-35J / 70FD), `only_level_1` (DAh / DBh act as D8h / D9h, mask 0xFC)). `S1985` (switched I/O FEh, port 40h mask F0h) has no parameter; every machine with `<engine>S1985</engine>` declares it |
+| named parameters | encoded through `deviceParams.json` (section 2.6): `MODE` (TMS99xx: PAL/NTSC), `VDP_ID` and `VRAM` (V99xx: V9938/V9958, video RAM 128/64/16 kB), `system` (PSG: true = the machine PSG with the joystick/keyboard ports), `OCM` (PPI), `inverted` (RESET_STATUS), `turbo` and `sram` (MATSUSHITA: the 5.37 MHz turbo switch and the 2 kB SRAM are present), `hangul` and `level_2_via` (KANJI, as openMSX: `hangul="true"` 7-bit row; `level_2_via` `read` (default), `write` (FS-A1ST / GT), `interlocked_write_read` (FS-A1WX / WSX, Sanyo PHC-35J / 70FD), `only_level_1` (DAh / DBh act as D8h / D9h, mask 0xFC)). `S1985` (switched I/O FEh, port 40h mask F0h) has no parameter; every machine with `<engine>S1985</engine>` declares it |
 | `param` | raw 8-bit parameter for devices **without** an entry in `deviceParams.json` |
 | `ROM_SHA1`, `rom_skip`, `rom_size` | the device's own ROM, appended to the record (KANJI font) |
 | `shared_slot`, `shared_subslot`, `shared_block`, `shared_size` (all required together), `shared_offset` (default 0) | the device memory is a window into an existing block (1chipMSX KANJI uses the ESE-RAM block) |
@@ -127,7 +127,8 @@ For a device with an entry, each named attribute contributes bits and the result
 | | `ioRegs` ""/7FF2/7FF8 | bits 1:0 = 0/1/2 | register model |
 | | `single_sided` | bit 4 | |
 | MEM_MAPPER | `size` bytes, divided by 16384, 1..255 | number of segments; absent = 0 = 256 segments (4 MB) | `msx2_ram.sv` |
-| V99xx | `VDP_ID` V9938/V9958/UNKNOWN | values 0/2/1 | `v99.sv` |
+| V99xx | `VDP_ID` V9938/V9958/UNKNOWN | bits 4:0 = 0/2/1 | `v99.sv` |
+| | `VRAM` 128/64/16 (kB) | bits 6:5 = 0/1/2; absent = 128 | missing video RAM reads FFh and ignores writes; 16 kB is mirrored as in openMSX |
 | TMS99xx | `MODE` PAL/NTSC | 0/1 | `tms.sv` |
 | PSG | `system` | bit 0 | `psg.sv` |
 | PPI | `OCM` | bit 0 | `ppi.sv` |
@@ -153,7 +154,7 @@ Derived from `Computer/Philips/Philips_NMS_8245.xml`.
   <wait_count>1</wait_count>             <!-- M1 wait states -->
   <cpu_frequency>0</cpu_frequency>       <!-- 0=3.58 1=5.37 2=10.7 3=7.16 MHz -->
   <!-- I/O devices of the machine: decoded when (port & mask) == port -->
-  <device mask="0xFC" port="0x98" VDP_ID="V9938">V99xx</device>   <!-- MSX1: <device mask="0xFE" port="0x98" MODE="PAL">TMS99xx</device> -->
+  <device mask="0xFC" port="0x98" VDP_ID="V9938">V99xx</device>   <!-- less video RAM: VRAM="64" or VRAM="16"; MSX1: <device mask="0xFE" port="0x98" MODE="PAL">TMS99xx</device> -->
   <device mask="0xF8" port="0xA0" system="true">PSG</device>
   <device mask="0xF8" port="0xA8">PPI</device>
   <device mask="0xFE" port="0xB4">RTC</device>
