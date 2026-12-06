@@ -258,9 +258,8 @@ openMSX also keeps a written track in its own cache until the head moves. Until 
 deleted data mark and a non-standard track format show even on a DSK image. This is why the
 tests check only after the head came back.
 
-**National, 7FC0h–7FFFh (W21):** here openMSX shows ROM, because its controller registers
-are only in 7F80h–7FBFh. The core shows the WD2793 registers. The National disk ROM has FFh
-in this area.
+**National, 7FC0h–7FFFh (W21):** here openMSX and the core show ROM, because the controller
+registers are only in 7F80h–7FBFh. The National disk ROM has FFh in this area.
 
 **TC8566AF:** on the FS-A1F and the FS-A1GT with a 720K image, seven tests fail in openMSX:
 

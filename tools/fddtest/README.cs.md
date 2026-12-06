@@ -228,8 +228,8 @@ openMSX také drží stopu po zápisu ve vlastní mezipaměti, dokud hlava neodj
 smazaných dat a nestandardní formát jsou do té doby vidět i na obrazu DSK. Proto testy ověřují
 až po návratu hlavy.
 
-**National, 7FC0h–7FFFh (W21):** openMSX tu ukazuje ROM (registry řadiče jen v 7F80h–7FBFh),
-jádro registry WD2793. Disk ROM National má v této oblasti FFh.
+**National, 7FC0h–7FFFh (W21):** openMSX i jádro tu ukazují ROM (registry řadiče jsou jen
+v 7F80h–7FBFh). Disk ROM National má v této oblasti FFh.
 
 **TC8566AF:** na FS-A1F i FS-A1GT s obrazem 720K selže v openMSX sedm testů:
 

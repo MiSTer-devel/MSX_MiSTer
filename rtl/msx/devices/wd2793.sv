@@ -44,7 +44,7 @@ logic area_device;
 always_comb begin
    case (model)
       PHILIPS, SONY, SANYO: area_device = area_8;
-      NATIONAL:             area_device = cpu_bus.addr[13:7] == 7'h7F;
+      NATIONAL:             area_device = cpu_bus.addr[13:6] == 8'hFE;   // x780h-x7BFh (openMSX: address & 3FC7h)
       CANON:                area_device = area_8 && a <= 3'd4;
       VICTOR:               area_device = area_8 && a <= 3'd5;
       TOSHIBA:              area_device = cpu_bus.addr[13:3] == 11'h7FE;

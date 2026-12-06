@@ -109,6 +109,16 @@ initial begin
     irq_on(16'h7FB8);
     mem_rd(16'h7FBC, d, o); check("National: IRQ bit 7", o && d[7]);
     irq_off(16'h7FB8);
+    // openMSX NationalFDC: address & 3FC7h, registers x780-x787 mirrored up to x7BF, x7C0-x7FF is ROM
+    wd_regs("National mirror 7F80", 16'h7F80);
+    wd_regs("National mirror in page 2", 16'hBFA8);
+    mem_rd(16'h7FC1, d, o); check("National: 7FC1 is not a register", !o);
+    mem_rd(16'h7FF9, d, o); check("National: 7FF9 is not a register", !o);
+    mem_rd(16'h7FFC, d, o); check("National: 7FFC is not a register", !o);
+    mem_rd(16'h7F79, d, o); check("National: 7F79 is not a register", !o);
+    mem_wr(16'h7FFC, 8'b1110); check("National: write 7FFC ignored", drv_a() && !FDD_bus.SIDEn);
+    mem_wr(16'h7FF9, 8'h12);
+    mem_rd(16'h7FB9, d, o); check("National: write 7FF9 ignored", o && d == 8'h35);
 
     // ------------------------------------------------------------ Canon (V-30F)
     do_reset(3'd3);
