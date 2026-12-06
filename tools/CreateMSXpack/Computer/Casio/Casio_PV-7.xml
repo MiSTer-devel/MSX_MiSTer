@@ -16,15 +16,10 @@
       <memory SHA1="302afb5d8be26c758309ca3df611ae69cced2821" filename = "pv-7_basic-bios1.rom">ROM</memory>
     </block>
   </primary>
-  <!-- Location of external slots at the end of the XML definition -->
+  <!-- Location of the external slot at the end of the XML definition -->
   <primary slot="1">
     <block>
       <cart>A</cart>
-    </block>
-  </primary>
-  <primary slot="2">
-    <block>
-      <cart>B</cart>
     </block>
   </primary>
 </msxConfig>
