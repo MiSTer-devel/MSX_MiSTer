@@ -5,13 +5,16 @@
 # Usage: wsl.exe -- bash rtl/tb/run_fdc_pages.sh <pack dir>
 #   pack dir: python createComp.py --output-dir <dir> (Manufacturer/Machine.msx)
 #   rom/dev/none/high: page masks (bit 0 = page 0), see fdc_pages_tb.sv
+#   OLD=<git rev>: memory_upload.sv of that revision
 set -e
 DIR=$(realpath "$1")
 cd "$(dirname "$0")"
 OUT=$(mktemp -d)
+MU=../memory_upload.sv
+if [ -n "$OLD" ]; then git -C .. show "$OLD:rtl/memory_upload.sv" > "$OUT/memory_upload.sv"; MU="$OUT/memory_upload.sv"; fi
 verilator --binary --timing -O3 -Wno-fatal -Wno-lint -Wno-style \
     --top-module fdc_pages_tb -Mdir "$OUT" \
-    ../package.sv ../memory_upload.sv ../peripheral/ddram.sv ../lib/crc32.sv fdc_pages_tb.sv \
+    ../package.sv "$MU" ../peripheral/ddram.sv ../lib/crc32.sv fdc_pages_tb.sv \
     > "$OUT/build.log" 2>&1 || { cat "$OUT/build.log"; exit 1; }
 grep -E '%Error' "$OUT/build.log" || true
 fail=0
@@ -54,6 +57,9 @@ Pioneer/Pioneer_UC-V102              3 0 +rom=13 +dev=15
 Sanyo/Sanyo_MPC-25FD                 3 1 +rom=13 +dev=15
 # Canon: 2000-7FFF and A000-BFFF, the upper 8 KB of the ROM in pages 0 and 2
 Canon/Canon_V-30F                    3 1 +own=1 +high=5 +rom=4 +romref=0 +dev=7
+# Victor: registers 7FF8-7FFD also in slot 0-1 (system control ROM)
+Victor/Victor_HC-90A                 3 0 +rom=2 +dev=2 +xdev=5
+Victor/Victor_HC-95A                 3 0 +rom=2 +dev=2 +xdev=5
 # unchanged: rom_visibility 4000-7FFF / TC8566AF
 Philips/Philips_NMS_8245             3 3 +dev=6 +none=4
 Philips/Philips_NMS_8250             3 3 +dev=15 +none=13

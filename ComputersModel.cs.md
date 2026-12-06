@@ -366,8 +366,8 @@ Poznámky k tabulkám:
 |---|---|---|---|
 | [HC-7](https://www.msx.org/wiki/Victor_HC-7) | MSX1 | První MSX1 firmy Victor, s vestavěným softwarem (superimpose se neemuluje). | 64 KB RAM, ROM firmware |
 | [HC-80](https://www.msx.org/wiki/Victor_HC-80) | MSX2 | Japonský MSX2 s vestavěným softwarem. | 64 KB RAM, RTC, ROM firmware |
-| [HC-90A](https://www.msx.org/wiki/Victor_HC-90) † | MSX2 | Špičkový japonský MSX2 s disketovou mechanikou, RS-232C a softwarem pro řízení systému (superimpose a turbo se neemulují). | mapper 256 KB, RTC, Kanji ROM, FDC + 1 mechanika, jeden slot pro cartridge, chybí: RS-232C |
-| [HC-95A](https://www.msx.org/wiki/Victor_HC-95) † | MSX2 | Jako HC-90A, se dvěma mechanikami a V9958. | V9958, mapper 256 KB, RTC, Kanji ROM, FDC + 2 mechaniky, jeden slot pro cartridge, chybí: RS-232C |
+| [HC-90A](https://www.msx.org/wiki/Victor_HC-90) † | MSX2 | Špičkový japonský MSX2 s disketovou mechanikou, RS-232C a softwarem pro řízení systému (superimpose a turbo se neemulují). | mapper 256 KB, RTC, Kanji ROM, FDC + 1 mechanika, nabídka System Control (ESC při startu), jeden slot pro cartridge, chybí: RS-232C |
+| [HC-95A](https://www.msx.org/wiki/Victor_HC-95) † | MSX2 | Jako HC-90A, se dvěma mechanikami a V9958. | V9958, mapper 256 KB, RTC, Kanji ROM, FDC + 2 mechaniky, nabídka System Control (ESC při startu), jeden slot pro cartridge, chybí: RS-232C |
 
 ## Yamaha
 | Model | Gen. | Popis | Klíčový vestavěný hardware |

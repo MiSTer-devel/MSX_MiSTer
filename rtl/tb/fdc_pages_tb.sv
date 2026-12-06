@@ -4,7 +4,9 @@
 // +slot=<s> +sub=<ss>: the FDC block; +rom=<mask>: pages with the same ROM view as page +romref
 // (default 1); +dev=<mask>: pages with the FDC device of page 1; +own=<mask>: pages with their own
 // memory (not checked against +romref, only mapper != NONE); +high=<mask>: pages showing their
-// memory only in the upper 8 KB (OFFSET mapper_param[0]); +none=<mask>: pages without memory.
+// memory only in the upper 8 KB (OFFSET mapper_param[0]); +none=<mask>: pages without memory;
+// +xdev=<slot*16 + subslot*4 + page>: a block of another slot with its own memory and the FDC
+// device of page 1 (Victor HC-90A / HC-95A: registers also in slot 0-1).
 // Run: wsl.exe -- bash rtl/tb/run_fdc_pages.sh  (packs and expectations in the script)
 module fdc_pages_tb;
 localparam int unsigned FW_BASE = MSX::DDR3_FW_PACK;
@@ -129,7 +131,7 @@ endfunction
 initial begin
     string pack_name;
     int fd, c;
-    int unsigned s, ss, rom, dev, own, romref, high, none;
+    int unsigned s, ss, rom, dev, own, romref, high, none, xdev;
     MSX::block_t b, r, d1;
 
     if (!$value$plusargs("pack=%s", pack_name)) begin
@@ -179,6 +181,13 @@ initial begin
         end
         if (dev[p] && (b.device_ref !== d1.device_ref || d1.device_ref == '0)) begin
             errors++; $display("FAIL page %0d: not the FDC device of page 1 (dev_ref %0d)", p, d1.device_ref);
+        end
+    end
+    if ($value$plusargs("xdev=%d", xdev)) begin
+        b = slot_layout[6'(xdev)];
+        $display("%0d-%0d p%0d: mapper=%0d ref_ram=%0d dev_ref=%0d", xdev[5:4], xdev[3:2], xdev[1:0], b.mapper, b.ref_ram, b.device_ref);
+        if (b.device_ref !== d1.device_ref || d1.device_ref == '0 || b.mapper == MAPPER_NONE || b.ref_ram === d1.ref_ram) begin
+            errors++; $display("FAIL block %0d-%0d page %0d: not its own memory with the FDC device (dev_ref %0d)", xdev[5:4], xdev[3:2], xdev[1:0], d1.device_ref);
         end
     end
     if (errors == 0) $display("PASS %s", pack_name);

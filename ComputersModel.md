@@ -366,8 +366,8 @@ Notes on the tables:
 |---|---|---|---|
 | [HC-7](https://www.msx.org/wiki/Victor_HC-7) | MSX1 | First Victor MSX1, with built-in software (superimpose not emulated). | 64 KB RAM, firmware ROM |
 | [HC-80](https://www.msx.org/wiki/Victor_HC-80) | MSX2 | Japanese MSX2 with built-in software. | 64 KB RAM, RTC, firmware ROM |
-| [HC-90A](https://www.msx.org/wiki/Victor_HC-90) † | MSX2 | High-end Japanese MSX2 with a disk drive, RS-232C and system control software (superimpose and turbo not emulated). | 256 KB mapper, RTC, Kanji ROM, FDC + 1 drive, one cartridge slot, not emulated: RS-232C |
-| [HC-95A](https://www.msx.org/wiki/Victor_HC-95) † | MSX2 | Like the HC-90A, with two disk drives and a V9958. | V9958, 256 KB mapper, RTC, Kanji ROM, FDC + 2 drives, one cartridge slot, not emulated: RS-232C |
+| [HC-90A](https://www.msx.org/wiki/Victor_HC-90) † | MSX2 | High-end Japanese MSX2 with a disk drive, RS-232C and system control software (superimpose and turbo not emulated). | 256 KB mapper, RTC, Kanji ROM, FDC + 1 drive, system control menu (ESC at boot), one cartridge slot, not emulated: RS-232C |
+| [HC-95A](https://www.msx.org/wiki/Victor_HC-95) † | MSX2 | Like the HC-90A, with two disk drives and a V9958. | V9958, 256 KB mapper, RTC, Kanji ROM, FDC + 2 drives, system control menu (ESC at boot), one cartridge slot, not emulated: RS-232C |
 
 ## Yamaha
 | Model | Gen | Description | Key built-in hardware |

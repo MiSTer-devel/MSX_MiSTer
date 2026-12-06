@@ -98,9 +98,9 @@ Potomci, každý nejvýše jednou na blok (kromě `<device>`, který se smí opa
 | `<sram>SIZE</sram>` | bajty, násobek 1024, pod 256 kB | SRAM s baterií mapperu bloku: Panasonic (FS-A1ST 16384, FS-A1GT 32768, FS-A1WX / WSX 16384), National (FS-4600F 4096) a Halnote (HB-F1XDJ / XV 16384). Jedna na počítač: je to SRAM počítače a ukládá se s ním; po nahrání packu má FFh, dokud se nenačte uložený stav |
 | `<cart>A</cart>` | `A`/`a`/`0` nebo `B`/`b`/`1` | označí blok jako slot cartridge A nebo B (záznam SLOT). Obvykle `<block start="0">` (všechny 4 stránky) |
 | `<device>NAME</device>` | `port` + `mask` (přidá záznam IO_DEVICE; maska je FF, když je zadán jen `port`), pojmenované parametry nebo surový `param` | zařízení vázané na tento blok (zařízení mapované do paměti nebo zařízení s mapperem): `MEM_MAPPER`, `WD2793`, `TC8566AF`, `OPM`, `YM2148`, `SCC`, ... |
-| `<ref to_block="n">DEVICE</ref>` nebo `MEMORY` | `to_block` 0-3 | `DEVICE`: tento blok také vybírá zařízení bloku `n` (registry FDC viditelné i ve stránce 2). `MEMORY`: zkopíruje paměť, mapper, parametr mapperu a offset bloku `n`. Blok smí mít oba, `MEMORY` i `DEVICE`: disk ROM i registry FDC zrcadlené v jiné stránce (styl National, Sony bez `rom_visibility`) |
+| `<ref to_block="n">DEVICE</ref>` nebo `MEMORY` | `to_block` 0-3; `DEVICE` také `slot`, `subslot` | `DEVICE`: tento blok také vybírá zařízení bloku `n` (registry FDC viditelné i ve stránce 2). `MEMORY`: zkopíruje paměť, mapper, parametr mapperu a offset bloku `n`. Blok smí mít oba, `MEMORY` i `DEVICE`: disk ROM i registry FDC zrcadlené v jiné stránce (styl National, Sony bez `rom_visibility`) |
 
-`REF_*` odkazují na blok ve **stejném slotu a podslotu** a odkazovaný blok musí být první.
+`REF_*` odkazují na blok ve **stejném slotu a podslotu** a odkazovaný blok musí být první. `DEVICE` se `slot` (a `subslot`, výchozí 0) odkazuje na blok jiného slotu: `<ref to_block="1" slot="3" subslot="0">DEVICE</ref>` (Victor HC-90A / HC-95A: registry FDC ze slotu 3 i ve slotu 0-1). `<primary>` toho slotu pak musí v XML stát před odkazujícím; createComp jinak vypíše varování.
 
 Počítač má nejvýše jedno `<sram>` (položka 3 lookup_SRAM). Paměť RTC, 2 kB SRAM zařízení `MATSUSHITA` a 16 bajtů `S1985` žádné `<sram>` nepotřebují, jsou v zařízení. Paměť RTC a SRAM Matsushita se ukládají s počítačem, bajty S1985 ne. Po nahrání packu mají všechny FFh, dokud se nenačte uložený stav.
 
@@ -322,7 +322,7 @@ Hodnota položky OSD se převede na `cart_typ_t` v `rtl/msx_config.sv` a zavadě
 | 4 | MAPPER | p0 = id mapperu, p1 = (param&3)<<2, bit 5 přepínač firmwaru |
 | 5 | SLOT (cartridge) | p0 = 0 (A) / 1 (B) |
 | 6 | REF_MEM | p0 = to_block |
-| 7 | REF_DEV | p0 = to_block |
+| 7 | REF_DEV | p0 = to_block, p1 = 0x80 \| slot<<2 \| subslot pro blok jiného slotu (0 = stejný slot) |
 | 8 | IO_DEVICE | p0 = port, p1 = mask, p2 = param |
 | 9 | EXPANDER | addr = pouze slot<<6; p0 = wo<<1 \| enable, p1 = počáteční hodnota FFFFh |
 | 10 | SHARED_MEM | p0 = slot<<4\|subslot<<2\|block, p1 = offset/16 kB, p2 = velikost/16 kB, p3 = ro |

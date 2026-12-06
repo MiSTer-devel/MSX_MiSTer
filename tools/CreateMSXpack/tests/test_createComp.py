@@ -107,6 +107,28 @@ VRAM_XML = """<?xml version="1.0" ?>
 </msxConfig>
 """
 
+XREF_FDC = """  <primary slot="3">
+    <block start="1" count="1">
+      <memory SHA1="2f997e8a57528518c82ab3693fdae243dbbcc508" filename="cbios_main_msx1.rom" size="16384">ROM</memory>
+      <device style="Victor" fdd_count="1">WD2793</device>
+    </block>
+  </primary>
+"""
+XREF_SYS = """  <primary slot="0">
+    <secondary slot="1">
+      <block start="1" count="1">
+        <memory SHA1="2f997e8a57528518c82ab3693fdae243dbbcc508" filename="cbios_main_msx1.rom" size="16384">ROM</memory>
+        <ref to_block="1" slot="3" subslot="0">DEVICE</ref>
+      </block>
+    </secondary>
+  </primary>
+"""
+XREF_XML = """<?xml version="1.0" ?>
+<msxConfig>
+  <device mask="0xFE" port="0x98" MODE="PAL">TMS99xx</device>
+%s%s</msxConfig>
+"""
+
 
 class CreateCompTest(unittest.TestCase):
     def setUp(self):
@@ -233,6 +255,19 @@ class CreateCompTest(unittest.TestCase):
         self.assertTrue(bytes([0, 0x43, 0, 4, 1, 0, 0, 0]) in recs)             # default: FF
         self.assertTrue(bytes([0, 0x83, 0, 4, 4, 0, 0, 0]) in recs)             # pattern 4
         self.assertTrue(bytes([0, 0xC3, 0, 4, 0xF0, 2, 0x40, 0x41]) in recs)    # byte F0, mask 4140
+
+    def test_device_ref_other_slot(self):
+        self.add_roms(CBIOS_ROMS)
+        self.add_xml('Xref', XREF_XML % (XREF_FDC, XREF_SYS))
+        self.add_xml('XrefLate', XREF_XML % (XREF_SYS, XREF_FDC))
+        self.run_tool()
+        with open(self.pack('Xref'), 'rb') as f:
+            pack = f.read()
+        recs = [pack[i:i + 8] for i in range(8, len(pack), 8)]
+        self.assertTrue(bytes([0, 0x14, 7, 1, 0x8C, 0, 0, 0]) in recs)       # REF_DEV: block 1 of slot 3-0
+        rep = self.report()
+        self.assertEqual(rep.count('which is not defined before it'), 1, rep)
+        self.assertIn('XrefLate', rep)
 
     def test_vram_size(self):
         self.add_roms(CBIOS_ROMS)

@@ -28,6 +28,8 @@ REPORT_NAME = 'createComp_report.txt'
 
 # Problems of the pack being built; a missing ROM means the pack is not written
 pack_log = {'missing': [], 'warnings': []}
+# (slot, subslot, page) of the blocks with a device, in the order of the pack being built
+dev_blocks = []
 
 def warn(msg):
     print(msg)
@@ -468,6 +470,7 @@ def create_msx_config_block(slot, subslot, blocks, outfile, files_with_sha1, con
                     device_param = get_device_param(constants, typ, attributes)
 
                     params[0] = constants['device'][typ]
+                    dev_blocks.append((slot, subslot, block['block_start'] & 3))
                     params[1] = device_param
 
                     add_block_type_to_file(address, "DEVICE", params, outfile, constants)
@@ -496,6 +499,12 @@ def create_msx_config_block(slot, subslot, blocks, outfile, files_with_sha1, con
                     value = convert_to_int(attributes["to_block"])
                     if value is not None:
                         params[0] = value & 3
+                        if "slot" in attributes:      # device of a block in another slot (it must come first)
+                            ref_slot = convert_to_int(attributes["slot"])
+                            ref_subslot = convert_to_int(attributes.get("subslot", "0"))
+                            params[1] = 0x80 | (ref_slot & 3) << 2 | (ref_subslot & 3)
+                            if (ref_slot, ref_subslot, value & 3) not in dev_blocks:
+                                warn(f"Error: reference in slot {slot}/{subslot} to a device in {ref_slot}/{ref_subslot} block {value & 3}, which is not defined before it")
                         add_block_type_to_file(address, "REF_DEV", params, outfile, constants)
                     else :
                         warn(f"Error: reference type '{typ}' value to_block is not integger in slot {slot}/{subslot}") 
@@ -667,6 +676,7 @@ def create_msx_config(config, file_name, path, files_with_sha1, constants, outpt
     """
     file_path = os.path.join(outpt_dir, path, file_name + '.msx')
     outfile = io.BytesIO()
+    dev_blocks.clear()
 
     try:
         create_msx_config_header(config, outfile)

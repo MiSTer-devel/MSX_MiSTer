@@ -247,7 +247,8 @@ module memory_upload
     lay_t lay_q0, lay_q1, lay_qs;
     ram_t ram_q, ram_qs, ram_qm;
     assign lay_q0 = lay_t'(lay_fsm0[lay_ra0]);
-    assign lay_q1 = lay_t'(lay_fsm1[{slot, subslot, conf[3][1:0]}]);
+    // REF_DEV / REF_MEM source: block conf[3] of this slot, or of the slot / subslot in conf[4] (bit 7)
+    assign lay_q1 = lay_t'(lay_fsm1[{conf[4][7] ? conf[4][3:0] : {slot, subslot}, conf[3][1:0]}]);
     assign ram_q  = ram_t'(ram_fsm[lay_q0.ref_ram]);
 
     // msx_slots read port

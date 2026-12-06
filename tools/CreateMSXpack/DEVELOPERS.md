@@ -98,9 +98,9 @@ Children, each at most once per block (except `<device>`, which may repeat, e.g.
 | `<sram>SIZE</sram>` | bytes, a multiple of 1024, below 256 kB | battery SRAM of the block's mapper: Panasonic (FS-A1ST 16384, FS-A1GT 32768, FS-A1WX / WSX 16384), National (FS-4600F 4096) and Halnote (HB-F1XDJ / XV 16384). One per machine: it is the SRAM of the machine, saved with it; FFh after a pack load until its save is loaded |
 | `<cart>A</cart>` | `A`/`a`/`0` or `B`/`b`/`1` | marks this block as the cartridge slot A or B (SLOT record). Normally `<block start="0">` (all 4 pages) |
 | `<device>NAME</device>` | `port` + `mask` (adds an IO_DEVICE record; mask defaults to FF if only `port` is given), named parameters or raw `param` | device bound to this block (memory-mapped device or device with a mapper): `MEM_MAPPER`, `WD2793`, `TC8566AF`, `OPM`, `YM2148`, `SCC`, ... |
-| `<ref to_block="n">DEVICE</ref>` or `MEMORY` | `to_block` 0-3 | `DEVICE`: this block also selects the device of block `n` (FDC registers visible in page 2 too). `MEMORY`: copy memory, mapper, mapper param and offset of block `n`. A block may have both, `MEMORY` and `DEVICE`: the disk ROM and the FDC registers mirrored in another page (National style, Sony without `rom_visibility`) |
+| `<ref to_block="n">DEVICE</ref>` or `MEMORY` | `to_block` 0-3; `DEVICE` also `slot`, `subslot` | `DEVICE`: this block also selects the device of block `n` (FDC registers visible in page 2 too). `MEMORY`: copy memory, mapper, mapper param and offset of block `n`. A block may have both, `MEMORY` and `DEVICE`: the disk ROM and the FDC registers mirrored in another page (National style, Sony without `rom_visibility`) |
 
-`REF_*` refer to a block in the **same slot and subslot**, and the referenced block must come first.
+`REF_*` refer to a block in the **same slot and subslot**, and the referenced block must come first. `DEVICE` with `slot` (and `subslot`, default 0) refers to a block of another slot: `<ref to_block="1" slot="3" subslot="0">DEVICE</ref>` (Victor HC-90A / HC-95A: the FDC registers of slot 3 also in slot 0-1). The `<primary>` of that slot must then stand before the referring one in the XML; createComp warns otherwise.
 
 A machine has at most one `<sram>` (lookup_SRAM entry 3). The RTC memory, the 2 kB SRAM of `MATSUSHITA` and the 16 bytes of `S1985` need no `<sram>`: they live in the device. The RTC memory and the Matsushita SRAM are saved with the machine, the S1985 bytes are not. All are FFh after a pack load until the save is loaded.
 
@@ -322,7 +322,7 @@ The OSD item value is converted to `cart_typ_t` in `rtl/msx_config.sv`, and the 
 | 4 | MAPPER | p0 = mapper id, p1 = (param&3)<<2, bit 5 firmware switch |
 | 5 | SLOT (cartridge) | p0 = 0 (A) / 1 (B) |
 | 6 | REF_MEM | p0 = to_block |
-| 7 | REF_DEV | p0 = to_block |
+| 7 | REF_DEV | p0 = to_block, p1 = 0x80 \| slot<<2 \| subslot for a block of another slot (0 = same slot) |
 | 8 | IO_DEVICE | p0 = port, p1 = mask, p2 = param |
 | 9 | EXPANDER | addr = slot<<6 only; p0 = wo<<1 \| enable, p1 = init value of FFFFh |
 | 10 | SHARED_MEM | p0 = slot<<4\|subslot<<2\|block, p1 = offset/16 kB, p2 = size/16 kB, p3 = ro |
