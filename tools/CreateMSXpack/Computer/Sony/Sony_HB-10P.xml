@@ -9,17 +9,20 @@
   <device mask="0xF8" port="0xA0" system="true">PSG</device>
   <device mask="0xF8" port="0xA8">PPI</device>
   <kbd_layout>/yX/cWdlZv//ZP//cHMh////YP9hRgH///9XUCZUAv//MFUxMgQD//+AUzNRRwX//0MnNTRWBv///0I3UgcQ//8iQDZEABH//yMkQRdFEv///yD/FRP//2Ngdxb/FP//////////df///////////////////3L/dv//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////Yv//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////hIH///+Cg4b/h4X///////90//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8=</kbd_layout>
+  <primary slot="3">  <!-- before slot 0: shared_memory references an already created block -->
+    <secondary slot="0">
+      <block start="0">  <!-- Main RAM -->
+        <memory size="65536" pattern="1">RAM</memory>
+      </block>
+    </secondary>
+  </primary>
   <primary slot="0">
     <secondary slot="0">
       <block start="0" count="2">  <!-- MSX BIOS with BASIC ROM -->
         <memory SHA1="5e7c8eab238712d1e18b0219c0f4d4dae180420d" filename="hb-10p_basic-bios1.rom">ROM</memory>
       </block>
-    </secondary>
-  </primary>
-  <primary slot="3">
-    <secondary slot="0">
-      <block start="0">  <!-- Main RAM -->
-        <memory size="65536" pattern="1">RAM</memory>
+      <block start="3" count="1">  <!-- page 3 of the RAM in slot 3 is seen here too (openMSX Mirror) -->
+        <shared_memory slot="3" subslot="0" block="0" size="16384" offset="0xC000">RAM</shared_memory>
       </block>
     </secondary>
   </primary>
