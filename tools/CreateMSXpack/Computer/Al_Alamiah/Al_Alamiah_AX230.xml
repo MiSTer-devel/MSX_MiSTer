@@ -15,13 +15,13 @@
       </block>
     </secondary>
   </primary>
-  <primary slot="1">
+  <primary slot="1" expander="1">  <!-- expanded, only subslot 0 is used -->
     <secondary slot="0">
-      <block start="0" count="2">
-        <memory SHA1="0340707c5de2310dcf5e569b7db4c6a6a5590cb7" filename = "IC125.BIN" size="32768" skip = "32768">ROM</memory>
+      <block start="1" count="1">  <!-- Arabic ROM: 4th 16 KB of the EPROM -->
+        <memory SHA1="0340707c5de2310dcf5e569b7db4c6a6a5590cb7" filename = "IC125.BIN" size="16384" skip = "49152">ROM</memory>
       </block>
-      <block start="2" count="1">  <!-- openMSX: Arabic ROM only in pages 1-2 -->
-        <ref to_block="0">MEMORY</ref>
+      <block start="2" count="1">  <!-- Arabic ROM: 3rd 16 KB of the EPROM -->
+        <memory SHA1="0340707c5de2310dcf5e569b7db4c6a6a5590cb7" filename = "IC125.BIN" size="16384" skip = "32768">ROM</memory>
       </block>
     </secondary>
   </primary>
