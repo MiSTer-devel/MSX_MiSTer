@@ -42,7 +42,7 @@
   <primary slot="3">
     <secondary slot="0">
       <block start="0"> <!-- main RAM: also mapped by the Panasonic mapper and the DRAM mode -->
-        <memory size="524288">RAM</memory>
+        <memory size="524288" fill="0xFF" fill_mask="0x0005">RAM</memory>
         <mapper>PANASONIC_RAM</mapper>
         <device mask="0xFC" port="0xFC" size="524288">MEM_MAPPER</device>
       </block>

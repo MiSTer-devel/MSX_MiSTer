@@ -13,7 +13,7 @@
         <memory SHA1="302afb5d8be26c758309ca3df611ae69cced2821" filename = "cx11_basic-bios1.rom">ROM</memory> <!-- MSX BIOS with BASIC ROM -->
       </block>
       <block start="2" count="2">
-        <memory pattern="3">RAM</memory>    <!-- "Main RAM" -->
+        <memory fill="0xFF" fill_mask="0x0001">RAM</memory>    <!-- "Main RAM" -->
       </block>
     </secondary>
   </primary>

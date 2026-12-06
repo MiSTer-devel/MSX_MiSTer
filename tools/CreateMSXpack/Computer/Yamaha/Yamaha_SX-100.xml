@@ -15,7 +15,7 @@
         <memory SHA1="4d0c37ad722366ac7aa3d64291c3db72884deb2d" filename="sx-100_basic-bios1.rom">ROM</memory>
       </block>
       <block start="2" count="2">  <!-- Main RAM -->
-        <memory size="32768" pattern="1">RAM</memory>
+        <memory size="32768" fill="0xFF" fill_mask="0x0001">RAM</memory>
       </block>
     </secondary>
   </primary>

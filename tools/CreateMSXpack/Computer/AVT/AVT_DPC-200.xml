@@ -17,7 +17,7 @@
   <primary slot="1">
     <secondary slot="0">
       <block>
-        <memory pattern="4">RAM</memory> <!-- 64x 00, 64x FF. There is also some randomness that's not emulated. -->
+        <memory fill="0x00" fill_mask="0x0040">RAM</memory> <!-- 64x 00, 64x FF. There is also some randomness that's not emulated. -->
       </block>
     </secondary>
   </primary>

@@ -19,7 +19,7 @@
   <primary slot="2">
     <secondary slot="0">
       <block start="0">  <!-- Main RAM -->
-        <memory size="65536" pattern="1">RAM</memory>
+        <memory size="65536" fill="0xFF" fill_mask="0x4140">RAM</memory>
       </block>
     </secondary>
   </primary>

@@ -20,7 +20,7 @@
   <primary slot="3">
     <secondary slot="0">
       <block start="0">
-        <memory pattern="3">RAM</memory>
+        <memory pattern="5">RAM</memory>
       </block>
     </secondary>
   </primary>
