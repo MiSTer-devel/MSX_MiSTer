@@ -18,7 +18,7 @@
 
 // 16 KB bank in 4000-7FFF, nothing in the other pages (openMSX RomMSXDOS2).
 // Bank register by mapper_param (openMSX picks it from ROM byte 94h):
-//   0: 6000-6FFF (cartridge, 60h), 1: 7FF0 (00h), 2: 7FFE (7Fh, Aucnet NIA-2001)
+//   0: 6000-6FFF (cartridge, 60h), 1: 7FF0 (00h, Aucnet NIA-2001), 2: 7FFE (7Fh)
 module mapper_msxdos2 (
     cpu_bus_if.device_mp    cpu_bus,
     output MSX::mapper_out_t out,           // Mapper output, merged in mappers.sv
