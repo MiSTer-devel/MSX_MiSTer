@@ -348,6 +348,7 @@ The OSD item value is converted to `cart_typ_t` in `rtl/msx_config.sv`, and the 
 9. `expander_wo` is stored but ignored by the RTL.
 10. Run the tools from inside `tools/CreateMSXpack` (JSON tables by relative name). The ROM folder can be elsewhere: `--rom-dir` in both tools.
 11. Both extension XMLs must be edited together.
+12. **`<ref>` applies only to the first page of its block.** A block with `count` above 1 gets the reference in its first page only; write one block with `count="1"` per page.
 
 ## 7. Console messages
 

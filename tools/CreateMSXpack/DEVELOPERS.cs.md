@@ -348,6 +348,7 @@ Hodnota položky OSD se převede na `cart_typ_t` v `rtl/msx_config.sv` a zavadě
 9. `expander_wo` se uloží, ale RTL ho ignoruje.
 10. Nástroje spouštějte zevnitř `tools/CreateMSXpack` (tabulky JSON podle relativního názvu). Složka s ROM může být jinde: `--rom-dir` v obou nástrojích.
 11. Obě XML rozšíření se musí upravovat společně.
+12. **`<ref>` platí jen pro první stránku svého bloku.** Blok s `count` větším než 1 dostane referenci jen v první stránce; pro každou stránku napište jeden blok s `count="1"`.
 
 ## 7. Zprávy v konzoli
 
