@@ -4,14 +4,14 @@
 
 Zpět na [Readme](Readme.cs.md).
 
-Jádro není svázáno s jedním počítačem: každý stroj níže je definice (soubor XML v `tools/CreateMSXpack/Computer/`), která se převede na ROM PACK (`.msx`). Je zde **232 definic** od 36 výrobců:
+Jádro není svázáno s jedním počítačem: každý stroj níže je definice (soubor XML v `tools/CreateMSXpack/Computer/`), která se převede na ROM PACK (`.msx`). Je zde **233 definic** od 37 výrobců:
 
 | Generace | Počet |
 |---|---|
 | MSX1 | 135 (124 s VDP TMS99xx, 11 s V9938 a BIOSem MSX1) |
 | MSX2 | 85 |
 | MSX2+ | 9 |
-| MSX turbo R | 2 |
+| MSX turbo R | 3 |
 | 1chipMSX / OCM (třída MSX2+) | 1 |
 
 165 z nich vzniklo v listopadu 2026 převodem popisů strojů z openMSX (`share/machines`).
@@ -35,6 +35,11 @@ Poznámky k tabulkám:
 | [AX170](https://www.msx.org/wiki/Sakhr_AX-170) | MSX1 | Rozšířený arabský MSX1 s vestavěnou arabskou ROM. | 64 KB RAM, arabská ROM |
 | [AX230](https://www.msx.org/wiki/Sakhr_AX-230) | MSX1 | Arabský MSX1 s vestavěnými hrami. | 64 KB RAM, arabská ROM, ROM s hrami, jeden slot pro cartridge |
 | [AX370](https://www.msx.org/wiki/Sakhr_AX-370) | MSX2 | Arabský MSX2 odvozený od Sanyo PHC-70FD, s disketovou mechanikou a vestavěným softwarem. | V9958, mapper 128 KB, RTC, FDC TC8566AF + 1 mechanika, ROM Al Alamiah BASIC 2.03, Sakhr Word Processor, Sakhr BASIC, Painter |
+
+## Aucnet
+| Model | Gen. | Popis | Klíčový vestavěný hardware |
+|---|---|---|---|
+| [NIA-2001](https://www.msx.org/wiki/Aucnet_NIA-2001) | turbo R | Terminál pro aukce aut, uvnitř MSX turbo R bez disketové mechaniky. Software terminálu naběhne; modemová linka, se kterou komunikuje, se neemuluje. R800 běží zhruba 3x rychleji než Z80 (viz [Readme](Readme.cs.md#známá-omezení)). | V9958, 512 KB RAM, R800/S1990, MSX-MUSIC, PCM, RTC, Kanji ROM, ROM MSX-DOS2, SRAM firmwaru (ukládá se), chybí: RS-232C / modem |
 
 ## Bawareth
 | Model | Gen. | Popis | Klíčový vestavěný hardware |
@@ -402,9 +407,8 @@ Poznámky k tabulkám:
 
 ## Nepodporováno
 
-Tyto stroje z openMSX zatím podporované nejsou:
+Tento stroj z openMSX zatím podporovaný není:
 
 | Model | Chybí |
 |---|---|
 | [Panasonic FS-A1FM](https://www.msx.org/wiki/Panasonic_FS-A1FM) | mappery firmwaru a modemu FS-A1FM |
-| [Aucnet NIA-2001](https://www.msx.org/wiki/Aucnet_NIA-2001) | jen definice stroje (ROM mapper MSX-DOS2 v jádře je) |

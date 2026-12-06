@@ -11,7 +11,7 @@ The core (MiSTer name `MSX`, folder `games/MSX`) is not a direct synthesis of a 
 - **MSX1** machines (TMS9918 family VDP),
 - **MSX2** machines (Yamaha V9938, RTC, memory mapper),
 - **MSX2+** machines (Yamaha V9958 with the YJK colour modes and horizontal scrolling; Panasonic, Sanyo, Sony and the CIEL Expert Turbo; Kanji ROM, MSX-MUSIC and the 5.37 / 7.16 MHz turbo where the machine has them),
-- the **MSX turbo R** Panasonic FS-A1ST and FS-A1GT (V9958, S1990, R800 mode – see [Known limitations](#known-limitations) for its speed),
+- the **MSX turbo R** Panasonic FS-A1ST and FS-A1GT and the Aucnet NIA-2001 terminal (V9958, S1990, R800 mode – see [Known limitations](#known-limitations) for its speed),
 - the **1chipMSX** (OCM-PLD style, MSX2+ class, V9958), which loads its BIOS from an SD card image.
 
 For full functionality, the core also relies on an **extension module configuration** (the *FW PACK*), which includes additional ROM binaries. It is **independent of any specific MSX model**, allowing support for:
@@ -21,17 +21,17 @@ For full functionality, the core also relies on an **extension module configurat
 The third configuration file is a **CRC32-based ROM database** (the *DB MAPPERS*), which maps known ROM checksums to their correct mapper types. This allows the core to automatically select the appropriate ROM mapper for each loaded image.
 
 ## Supported MSX Models
-**[Supported MSX models](ComputersModel.md)** – 232 machine definitions from 36 manufacturers:
+**[Supported MSX models](ComputersModel.md)** – 233 machine definitions from 37 manufacturers:
 
 | Generation | Machines |
 |---|---|
 | MSX1 | 135 (124 with a TMS99xx VDP, 11 with a V9938 and an MSX1 BIOS) |
 | MSX2 | 85 |
 | MSX2+ | 9 |
-| MSX turbo R | 2 (Panasonic FS-A1ST, FS-A1GT) |
+| MSX turbo R | 3 (Panasonic FS-A1ST, FS-A1GT, Aucnet NIA-2001) |
 | 1chipMSX / OCM (MSX2+ class) | 1 |
 
-Two openMSX machines are not supported yet: the Panasonic FS-A1FM needs hardware the core does not have, the Aucnet NIA-2001 only lacks its definition; they are listed at the end of the model list. The ROM dumps of the machines are not part of this repository; see [Getting started](#getting-started).
+One openMSX machine is not supported yet: the Panasonic FS-A1FM needs hardware the core does not have; it is listed at the end of the model list. The ROM dumps of the machines are not part of this repository; see [Getting started](#getting-started).
 
 ## Getting Started
 The core needs **at least a machine pack** (ROM PACK). Everything else depends on what you want to run. Put the files on the MiSTer SD card into `/media/fat/games/MSX/`:
@@ -72,15 +72,15 @@ In short: install **Python 3**, put the ROM binaries into the `ROM` directory of
 The core also runs **without the SDRAM add-on board**, but only for smaller configurations. It has 256 KB of memory inside the FPGA. Everything the machine needs is stored there first: its ROMs, its RAM, then the cartridges in slots A and B. Only what does not fit goes to the SDRAM.
 
 **Works without SDRAM:**
-- **191 of the 232 machines**: almost all MSX1 machines and most MSX2 machines with 64 or 128 KB of RAM (e.g. Philips VG 8020, NMS 8245/8250, VG 8235, Sony HB-F1, HB-F9P).
+- **191 of the 233 machines**: almost all MSX1 machines and most MSX2 machines with 64 or 128 KB of RAM (e.g. Philips VG 8020, NMS 8245/8250, VG 8235, Sony HB-F1, HB-F9P).
 - Cartridges, as long as they fit into the rest of the 256 KB. The rest is about **160 KB** on a typical MSX1 (64 KB RAM) and about **64 KB** on a typical MSX2 (128 KB RAM). A cartridge takes the size of its ROM, plus its SRAM or RAM: FM-PAC 72 KB, Game Master 2 136 KB, SCC+ 128 KB.
 
 **Needs SDRAM:**
-- These 41 machines (a Kanji ROM, 256 KB or more of RAM, or large built-in software):
+- These 42 machines (a Kanji ROM, 256 KB or more of RAM, or large built-in software):
   - MSX1: National FS-4000, Sony HB-11, Al Alamiah AX230
   - MSX2: Daewoo CPC-400S, Hitachi MB-H70, Mitsubishi ML-G30 (both models), National FS-4500, FS-4600F, FS-4700F, FS-5000F2, FS-5500F1, FS-5500F2, Panasonic FS-A1F, Al Alamiah AX370, Sanyo PHC-77, Sony HB-F700D/F/P/S, HB-F900, HB-G900AP, HB-T600, Victor HC-90A, HC-95A, Yamaha AX350II, AX350IIF, AX500, YIS-805/256
   - MSX2+: Panasonic FS-A1FX, FS-A1WX, FS-A1WSX, Sanyo PHC-35J, PHC-70FD, PHC-70FD2, Sony HB-F1XDJ, HB-F1XV, CIEL Expert Turbo
-  - MSX turbo R: Panasonic FS-A1ST, FS-A1GT; and the 1chipMSX
+  - MSX turbo R: Panasonic FS-A1ST, FS-A1GT, Aucnet NIA-2001; and the 1chipMSX
 - MoonSound, MegaFlashROM SCC+ SD, ASCII16-X, Konami Ultimate Collection, Yamanooto, MegaRAM and MegaSCC.
 - Any ROM cartridge bigger than the free space: most MegaROM games on an MSX2, ROMs of 256 KB and more on any machine.
 
@@ -145,7 +145,7 @@ The battery-backed memories and the flash of flash cartridges are saved on the S
 
 | Owner | File | What is in it |
 |---|---|---|
-| the machine | `saves/MSX/machine/<machine>.sav` | RTC memory (screen settings, colours, title, password of the MSX2 BIOS), the 2 KB SRAM of the Matsushita switched I/O, the SRAM of the Panasonic mapper (FS-A1ST, FS-A1WX, FS-A1WSX 16 KB, FS-A1GT 32 KB), of the National mapper (FS-4600F 4 KB) and of the Halnote (HB-F1XDJ, HB-F1XV 16 KB), the 16 bytes of the S1985 MSX-Engine (Sony HB-F1XD, HB-F700, National FS-4500, ...) |
+| the machine | `saves/MSX/machine/<machine>.sav` | RTC memory (screen settings, colours, title, password of the MSX2 BIOS), the 2 KB SRAM of the Matsushita switched I/O, the SRAM of the Panasonic mapper (FS-A1ST, FS-A1WX, FS-A1WSX 16 KB, FS-A1GT, NIA-2001 32 KB), of the National mapper (FS-4600F 4 KB) and of the Halnote (HB-F1XDJ, HB-F1XV 16 KB), the 16 bytes of the S1985 MSX-Engine (Sony HB-F1XD, HB-F700, National FS-4500, ...) |
 | a ROM cartridge with SRAM or flash | `saves/MSX/rom/<CRC32 of the ROM>.sav` | the SRAM as it is (KOEI, ASCII with SRAM, Wizardry, Game Master 2 ROM, ...); the changed flash blocks (ASCII16-X, Konami Ultimate Collection, Yamanooto) |
 | a cartridge chosen in the OSD | `saves/MSX/cart/<cartridge>_<A or B>.sav` | FM-PAC (`FM_PAC_A.sav`), Game Master 2 (`GM2_A.sav`), the changed flash blocks of the MegaFlashROM SCC+ SD (`MFRSD_A.sav`) |
 

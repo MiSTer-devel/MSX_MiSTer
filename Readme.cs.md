@@ -11,7 +11,7 @@ Jádro (na MiSTeru `MSX`, složka `games/MSX`) není přímou syntézou konkrét
 - stroje **MSX1** (VDP řady TMS9918),
 - stroje **MSX2** (Yamaha V9938, RTC, paměťový mapper),
 - stroje **MSX2+** (Yamaha V9958 s barevnými režimy YJK a vodorovným posunem; Panasonic, Sanyo, Sony a CIEL Expert Turbo; ROM Kanji, MSX-MUSIC a turbo 5,37 / 7,16 MHz tam, kde je stroj má),
-- **MSX turbo R** Panasonic FS-A1ST a FS-A1GT (V9958, S1990, režim R800 – jeho rychlost viz [Známá omezení](#známá-omezení)),
+- **MSX turbo R** Panasonic FS-A1ST a FS-A1GT a terminál Aucnet NIA-2001 (V9958, S1990, režim R800 – jeho rychlost viz [Známá omezení](#známá-omezení)),
 - **1chipMSX** (ve stylu OCM-PLD, třída MSX2+, V9958), který zavádí BIOS z obrazu SD karty.
 
 Pro plnou funkci jádro potřebuje také **konfiguraci rozšiřujících modulů** (*FW PACK*) s dalšími ROM. Je **nezávislá na konkrétním modelu MSX** a umožňuje:
@@ -21,17 +21,17 @@ Pro plnou funkci jádro potřebuje také **konfiguraci rozšiřujících modulů
 Třetím konfiguračním souborem je **databáze ROM podle CRC32** (*DB MAPPERS*), která známým kontrolním součtům přiřazuje správný typ mapperu. Jádro tak pro každý načtený obraz ROM samo vybere vhodný mapper.
 
 ## Podporované modely MSX
-**[Podporované modely MSX](ComputersModel.cs.md)** – 232 definic strojů od 36 výrobců:
+**[Podporované modely MSX](ComputersModel.cs.md)** – 233 definic strojů od 37 výrobců:
 
 | Generace | Strojů |
 |---|---|
 | MSX1 | 135 (124 s VDP TMS99xx, 11 s V9938 a BIOSem MSX1) |
 | MSX2 | 85 |
 | MSX2+ | 9 |
-| MSX turbo R | 2 (Panasonic FS-A1ST, FS-A1GT) |
+| MSX turbo R | 3 (Panasonic FS-A1ST, FS-A1GT, Aucnet NIA-2001) |
 | 1chipMSX / OCM (třída MSX2+) | 1 |
 
-Dva stroje z openMSX zatím podporované nejsou: Panasonic FS-A1FM potřebuje hardware, který jádro nemá, Aucnet NIA-2001 jen nemá definici; jsou vypsané na konci seznamu modelů. Obrazy ROM strojů nejsou součástí tohoto repozitáře, viz [Začínáme](#začínáme).
+Jeden stroj z openMSX zatím podporovaný není: Panasonic FS-A1FM potřebuje hardware, který jádro nemá; je uvedený na konci seznamu modelů. Obrazy ROM strojů nejsou součástí tohoto repozitáře, viz [Začínáme](#začínáme).
 
 ## Začínáme
 Jádro potřebuje **alespoň balíček stroje** (ROM PACK). Zbytek závisí na tom, co chcete spustit. Soubory dejte na SD kartu MiSTeru do `/media/fat/games/MSX/`:
@@ -72,15 +72,15 @@ Stručně: nainstalujte **Python 3**, ROM dejte do adresáře `ROM` v `tools/Cre
 Jádro běží i **bez přídavné desky SDRAM**, ale jen v menších sestavách. Uvnitř FPGA má 256 KB paměti. Tam se ukládá nejdřív vše, co stroj potřebuje: jeho ROM, jeho RAM a pak cartridge ve slotech A a B. Teprve to, co se nevejde, jde do SDRAM.
 
 **Bez SDRAM funguje:**
-- **191 z 232 strojů**: téměř všechny MSX1 a většina MSX2 s 64 nebo 128 KB RAM (např. Philips VG 8020, NMS 8245/8250, VG 8235, Sony HB-F1, HB-F9P).
+- **191 z 233 strojů**: téměř všechny MSX1 a většina MSX2 s 64 nebo 128 KB RAM (např. Philips VG 8020, NMS 8245/8250, VG 8235, Sony HB-F1, HB-F9P).
 - Cartridge, pokud se vejdou do zbytku z 256 KB. Zbývá asi **160 KB** u běžného MSX1 (64 KB RAM) a asi **64 KB** u běžného MSX2 (128 KB RAM). Cartridge zabere velikost své ROM a k tomu svou SRAM nebo RAM: FM-PAC 72 KB, Game Master 2 136 KB, SCC+ 128 KB.
 
 **Potřebuje SDRAM:**
-- Těchto 41 strojů (ROM s kanji, 256 KB RAM a víc nebo velký vestavěný software):
+- Těchto 42 strojů (ROM s kanji, 256 KB RAM a víc nebo velký vestavěný software):
   - MSX1: National FS-4000, Sony HB-11, Al Alamiah AX230
   - MSX2: Daewoo CPC-400S, Hitachi MB-H70, Mitsubishi ML-G30 (oba modely), National FS-4500, FS-4600F, FS-4700F, FS-5000F2, FS-5500F1, FS-5500F2, Panasonic FS-A1F, Al Alamiah AX370, Sanyo PHC-77, Sony HB-F700D/F/P/S, HB-F900, HB-G900AP, HB-T600, Victor HC-90A, HC-95A, Yamaha AX350II, AX350IIF, AX500, YIS-805/256
   - MSX2+: Panasonic FS-A1FX, FS-A1WX, FS-A1WSX, Sanyo PHC-35J, PHC-70FD, PHC-70FD2, Sony HB-F1XDJ, HB-F1XV, CIEL Expert Turbo
-  - MSX turbo R: Panasonic FS-A1ST, FS-A1GT; a 1chipMSX
+  - MSX turbo R: Panasonic FS-A1ST, FS-A1GT, Aucnet NIA-2001; a 1chipMSX
 - MoonSound, MegaFlashROM SCC+ SD, ASCII16-X, Konami Ultimate Collection, Yamanooto, MegaRAM a MegaSCC.
 - Každá ROM cartridge větší než volné místo: většina her MegaROM na MSX2, ROM od 256 KB na jakémkoli stroji.
 
@@ -145,7 +145,7 @@ Paměti zálohované baterií a obsah flash v cartridge se ukládají na SD kart
 
 | Majitel | Soubor | Co je v něm |
 |---|---|---|
-| počítač | `saves/MSX/machine/<stroj>.sav` | paměť RTC (nastavení obrazovky, barvy, úvodní text, heslo BIOSu MSX2), 2 KB SRAM switched I/O Matsushita, SRAM mapperu Panasonic (FS-A1ST, FS-A1WX, FS-A1WSX 16 KB, FS-A1GT 32 KB), mapperu National (FS-4600F 4 KB) a Halnote (HB-F1XDJ, HB-F1XV 16 KB), 16 bajtů MSX-Engine S1985 (Sony HB-F1XD, HB-F700, National FS-4500, …) |
+| počítač | `saves/MSX/machine/<stroj>.sav` | paměť RTC (nastavení obrazovky, barvy, úvodní text, heslo BIOSu MSX2), 2 KB SRAM switched I/O Matsushita, SRAM mapperu Panasonic (FS-A1ST, FS-A1WX, FS-A1WSX 16 KB, FS-A1GT, NIA-2001 32 KB), mapperu National (FS-4600F 4 KB) a Halnote (HB-F1XDJ, HB-F1XV 16 KB), 16 bajtů MSX-Engine S1985 (Sony HB-F1XD, HB-F700, National FS-4500, …) |
 | ROM cartridge se SRAM nebo flash | `saves/MSX/rom/<CRC32 ROM>.sav` | SRAM tak, jak je (KOEI, ASCII se SRAM, Wizardry, ROM Game Master 2, …); změněné bloky flash (ASCII16-X, Konami Ultimate Collection, Yamanooto) |
 | cartridge vybraná v OSD | `saves/MSX/cart/<cartridge>_<A nebo B>.sav` | FM-PAC (`FM_PAC_A.sav`), Game Master 2 (`GM2_A.sav`), změněné bloky flash MegaFlashROM SCC+ SD (`MFRSD_A.sav`) |
 

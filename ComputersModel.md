@@ -4,14 +4,14 @@
 
 Back to the [Readme](Readme.md).
 
-The core is not tied to one computer: each machine below is a definition (an XML file in `tools/CreateMSXpack/Computer/`) that is turned into a ROM PACK (`.msx`). There are **232 definitions** from 36 manufacturers:
+The core is not tied to one computer: each machine below is a definition (an XML file in `tools/CreateMSXpack/Computer/`) that is turned into a ROM PACK (`.msx`). There are **233 definitions** from 37 manufacturers:
 
 | Generation | Count |
 |---|---|
 | MSX1 | 135 (124 with a TMS99xx VDP, 11 with a V9938 and an MSX1 BIOS) |
 | MSX2 | 85 |
 | MSX2+ | 9 |
-| MSX turbo R | 2 |
+| MSX turbo R | 3 |
 | 1chipMSX / OCM (MSX2+ class) | 1 |
 
 165 of them were converted from the openMSX machine descriptions (`share/machines`) in November
@@ -35,6 +35,11 @@ Notes on the tables:
 | [AX170](https://www.msx.org/wiki/Sakhr_AX-170) | MSX1 | Common Arabic MSX1 with a built-in Arabic ROM. | 64 KB RAM, Arabic ROM |
 | [AX230](https://www.msx.org/wiki/Sakhr_AX-230) | MSX1 | Arabic MSX1 with built-in games. | 64 KB RAM, Arabic ROM, games ROM, one cartridge slot |
 | [AX370](https://www.msx.org/wiki/Sakhr_AX-370) | MSX2 | Arabic MSX2 based on the Sanyo PHC-70FD, with a disk drive and built-in software. | V9958, 128 KB mapper, RTC, TC8566AF FDC + 1 drive, Al Alamiah BASIC 2.03, Sakhr Word Processor, Sakhr BASIC, Painter ROM |
+
+## Aucnet
+| Model | Gen | Description | Key built-in hardware |
+|---|---|---|---|
+| [NIA-2001](https://www.msx.org/wiki/Aucnet_NIA-2001) | turbo R | Car auction terminal, inside an MSX turbo R without a disk drive. Its terminal software starts; the modem line it talks to is not emulated. R800 runs at about 3x Z80 speed (see [Readme](Readme.md#known-limitations)). | V9958, 512 KB RAM, R800/S1990, MSX-MUSIC, PCM, RTC, Kanji ROM, MSX-DOS2 ROM, firmware SRAM (saved), not emulated: RS-232C / modem |
 
 ## Bawareth
 | Model | Gen | Description | Key built-in hardware |
@@ -402,9 +407,8 @@ Notes on the tables:
 
 ## Not supported
 
-These openMSX machines are not supported yet:
+This openMSX machine is not supported yet:
 
 | Model | Missing |
 |---|---|
 | [Panasonic FS-A1FM](https://www.msx.org/wiki/Panasonic_FS-A1FM) | FS-A1FM firmware and modem mappers |
-| [Aucnet NIA-2001](https://www.msx.org/wiki/Aucnet_NIA-2001) | only the machine definition (the MSX-DOS2 ROM mapper is in the core) |
