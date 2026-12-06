@@ -31,10 +31,8 @@
       </block>
     </secondary>
     <secondary slot="3">
-      <block start="0">
+      <block start="0">  <!-- Main RAM, 64 KB without a mapper -->
         <memory size="65536" pattern="4">RAM</memory>
-        <mapper>MSX2_RAM</mapper>
-        <device mask="0xFC" port="0xFC" size="65536">MEM_MAPPER</device>
       </block>
     </secondary>
   </primary>  

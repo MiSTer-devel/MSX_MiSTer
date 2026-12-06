@@ -201,7 +201,7 @@ Notes on the tables:
 |---|---|---|---|
 | [CF-2700 (DE)](https://www.msx.org/wiki/Panasonic_CF-2700_%28UK%29) † | MSX1 | Basic German MSX1, one of the most common MSX machines in Germany. | 64 KB RAM |
 | [CF-2700 (GB)](https://www.msx.org/wiki/Panasonic_CF-2700_%28UK%29) | MSX1 | Basic British MSX1, one of the few European Panasonic MSX machines. | 64 KB RAM |
-| [FS-A1](https://www.msx.org/wiki/Panasonic_FS-A1) | MSX2 | Basic Japanese MSX2 with built-in DESKPAC software. | 64 KB mapper, RTC |
+| [FS-A1](https://www.msx.org/wiki/Panasonic_FS-A1) | MSX2 | Basic Japanese MSX2 with built-in DESKPAC software. | 64 KB RAM, RTC |
 | [FS-A1F](https://www.msx.org/wiki/Panasonic_FS-A1F) | MSX2 | FS-A1mkII with a built-in disk drive and software. | 64 KB mapper, RTC, Kanji ROM, TC8566AF FDC + 1 drive |
 | [FS-A1FX](https://www.msx.org/wiki/Panasonic_FS-A1FX) | MSX2+ | Japanese MSX2+ with a disk drive and built-in software, no MSX-MUSIC. | V9958, 64 KB mapper, RTC, Kanji ROM, TC8566AF FDC + 1 drive, A1 Cockpit ROM, 5.37 MHz turbo, firmware SRAM (saved) |
 | [FS-A1MK2](https://www.msx.org/wiki/Panasonic_FS-A1mkII) | MSX2 | Basic Japanese MSX2, the FS-A1 with a numeric keypad. | 64 KB RAM, RTC, A1 Cockpit 1, A1 Cockpit 2, A1 Cockpit 3 ROM |
@@ -302,11 +302,11 @@ Notes on the tables:
 | [HB-75](https://www.msx.org/wiki/Sony_HB-75) | MSX1 | Basic Japanese MSX1 with the built-in Personal Data Bank. | 64 KB RAM, Personal Data Bank ROM |
 | [HB-75D](https://www.msx.org/wiki/Sony_HB-75D) | MSX1 | German version of the HB-75. | 64 KB RAM, Personal Data Bank ROM |
 | [HB-75P](https://www.msx.org/wiki/Sony_HB-75P) | MSX1 | European version of the HB-75; starts into the Personal Data Bank. | 64 KB RAM, Personal Data Bank ROM |
-| [HB-F1](https://www.msx.org/wiki/Sony_HB-F1) | MSX2 | Japanese MSX2 with built-in software (speed controller not emulated). | 64 KB mapper, RTC, firmware ROMs |
+| [HB-F1](https://www.msx.org/wiki/Sony_HB-F1) | MSX2 | Japanese MSX2 with built-in software (speed controller not emulated). | 64 KB RAM, RTC, firmware ROMs |
 | [HB-F1II](https://www.msx.org/wiki/Sony_HB-F1II) | MSX2 | Cost-reduced HB-F1 with built-in software (speed controller not emulated). | 64 KB RAM, RTC, firmware ROM |
 | [HB-F1XD](https://www.msx.org/wiki/Sony_HB-F1XD) | MSX2 | Japanese MSX2 with a built-in disk drive (speed controller not emulated). | 64 KB RAM, RTC, FDC + 1 drive |
 | [HB-F1XDJ](https://www.msx.org/wiki/Sony_HB-F1XDJ) | MSX2+ | Japanese MSX2+ with a built-in disk drive, MSX-MUSIC and the MSX-JE Kanji conversion (Ren-Sha Turbo and speed controller not emulated). | V9958, 64 KB mapper, RTC, MSX-MUSIC, Kanji ROM, FDC + 1 drive, MSX-JE ROM (Halnote mapper), MSX-JE SRAM (saved) |
-| [HB-F1XDmk2](https://www.msx.org/wiki/Sony_HB-F1XDmk2) | MSX2 | Cost-reduced HB-F1XD: Japanese MSX2 with a built-in disk drive. | 64 KB mapper, RTC, FDC + 1 drive |
+| [HB-F1XDmk2](https://www.msx.org/wiki/Sony_HB-F1XDmk2) | MSX2 | Cost-reduced HB-F1XD: Japanese MSX2 with a built-in disk drive. | 64 KB RAM, RTC, FDC + 1 drive |
 | [HB-F1XV](https://www.msx.org/wiki/Sony_HB-F1XV) | MSX2+ | The last Sony MSX; technically the same as the HB-F1XDJ. | V9958, 64 KB mapper, RTC, MSX-MUSIC, Kanji ROM, FDC + 1 drive, MSX-JE ROM (Halnote mapper), MSX-JE SRAM (saved) |
 | [HB-F5](https://www.msx.org/wiki/Sony_HB-F5) | MSX2 | Sony's first MSX2 with built-in Personal Databank software. | 64 KB RAM, RTC, firmware ROM |
 | [HB-F500](https://www.msx.org/wiki/Sony_HB-F500) | MSX2 | First Sony desktop MSX2 with a double-sided drive; unusual memory layout. | 64 KB RAM, RTC, Kanji ROM, FDC + 1 drive |

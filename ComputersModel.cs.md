@@ -201,7 +201,7 @@ Poznámky k tabulkám:
 |---|---|---|---|
 | [CF-2700 (DE)](https://www.msx.org/wiki/Panasonic_CF-2700_%28UK%29) † | MSX1 | Základní německý MSX1, jeden z nejrozšířenějších MSX v Německu. | 64 KB RAM |
 | [CF-2700 (GB)](https://www.msx.org/wiki/Panasonic_CF-2700_%28UK%29) | MSX1 | Základní britský MSX1, jeden z mála evropských MSX od Panasonicu. | 64 KB RAM |
-| [FS-A1](https://www.msx.org/wiki/Panasonic_FS-A1) | MSX2 | Základní japonský MSX2 s vestavěným softwarem DESKPAC. | mapper 64 KB, RTC |
+| [FS-A1](https://www.msx.org/wiki/Panasonic_FS-A1) | MSX2 | Základní japonský MSX2 s vestavěným softwarem DESKPAC. | 64 KB RAM, RTC |
 | [FS-A1F](https://www.msx.org/wiki/Panasonic_FS-A1F) | MSX2 | FS-A1mkII s vestavěnou disketovou mechanikou a softwarem. | mapper 64 KB, RTC, Kanji ROM, FDC TC8566AF + 1 mechanika |
 | [FS-A1FX](https://www.msx.org/wiki/Panasonic_FS-A1FX) | MSX2+ | Japonský MSX2+ s disketovou mechanikou a vestavěným softwarem, bez MSX-MUSIC. | V9958, mapper 64 KB, RTC, Kanji ROM, FDC TC8566AF + 1 mechanika, ROM A1 Cockpit, turbo 5,37 MHz, SRAM firmwaru (ukládá se) |
 | [FS-A1MK2](https://www.msx.org/wiki/Panasonic_FS-A1mkII) | MSX2 | Základní japonský MSX2, FS-A1 s numerickou klávesnicí. | 64 KB RAM, RTC, ROM A1 Cockpit 1, A1 Cockpit 2, A1 Cockpit 3 |
@@ -302,11 +302,11 @@ Poznámky k tabulkám:
 | [HB-75](https://www.msx.org/wiki/Sony_HB-75) | MSX1 | Základní japonský MSX1 s vestavěným Personal Data Bank. | 64 KB RAM, ROM Personal Data Bank |
 | [HB-75D](https://www.msx.org/wiki/Sony_HB-75D) | MSX1 | Německá verze HB-75. | 64 KB RAM, ROM Personal Data Bank |
 | [HB-75P](https://www.msx.org/wiki/Sony_HB-75P) | MSX1 | Evropská verze HB-75; startuje do Personal Data Bank. | 64 KB RAM, ROM Personal Data Bank |
-| [HB-F1](https://www.msx.org/wiki/Sony_HB-F1) | MSX2 | Japonský MSX2 s vestavěným softwarem (regulátor rychlosti není emulován). | mapper 64 KB, RTC, ROM firmware |
+| [HB-F1](https://www.msx.org/wiki/Sony_HB-F1) | MSX2 | Japonský MSX2 s vestavěným softwarem (regulátor rychlosti není emulován). | 64 KB RAM, RTC, ROM firmware |
 | [HB-F1II](https://www.msx.org/wiki/Sony_HB-F1II) | MSX2 | Zlevněný HB-F1 s vestavěným softwarem (ovládání rychlosti se neemuluje). | 64 KB RAM, RTC, ROM firmware |
 | [HB-F1XD](https://www.msx.org/wiki/Sony_HB-F1XD) | MSX2 | Japonský MSX2 s vestavěnou disketovou mechanikou (ovládání rychlosti se neemuluje). | 64 KB RAM, RTC, FDC + 1 mechanika |
 | [HB-F1XDJ](https://www.msx.org/wiki/Sony_HB-F1XDJ) | MSX2+ | Japonský MSX2+ s vestavěnou disketovou mechanikou, MSX-MUSIC a převodem na kanji MSX-JE (Ren-Sha Turbo a ovládání rychlosti se neemulují). | V9958, mapper 64 KB, RTC, MSX-MUSIC, Kanji ROM, FDC + 1 mechanika, ROM MSX-JE (mapper Halnote), SRAM MSX-JE (ukládá se) |
-| [HB-F1XDmk2](https://www.msx.org/wiki/Sony_HB-F1XDmk2) | MSX2 | Zlevněný HB-F1XD: japonský MSX2 s vestavěnou disketovou mechanikou. | mapper 64 KB, RTC, FDC + 1 mechanika |
+| [HB-F1XDmk2](https://www.msx.org/wiki/Sony_HB-F1XDmk2) | MSX2 | Zlevněný HB-F1XD: japonský MSX2 s vestavěnou disketovou mechanikou. | 64 KB RAM, RTC, FDC + 1 mechanika |
 | [HB-F1XV](https://www.msx.org/wiki/Sony_HB-F1XV) | MSX2+ | Poslední MSX od Sony, technicky shodný s HB-F1XDJ. | V9958, mapper 64 KB, RTC, MSX-MUSIC, Kanji ROM, FDC + 1 mechanika, ROM MSX-JE (mapper Halnote), SRAM MSX-JE (ukládá se) |
 | [HB-F5](https://www.msx.org/wiki/Sony_HB-F5) | MSX2 | První MSX2 od Sony s vestavěným softwarem Personal Databank. | 64 KB RAM, RTC, ROM firmware |
 | [HB-F500](https://www.msx.org/wiki/Sony_HB-F500) | MSX2 | První stolní MSX2 od Sony s oboustrannou mechanikou; neobvyklé rozložení paměti. | 64 KB RAM, RTC, Kanji ROM, FDC + 1 mechanika |
