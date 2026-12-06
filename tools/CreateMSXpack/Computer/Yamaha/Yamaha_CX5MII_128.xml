@@ -17,7 +17,7 @@
   <primary slot="3">
     <secondary slot="0">
       <block start="1" count="1">
-        <memory SHA1="c2340313bfda751181e8a5287d60f77bc6a2f3e6" filename = "cx5mii-128_sub.rom">ROM</memory> <!-- CX5MII MSX sub ROM -->
+        <memory SHA1="c2340313bfda751181e8a5287d60f77bc6a2f3e6" filename = "cx5mii-128_sub.rom" mirror="1">ROM</memory> <!-- CX5MII MSX sub ROM, 8 kB seen twice -->
       </block>
     </secondary>
     <secondary slot="1">

@@ -22,7 +22,7 @@
   <primary slot="3">
     <secondary slot="0">
       <block start="1" count="1">  <!-- Light Pen Graphic ROM -->
-        <memory SHA1="c3a47480c9dd2235f40f9a53dab68e3c48adca01" filename="mpc-10mkii_firmware.rom">ROM</memory>
+        <memory SHA1="c3a47480c9dd2235f40f9a53dab68e3c48adca01" filename="mpc-10mkii_firmware.rom" mirror="1">ROM</memory>
       </block>
     </secondary>
   </primary>

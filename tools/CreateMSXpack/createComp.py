@@ -286,7 +286,7 @@ def create_msx_config_block(slot, subslot, blocks, outfile, files_with_sha1, con
                         parts = None
                         break
                     size = (len(data) + 16383) // 16384 * 16384
-                    if parts and size % len(data) == 0:
+                    if (parts or part_attributes.get('mirror') == '1') and size % len(data) == 0:
                         data = data * (size // len(data))        # repeated like the address decoding of a small ROM
                     parts.append(data + b'\xff' * (size - len(data)))
                 if parts:
@@ -330,11 +330,10 @@ def create_msx_config_block(slot, subslot, blocks, outfile, files_with_sha1, con
                             source_file.seek(file_skip_bytes)
 
                         data = source_file.read(file_size)
-                        outfile.write(data)
-                        current_size = len(data)
-                        padding_needed = ((current_size + 16383) // 16384) * 16384 - current_size
-                        if padding_needed > 0:
-                            outfile.write(b'\xff' * padding_needed)
+                        size = (len(data) + 16383) // 16384 * 16384
+                        if attributes.get('mirror') == '1' and data and size % len(data) == 0:
+                            data = data * (size // len(data))        # small ROM seen in the whole page (openMSX Mirrored)
+                        outfile.write(data + b'\xff' * (size - len(data)))
 
                     filename = None
             elif typ == 'RAM' :

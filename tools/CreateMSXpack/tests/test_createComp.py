@@ -2,6 +2,7 @@
 
 Run from tools/CreateMSXpack:  py -m unittest discover tests
 """
+import hashlib
 import os
 import shutil
 import subprocess
@@ -45,6 +46,24 @@ TWO_REFS_XML = """<?xml version="1.0" ?>
     <block start="2" count="1">
       <ref to_block="1">MEMORY</ref>
       <ref to_block="1">DEVICE</ref>
+    </block>
+  </primary>
+</msxConfig>
+"""
+
+
+# 8 kB ROM in a 16 kB page: FF padded by default, repeated with mirror="1"
+SMALL_ROM_XML = """<?xml version="1.0" ?>
+<msxConfig>
+  <device mask="0xFE" port="0x98" MODE="PAL">TMS99xx</device>
+  <primary slot="0">
+    <block start="0" count="2">
+      <memory SHA1="2f997e8a57528518c82ab3693fdae243dbbcc508" filename="cbios_main_msx1.rom">ROM</memory>
+    </block>
+  </primary>
+  <primary slot="3">
+    <block start="1" count="1">
+      <memory SHA1="{sha1}" filename="small.rom"{attr}>ROM</memory>
     </block>
   </primary>
 </msxConfig>
@@ -145,6 +164,25 @@ class CreateCompTest(unittest.TestCase):
         block2 = [l for l in out.splitlines() if l.startswith('BLOCK:') and ' 3/0/2 ' in l]
         self.assertTrue(any('REF_MEM(6)' in l for l in block2), block2)
         self.assertTrue(any('REF_DEV(7)' in l for l in block2), block2)
+
+    def small_rom_pack(self, attr):
+        rom = bytes((i * 7 + (i >> 8)) & 0xFF for i in range(8192))
+        with open(os.path.join(self.rom, 'small.rom'), 'wb') as f:
+            f.write(rom)
+        self.add_roms(CBIOS_ROMS)
+        self.add_xml('Small', SMALL_ROM_XML.format(sha1=hashlib.sha1(rom).hexdigest(), attr=attr))
+        out = self.run_tool()
+        self.assertTrue(os.path.isfile(self.pack('Small')), out)
+        with open(self.pack('Small'), 'rb') as f:
+            return rom, f.read()
+
+    def test_small_rom_padded(self):
+        rom, pack = self.small_rom_pack('')
+        self.assertTrue(rom + b'\xff' * 8192 in pack)
+
+    def test_small_rom_mirrored(self):
+        rom, pack = self.small_rom_pack(' mirror="1"')
+        self.assertTrue(rom + rom in pack)
 
 
 if __name__ == '__main__':
