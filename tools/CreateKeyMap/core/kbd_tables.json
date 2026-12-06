@@ -1,0 +1,1991 @@
+{
+ "images": {
+  "05ac284e": {
+   "alias": {
+    "U+005C": "U+20A9"
+   },
+   "characters": 115,
+   "dead_keys": 0,
+   "machines": 5,
+   "words": 246
+  },
+  "1ba92824": {
+   "alias": {
+    "U+005C": "U+00A5"
+   },
+   "characters": 116,
+   "dead_keys": 0,
+   "machines": 1,
+   "words": 248
+  },
+  "206b6fb5": {
+   "alias": {
+    "U+20A9": "U+005C"
+   },
+   "characters": 240,
+   "dead_keys": 0,
+   "machines": 10,
+   "words": 496
+  },
+  "23b8ca22": {
+   "alias": {
+    "U+20A9": "U+005C"
+   },
+   "characters": 232,
+   "dead_keys": 0,
+   "machines": 1,
+   "words": 480
+  },
+  "37f9d147": {
+   "alias": {
+    "U+20A9": "U+005C"
+   },
+   "characters": 240,
+   "dead_keys": 0,
+   "machines": 1,
+   "words": 496
+  },
+  "3c7b22f9": {
+   "alias": {
+    "U+00A5": "U+005C",
+    "U+20A9": "U+005C"
+   },
+   "characters": 98,
+   "dead_keys": 0,
+   "machines": 4,
+   "words": 212
+  },
+  "44f0f1dc": {
+   "alias": {
+    "U+20A9": "U+005C"
+   },
+   "characters": 240,
+   "dead_keys": 0,
+   "machines": 1,
+   "words": 496
+  },
+  "77238f1f": {
+   "alias": {
+    "U+005C": "U+20A9"
+   },
+   "characters": 120,
+   "dead_keys": 0,
+   "machines": 8,
+   "words": 256
+  },
+  "793d1367": {
+   "alias": {
+    "U+20A9": "U+005C"
+   },
+   "characters": 240,
+   "dead_keys": 0,
+   "machines": 10,
+   "words": 496
+  },
+  "8ddde061": {
+   "alias": {
+    "U+20A9": "U+005C"
+   },
+   "characters": 213,
+   "dead_keys": 0,
+   "machines": 1,
+   "words": 442
+  },
+  "97b28f29": {
+   "alias": {
+    "U+00A5": "U+005C",
+    "U+20A9": "U+005C"
+   },
+   "characters": 97,
+   "dead_keys": 0,
+   "machines": 1,
+   "words": 210
+  },
+  "a4ebacdc": {
+   "alias": {
+    "U+005C": "U+00A5"
+   },
+   "characters": 133,
+   "dead_keys": 0,
+   "machines": 106,
+   "words": 282
+  },
+  "b5c25405": {
+   "alias": {
+    "U+00A5": "U+005C",
+    "U+20A9": "U+005C"
+   },
+   "characters": 110,
+   "dead_keys": 0,
+   "machines": 2,
+   "words": 236
+  },
+  "bc7cc779": {
+   "alias": {
+    "U+00A5": "U+005C",
+    "U+20A9": "U+005C"
+   },
+   "characters": 99,
+   "dead_keys": 0,
+   "machines": 1,
+   "words": 214
+  },
+  "c1e595ef": {
+   "alias": {
+    "U+20A9": "U+005C"
+   },
+   "characters": 205,
+   "dead_keys": 0,
+   "machines": 1,
+   "words": 426
+  },
+  "cd70bf4e": {
+   "alias": {
+    "U+00A5": "U+005C",
+    "U+20A9": "U+005C"
+   },
+   "characters": 178,
+   "dead_keys": 0,
+   "machines": 5,
+   "words": 372
+  },
+  "d44a9dcc": {
+   "alias": {},
+   "characters": 157,
+   "dead_keys": 3,
+   "machines": 1,
+   "words": 330
+  },
+  "d8178a8d": {
+   "alias": {
+    "U+20A9": "U+005C"
+   },
+   "characters": 240,
+   "dead_keys": 0,
+   "machines": 8,
+   "words": 496
+  },
+  "d8b3049d": {
+   "alias": {
+    "U+20A9": "U+005C"
+   },
+   "characters": 240,
+   "dead_keys": 0,
+   "machines": 2,
+   "words": 496
+  },
+  "dccd3c3e": {
+   "alias": {
+    "U+20A9": "U+005C"
+   },
+   "characters": 240,
+   "dead_keys": 0,
+   "machines": 23,
+   "words": 496
+  },
+  "de5f2072": {
+   "alias": {
+    "U+00A5": "U+005C",
+    "U+20A9": "U+005C"
+   },
+   "characters": 110,
+   "dead_keys": 0,
+   "machines": 1,
+   "words": 236
+  },
+  "e28d7ae9": {
+   "alias": {
+    "U+20A9": "U+005C"
+   },
+   "characters": 240,
+   "dead_keys": 0,
+   "machines": 1,
+   "words": 496
+  },
+  "e86f8f51": {
+   "alias": {
+    "U+20A9": "U+005C"
+   },
+   "characters": 238,
+   "dead_keys": 0,
+   "machines": 4,
+   "words": 492
+  },
+  "e8efc273": {
+   "alias": {
+    "U+00A5": "U+005C",
+    "U+20A9": "U+005C"
+   },
+   "characters": 239,
+   "dead_keys": 0,
+   "machines": 2,
+   "words": 494
+  },
+  "f14d60aa": {
+   "alias": {
+    "U+20A9": "U+005C"
+   },
+   "characters": 240,
+   "dead_keys": 0,
+   "machines": 1,
+   "words": 496
+  },
+  "f42785d8": {
+   "alias": {
+    "U+20A9": "U+005C"
+   },
+   "characters": 240,
+   "dead_keys": 0,
+   "machines": 26,
+   "words": 496
+  },
+  "f51cb977": {
+   "alias": {
+    "U+20A9": "U+005C"
+   },
+   "characters": 228,
+   "dead_keys": 4,
+   "machines": 1,
+   "words": 472
+  },
+  "fccff523": {
+   "alias": {
+    "U+00A5": "U+005C",
+    "U+20A9": "U+005C"
+   },
+   "characters": 149,
+   "dead_keys": 1,
+   "machines": 2,
+   "words": 314
+  }
+ },
+ "layouts": [
+  {
+   "address": 160,
+   "altgr": false,
+   "compose": 0,
+   "dead_keys": [],
+   "id": "us",
+   "name": "US",
+   "number": 0,
+   "osd_value": 1
+  },
+  {
+   "address": 432,
+   "altgr": true,
+   "compose": 0,
+   "dead_keys": [],
+   "id": "uk",
+   "name": "United Kingdom",
+   "number": 1,
+   "osd_value": 2
+  },
+  {
+   "address": 704,
+   "altgr": true,
+   "compose": 35,
+   "dead_keys": [
+    "^",
+    "`",
+    "\u00b4"
+   ],
+   "id": "de",
+   "name": "German",
+   "number": 2,
+   "osd_value": 3
+  },
+  {
+   "address": 1046,
+   "altgr": true,
+   "compose": 41,
+   "dead_keys": [
+    "^",
+    "`",
+    "~",
+    "\u00a8"
+   ],
+   "id": "fr",
+   "name": "French",
+   "number": 3,
+   "osd_value": 4
+  },
+  {
+   "address": 1400,
+   "altgr": true,
+   "compose": 54,
+   "dead_keys": [
+    "^",
+    "`",
+    "~",
+    "\u00a8",
+    "\u00b4"
+   ],
+   "id": "es",
+   "name": "Spanish",
+   "number": 4,
+   "osd_value": 5
+  },
+  {
+   "address": 1780,
+   "altgr": true,
+   "compose": 127,
+   "dead_keys": [
+    "^",
+    "`",
+    "\u00a8",
+    "\u00b0",
+    "\u00b4",
+    "\u00b8",
+    "\u02c7",
+    "\u02d8",
+    "\u02d9",
+    "\u02db",
+    "\u02dd"
+   ],
+   "id": "cz",
+   "name": "Czech (QWERTZ)",
+   "number": 5,
+   "osd_value": 6
+  },
+  {
+   "address": 2306,
+   "altgr": true,
+   "compose": 78,
+   "dead_keys": [
+    "^",
+    "\u00a8",
+    "\u00b0",
+    "\u00b4",
+    "\u02c7",
+    "\u02dd"
+   ],
+   "id": "cz_qwerty",
+   "name": "Czech (QWERTY)",
+   "number": 6,
+   "osd_value": 7
+  },
+  {
+   "address": 2734,
+   "altgr": false,
+   "compose": 0,
+   "dead_keys": [],
+   "id": "jp",
+   "name": "Japanese (106/109)",
+   "number": 7,
+   "osd_value": 8
+  }
+ ],
+ "machines": {
+  "AVT_DPC-200": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "dccd3c3e"
+  },
+  "Al_Alamiah_AX170": {
+   "charset": "AE",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "3c7b22f9"
+  },
+  "Al_Alamiah_AX230": {
+   "charset": "AE",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "3c7b22f9"
+  },
+  "Al_Alamiah_AX370": {
+   "charset": "AE",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "3c7b22f9"
+  },
+  "Aucnet_NIA-2001": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": true,
+   "image": "a4ebacdc"
+  },
+  "Bawareth_Perfect_MSX1": {
+   "charset": "AR",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "97b28f29"
+  },
+  "CIEL_Expert-Turbo": {
+   "charset": "BR",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "e86f8f51"
+  },
+  "Canon V-20": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Canon V-20E": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "f42785d8"
+  },
+  "Canon V-20F": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "206b6fb5"
+  },
+  "Canon V-20G": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "d8178a8d"
+  },
+  "Canon V-20S": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "f14d60aa"
+  },
+  "Canon_V-10": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Canon_V-20_JP": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Canon_V-25": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Canon_V-30F": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Canon_V-8": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Casio_MX-10": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Casio_MX-15": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "dccd3c3e"
+  },
+  "Casio_PV-16": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Casio_PV-7": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Daewoo_CPC-300": {
+   "charset": "KR",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "05ac284e"
+  },
+  "Daewoo_CPC-300E": {
+   "charset": "KR",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "05ac284e"
+  },
+  "Daewoo_CPC-400S": {
+   "charset": "KR",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "05ac284e"
+  },
+  "Daewoo_CPC-51_Zemix V": {
+   "charset": "KR",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "05ac284e"
+  },
+  "Daewoo_CPC-61_Zemmix_Super_V": {
+   "charset": "KR",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "05ac284e"
+  },
+  "Daewoo_DPC-100": {
+   "charset": "KR",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "77238f1f"
+  },
+  "Daewoo_DPC-180": {
+   "charset": "KR",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "77238f1f"
+  },
+  "Daewoo_DPC-200": {
+   "charset": "KR",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "77238f1f"
+  },
+  "Daewoo_DPC-200E(FR)": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "206b6fb5"
+  },
+  "Eurohard_Dragon_MSX": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "f42785d8"
+  },
+  "Fenner_SPC-800": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "f42785d8"
+  },
+  "Frael_Bruc_100_1": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "dccd3c3e"
+  },
+  "Frael_Bruc_100_2": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "dccd3c3e"
+  },
+  "Fujitsu_FM-X": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "General_Paxon_PCT-55": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Goldstar_FC-200": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "dccd3c3e"
+  },
+  "Goldstar_FC-80": {
+   "charset": "KR",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "77238f1f"
+  },
+  "Goldstar_FC-80U": {
+   "charset": "KR",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "77238f1f"
+  },
+  "Goldstar_GFC-1080": {
+   "charset": "KR",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "77238f1f"
+  },
+  "Goldstar_GFC-1080A": {
+   "charset": "KR",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "77238f1f"
+  },
+  "Gradiente_Expert_DD_Plus": {
+   "charset": "BR",
+   "code_locks": 0,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "e86f8f51"
+  },
+  "Gradiente_Expert_GPC-1": {
+   "charset": "BR",
+   "code_locks": 0,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "e86f8f51"
+  },
+  "Gradiente_Expert_Plus": {
+   "charset": "BR",
+   "code_locks": 0,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "e86f8f51"
+  },
+  "Gradiente_Expert_XP-800": {
+   "charset": "BG",
+   "code_locks": 0,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "44f0f1dc"
+  },
+  "Hitachi MB-H2": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Hitachi_MB-H1": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Hitachi_MB-H21": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Hitachi_MB-H3": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Hitachi_MB-H50": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Hitachi_MB-H70": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "JVC_HC-7GB": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "f42785d8"
+  },
+  "Mitsubishi_ML-8000": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Mitsubishi_ML-F110": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Mitsubishi_ML-F120": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Mitsubishi_ML-F80": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "f42785d8"
+  },
+  "Mitsubishi_ML-FX1": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "f42785d8"
+  },
+  "Mitsubishi_ML-G10": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Mitsubishi_ML-G1_ES": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "793d1367"
+  },
+  "Mitsubishi_ML-G30_model_1": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Mitsubishi_ML-G30_model_2": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Mitsubishi_ML-G3_ES": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "793d1367"
+  },
+  "National_CF-1200": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "National_CF-2000": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "National_CF-2700": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "National_CF-3000": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "National_CF-3300": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "National_FS-1300": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "National_FS-4000": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "National_FS-4500": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "National_FS-4600F": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "National_FS-4700F": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "National_FS-5000F2": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "National_FS-5500F1": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "National_FS-5500F2": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Nikko_PC-70100": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "1ba92824"
+  },
+  "Olympia_PHC-2": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "206b6fb5"
+  },
+  "Panasonic_CF-2700_DE": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "d8178a8d"
+  },
+  "Panasonic_CF-2700_GB": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "f42785d8"
+  },
+  "Panasonic_FS-A1": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Panasonic_FS-A1F": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Panasonic_FS-A1FX": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Panasonic_FS-A1GT": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": true,
+   "image": "a4ebacdc"
+  },
+  "Panasonic_FS-A1MK2": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Panasonic_FS-A1ST": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": true,
+   "image": "a4ebacdc"
+  },
+  "Panasonic_FS-A1WSX": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": true,
+   "image": "a4ebacdc"
+  },
+  "Panasonic_FS-A1WX": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": true,
+   "image": "a4ebacdc"
+  },
+  "Philips_NMS_801": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "dccd3c3e"
+  },
+  "Philips_NMS_8220": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "dccd3c3e"
+  },
+  "Philips_NMS_8245": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "dccd3c3e"
+  },
+  "Philips_NMS_8245-16": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "793d1367"
+  },
+  "Philips_NMS_8245-19": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "206b6fb5"
+  },
+  "Philips_NMS_8250": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "dccd3c3e"
+  },
+  "Philips_NMS_8250-16": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "793d1367"
+  },
+  "Philips_NMS_8250-19": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "8ddde061"
+  },
+  "Philips_NMS_8255": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "dccd3c3e"
+  },
+  "Philips_VG_8000-00": {
+   "charset": "INT",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "fccff523"
+  },
+  "Philips_VG_8010-00": {
+   "charset": "INT",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "fccff523"
+  },
+  "Philips_VG_8010-19": {
+   "charset": "INT",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "d44a9dcc"
+  },
+  "Philips_VG_8020-00": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "dccd3c3e"
+  },
+  "Philips_VG_8020-19": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "206b6fb5"
+  },
+  "Philips_VG_8020-20": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "dccd3c3e"
+  },
+  "Philips_VG_8230": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "f42785d8"
+  },
+  "Philips_VG_8235-00": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "dccd3c3e"
+  },
+  "Philips_VG_8235-02": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "d8178a8d"
+  },
+  "Philips_VG_8235-19": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "206b6fb5"
+  },
+  "Philips_VG_8235-20": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "dccd3c3e"
+  },
+  "Philips_VG_8235-39": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "206b6fb5"
+  },
+  "Philips_VG_8240": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "f42785d8"
+  },
+  "Pioneer_PX-7": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Pioneer_PX-7UK": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "f42785d8"
+  },
+  "Pioneer_PX-V60": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Pioneer_UC-V102": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Samsung_SPC-800": {
+   "charset": "KR",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "77238f1f"
+  },
+  "Sanyo_MPC-1": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Sanyo_MPC-10": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Sanyo_MPC-100": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "f42785d8"
+  },
+  "Sanyo_MPC-10mkII": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Sanyo_MPC-11": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Sanyo_MPC-2": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Sanyo_MPC-2300": {
+   "charset": "RU",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "cd70bf4e"
+  },
+  "Sanyo_MPC-25FD": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Sanyo_MPC-25FS": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Sanyo_MPC-3": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Sanyo_MPC-6": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Sanyo_MPC-64": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "d8178a8d"
+  },
+  "Sanyo_PHC-23": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Sanyo_PHC-23J": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Sanyo_PHC-23JB": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Sanyo_PHC-28L": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "206b6fb5"
+  },
+  "Sanyo_PHC-28P": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "d8178a8d"
+  },
+  "Sanyo_PHC-28S": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "f42785d8"
+  },
+  "Sanyo_PHC-30N": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Sanyo_PHC-33": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Sanyo_PHC-35J": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Sanyo_PHC-70FD": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Sanyo_PHC-70FD2": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Sanyo_PHC-77": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Sanyo_PHC-SPC": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Sharp_HB-8000_1.1": {
+   "charset": "BH",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "f51cb977"
+  },
+  "Sharp_HB-8000_1.2": {
+   "charset": "BR",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "c1e595ef"
+  },
+  "Sony_HB-10": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Sony_HB-101": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Sony_HB-101P": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "f42785d8"
+  },
+  "Sony_HB-10P": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "f42785d8"
+  },
+  "Sony_HB-11": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Sony_HB-201": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Sony_HB-201P": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "f42785d8"
+  },
+  "Sony_HB-20P": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "793d1367"
+  },
+  "Sony_HB-501P": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "f42785d8"
+  },
+  "Sony_HB-55P": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "f42785d8"
+  },
+  "Sony_HB-701": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Sony_HB-701FD": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Sony_HB-75": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Sony_HB-75D": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "d8178a8d"
+  },
+  "Sony_HB-75P": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "f42785d8"
+  },
+  "Sony_HB-F1": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Sony_HB-F1II": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Sony_HB-F1XD": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Sony_HB-F1XDJ": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Sony_HB-F1XDmk2": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Sony_HB-F1XV": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Sony_HB-F5": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Sony_HB-F500": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Sony_HB-F500P": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "f42785d8"
+  },
+  "Sony_HB-F500_v2": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Sony_HB-F700D": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "d8178a8d"
+  },
+  "Sony_HB-F700F": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "206b6fb5"
+  },
+  "Sony_HB-F700P": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "f42785d8"
+  },
+  "Sony_HB-F700S": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "793d1367"
+  },
+  "Sony_HB-F900": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Sony_HB-F9P": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "f42785d8"
+  },
+  "Sony_HB-F9P_Russian": {
+   "charset": "RU",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "cd70bf4e"
+  },
+  "Sony_HB-F9S": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "793d1367"
+  },
+  "Sony_HB-G900AP": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "f42785d8"
+  },
+  "Sony_HB-G900D": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "d8178a8d"
+  },
+  "Sony_HB-G900P": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "f42785d8"
+  },
+  "Sony_HB-T600": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Spectravideo_SVI-728": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "dccd3c3e"
+  },
+  "Spectravideo_SVI-728_DK": {
+   "charset": "DK",
+   "code_locks": 0,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "e8efc273"
+  },
+  "Spectravideo_SVI-728_ES": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "793d1367"
+  },
+  "Spectravideo_SVI-728_SE": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "d8b3049d"
+  },
+  "Spectravideo_SVI-738": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "dccd3c3e"
+  },
+  "Spectravideo_SVI-738_DE": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "e28d7ae9"
+  },
+  "Spectravideo_SVI-738_DK": {
+   "charset": "DK",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "e8efc273"
+  },
+  "Spectravideo_SVI-738_PL": {
+   "charset": "PL",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "23b8ca22"
+  },
+  "Spectravideo_SVI-738_SE": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "d8b3049d"
+  },
+  "Talent_DPC-200": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "793d1367"
+  },
+  "Talent_TPC-310": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "793d1367"
+  },
+  "Toshiba_FS-TM1": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "dccd3c3e"
+  },
+  "Toshiba_HX-10": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "37f9d147"
+  },
+  "Toshiba_HX-10D": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Toshiba_HX-20E": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "dccd3c3e"
+  },
+  "Toshiba_HX-21": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Toshiba_HX-22": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Toshiba_HX-22I": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "dccd3c3e"
+  },
+  "Toshiba_HX-23": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Toshiba_HX-23F": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Toshiba_HX-32": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Toshiba_HX-33": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Toshiba_HX-34": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Toshiba_HX-51I": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "dccd3c3e"
+  },
+  "Victor_HC-7": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Victor_HC-80": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Victor_HC-90A": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Victor_HC-95A": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Yamaha_AX150": {
+   "charset": "AR",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "b5c25405"
+  },
+  "Yamaha_AX200": {
+   "charset": "AR",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "de5f2072"
+  },
+  "Yamaha_AX350II": {
+   "charset": "AE",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "3c7b22f9"
+  },
+  "Yamaha_AX350IIF": {
+   "charset": "AF",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "bc7cc779"
+  },
+  "Yamaha_AX500": {
+   "charset": "AR",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "b5c25405"
+  },
+  "Yamaha_CX11": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Yamaha_CX5F": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Yamaha_CX5M": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "f42785d8"
+  },
+  "Yamaha_CX5MII": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "dccd3c3e"
+  },
+  "Yamaha_CX5MII_128": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "dccd3c3e"
+  },
+  "Yamaha_CX5MU": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "dccd3c3e"
+  },
+  "Yamaha_CX7-128": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Yamaha_CX7M-128": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Yamaha_SX-100": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Yamaha_YIS-503": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Yamaha_YIS-503F": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "f42785d8"
+  },
+  "Yamaha_YIS-503II": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Yamaha_YIS-503IIIR": {
+   "charset": "RU",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "cd70bf4e"
+  },
+  "Yamaha_YIS-503IIR": {
+   "charset": "RU",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "cd70bf4e"
+  },
+  "Yamaha_YIS-604-128": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Yamaha_YIS-805-128R2": {
+   "charset": "RU",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "cd70bf4e"
+  },
+  "Yamaha_YIS-805-256": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Yashica_YC-64": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "f42785d8"
+  },
+  "Yeno_DPC-64": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "206b6fb5"
+  }
+ },
+ "rom_words": 3006
+}
