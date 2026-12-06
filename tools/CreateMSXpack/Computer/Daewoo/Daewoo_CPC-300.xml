@@ -42,7 +42,7 @@
       </block>
     </secondary>
   </primary>
-  <primary slot="2">
+  <primary slot="3">
     <secondary slot="0">
       <block start="0">
         <cart>B</cart>
