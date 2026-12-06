@@ -27,7 +27,7 @@ CreateCRC: vampier.db (CRC32 -> FW ID)                                          
 |---|---|---|
 | `conf.json` | `conf_t` | typy záznamů (BLOCK 0, DEVICE 1, KEYBOARD_LAYOUT 2, CARTRIGE 3, END 7) |
 | `block.json` | `block_t` | typy bloků 0-11 |
-| `device.json` | `device_t` (5 bitů) | názvy zařízení 0-27 (MEM_MAPPER = `DEV_MSX2_RAM`, TMS99xx = `DEV_VDP_TMS`, V99xx = `DEV_VDP_V99xx`) |
+| `device.json` | `device_t` (5 bitů) | názvy zařízení 0-28 (MEM_MAPPER = `DEV_MSX2_RAM`, TMS99xx = `DEV_VDP_TMS`, V99xx = `DEV_VDP_V99xx`) |
 | `mapper.json` | `mapper_typ_t` (6 bitů) | názvy mapperů 0-51 (psaní `GENRIC_16KB`/`GENRIC_8KB` je shodné s RTL) |
 | `cart_device.json` | `cart_typ_t` | FW ID: 0-14 cartridge z nabídky, 20-60 mappery ROM vybírané podle DB |
 | `deviceParams.json` | použití `io_device.param` v modulu každého zařízení | pojmenované parametry zařízení, viz oddíl 2.6 |
@@ -60,7 +60,7 @@ Text prvku je název z `device.json`; neznámý název vypíše `Device '<x>' ne
 | Atribut | Význam |
 |---|---|
 | `port`, `mask` | každý 8 bitů. Zařízení reaguje na přístup, když `(addr & mask) == port` |
-| pojmenované parametry | kódují se přes `deviceParams.json` (oddíl 2.6): `MODE` (TMS99xx: PAL/NTSC), `VDP_ID` a `VRAM` (V99xx: V9938/V9958, videopaměť 128/64/16 kB), `system` (PSG: true = PSG počítače s porty pro joystick/klávesnici), `OCM` (PPI), `inverted` (RESET_STATUS), `turbo` a `sram` (MATSUSHITA: počítač má přepínač turba 5,37 MHz a 2 kB SRAM), `hangul` a `level_2_via` (KANJI, jako openMSX: `hangul="true"` 7bitový řádek; `level_2_via` `read` (výchozí), `write` (FS-A1ST / GT), `interlocked_write_read` (FS-A1WX / WSX, Sanyo PHC-35J / 70FD), `only_level_1` (DAh / DBh se chovají jako D8h / D9h, maska 0xFC)). `S1985` (přepínané I/O FEh, port 40h maska F0h) parametr nemá; uvádí ho každý počítač s `<engine>S1985</engine>`. Ani `KANJI12` (přepínané I/O F7h, port 40h maska F0h, font kanji 12x12 stroje National FS-4600F v `ROM_SHA1`) parametr nemá |
+| pojmenované parametry | kódují se přes `deviceParams.json` (oddíl 2.6): `MODE` (TMS99xx: PAL/NTSC), `VDP_ID` a `VRAM` (V99xx: V9938/V9958, videopaměť 128/64/16 kB), `system` (PSG: true = PSG počítače s porty pro joystick/klávesnici), `OCM` (PPI), `inverted` (RESET_STATUS), `turbo` a `sram` (MATSUSHITA: počítač má přepínač turba 5,37 MHz a 2 kB SRAM), `hangul` a `level_2_via` (KANJI, jako openMSX: `hangul="true"` 7bitový řádek; `level_2_via` `read` (výchozí), `write` (FS-A1ST / GT), `interlocked_write_read` (FS-A1WX / WSX, Sanyo PHC-35J / 70FD), `only_level_1` (DAh / DBh se chovají jako D8h / D9h, maska 0xFC)). `S1985` (přepínané I/O FEh, port 40h maska F0h) parametr nemá; uvádí ho každý počítač s `<engine>S1985</engine>`. Ani `KANJI12` (přepínané I/O F7h, port 40h maska F0h, font kanji 12x12 stroje National FS-4600F v `ROM_SHA1`) parametr nemá. `RENSHA_TURBO` (automatická střelba Ren-Sha Turbo, rychlost v OSD) se píše bez `port` a `mask` |
 | `param` | surový 8bitový parametr pro zařízení **bez** záznamu v `deviceParams.json` |
 | `ROM_SHA1`, `rom_skip`, `rom_size` | vlastní ROM zařízení, připojená k záznamu (font KANJI) |
 | `shared_slot`, `shared_subslot`, `shared_block`, `shared_size` (všechny povinné společně), `shared_offset` (výchozí 0) | paměť zařízení je okno do existujícího bloku (KANJI v 1chipMSX používá blok ESE-RAM) |

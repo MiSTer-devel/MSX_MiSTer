@@ -106,6 +106,7 @@ Se SDRAM stačí modul 32 MB. Největší stroj (1chipMSX) potřebuje asi 8 MB, 
 | Firmware switch | Off / On, jen u strojů, které přepínač mají: turbo R, stroje Panasonic, National a Sanyo se zařízením Matsushita (switched I/O) a stroje s vestavěným softwarem za přepínačem (Sanyo PHC-77: Off nechá slot MSX-Write prázdný). |
 | R800 speed | Real (rychlost skutečného R800) / T-states (počty taktů Z80, jeden na takt 21,5 MHz) / 10.7MHz (počty taktů Z80 na 10,7 MHz). Zobrazuje se s přepínačem firmwaru, používá ho turbo R; projeví se při příštím zapnutí R800. |
 | Mouse | Port 1 (výchozí) / Port 2: joystickový port, který myš PS/2 převezme, když se pohne; joystick na tom portu ho vrátí. |
+| Ren-Sha Turbo | Off (výchozí) / 1–7: automatická střelba mezerníkem a tlačítkem A obou joystickových portů, asi 15 až 63 stisků za sekundu. Jen u strojů, které tento přepínač mají: Panasonic FS-A1FX, FS-A1WX, FS-A1WSX, FS-A1ST, FS-A1GT, Sanyo PHC-35J, PHC-70FD, Sony HB-F1II, HB-F1XD, HB-F1XDmk2, HB-F1XDJ, HB-F1XV. |
 | MIDI | **User Port**: MT32-pi (výchozí; [MT32-pi](https://github.com/dwhinham/mt32-pi) nebo jen MIDI OUT na pinu 1), MIDI In/Out (adaptér MIDI: OUT na pinu 1, IN na pinu 0), Off. Jakmile se MT32-pi najde, objeví se jeho volby: Use MT32-pi, Show Info (No / Yes: zpráva při změně jeho režimu / LCD-On / LCD-Auto: jeho displej v levém horním rohu obrazu, stále nebo 3 s po změně), výchozí Synth (Munt, FluidSynth), Munt ROM, SoundFont a Reset Hanging Notes. |
 | Video | Poměr stran, scandoubler (None, HQ2x, CRT 25/50/75 %), Vertical Crop, Scale (Normal, V-Integer, Narrower/Wider HV-Integer, HV-Integer), Border (platí pro VDP TMS i V99xx), Status LEDs (Off, On, Auto: popisky FDD, CAPS, KANA, PAUSE, TURBO a R800 dole v obraze, dokud LED svítí, v Auto jen 3 sekundy po změně některé LED). |
 | Audio | Hlasitost každého zdroje zvuku ve směsi: PSG, SCC, MSX-MUSIC, SFG (OPM), MoonSound, PCM (turbo R), DAC (Konami Synthesizer, Konami Ultimate Collection), Key click (cvakání kláves), Tape (páska). Kroky 0 dB (výchozí), −3, −6, −9, −12 dB, Off, +6, +3 dB; seznam od 0 dB klesá a přes Off přechází na zesílení. Zdroj, který stroj nemá, se neprojeví. Na 1chipMSX platí navíc hlasitosti nastavené jeho vlastním softwarem (porty 45h–46h). |
@@ -181,6 +182,7 @@ Jádro obsahuje tyto hardwarové moduly:
 - `SFG05` – [Yamaha SFG-05](https://www.msx.org/wiki/Yamaha_SFG-05)
 - Matsushita switched I/O (MSX2 / MSX2+ Panasonic, National a Sanyo): přepínač turba, přepínač firmware, 2 KB SRAM firmwaru
 - S1985 MSX-Engine switched I/O: 16 bajtů zálohované paměti (ukládá se se strojem), registr barvy / vzoru
+- `RENSHA_TURBO` – Ren-Sha Turbo (automatická střelba) strojů Panasonic, Sanyo a Sony, které ho mají, rychlost se nastavuje v OSD
 - hardware vestavěných textových editorů: MSX Bunsetsu Henkan se slovníkem (National FS-4500, FS-4700F), Toshiba TCX-2001/2002 (HX-33, HX-34), Yamaha Kanji Word Processor (YIS-805/256), oba poslední s 2 KB SRAM
 - CIEL Expert Turbo: přepínač turba
 - turbo R: řadič systému `S1990` (přepínání Z80/R800 a ROM/DRAM, přepínač firmware), PCM, klávesa Pause s LED, systémový časovač; viz [MSX turbo R](https://www.msx.org/wiki/MSX_turbo_R)

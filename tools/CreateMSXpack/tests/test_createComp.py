@@ -284,6 +284,15 @@ class CreateCompTest(unittest.TestCase):
             self.assertEqual(len(vdp), 1, name)
             self.assertEqual(vdp[0][4], param, name)          # VDP_ID [4:0], VRAM size [6:5]
 
+    def test_device_without_ports(self):
+        self.add_roms(CBIOS_ROMS)
+        self.add_xml('Rensha', VRAM_XML.replace('  <primary', '  <device>RENSHA_TURBO</device>\n  <primary') % ('V9938', ''))
+        self.run_tool()
+        with open(self.pack('Rensha'), 'rb') as f:
+            pack = f.read()
+        recs = [pack[i:i + 8] for i in range(8, len(pack), 8)]
+        self.assertTrue(bytes([1, 28, 0, 0, 0, 0, 0, 0]) in recs)       # DEVICE: no port, no mask
+
 
 if __name__ == '__main__':
     unittest.main()

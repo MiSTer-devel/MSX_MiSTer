@@ -27,7 +27,7 @@ CreateCRC: vampier.db (CRC32 -> FW ID)                                          
 |---|---|---|
 | `conf.json` | `conf_t` | record types (BLOCK 0, DEVICE 1, KEYBOARD_LAYOUT 2, CARTRIGE 3, END 7) |
 | `block.json` | `block_t` | block types 0-11 |
-| `device.json` | `device_t` (5 bit) | device names 0-27 (MEM_MAPPER = `DEV_MSX2_RAM`, TMS99xx = `DEV_VDP_TMS`, V99xx = `DEV_VDP_V99xx`) |
+| `device.json` | `device_t` (5 bit) | device names 0-28 (MEM_MAPPER = `DEV_MSX2_RAM`, TMS99xx = `DEV_VDP_TMS`, V99xx = `DEV_VDP_V99xx`) |
 | `mapper.json` | `mapper_typ_t` (6 bit) | mapper names 0-51 (the spellings `GENRIC_16KB`/`GENRIC_8KB` are as in the RTL) |
 | `cart_device.json` | `cart_typ_t` | FW IDs: 0-14 menu cartridges, 20-60 ROM mappers selected by the DB |
 | `deviceParams.json` | `io_device.param` use of each device module | named device parameters, see section 2.6 |
@@ -60,7 +60,7 @@ The element text is a name from `device.json`; an unknown name prints `Device '<
 | Attribute | Meaning |
 |---|---|
 | `port`, `mask` | 8 bit each. The device decodes an access when `(addr & mask) == port` |
-| named parameters | encoded through `deviceParams.json` (section 2.6): `MODE` (TMS99xx: PAL/NTSC), `VDP_ID` and `VRAM` (V99xx: V9938/V9958, video RAM 128/64/16 kB), `system` (PSG: true = the machine PSG with the joystick/keyboard ports), `OCM` (PPI), `inverted` (RESET_STATUS), `turbo` and `sram` (MATSUSHITA: the 5.37 MHz turbo switch and the 2 kB SRAM are present), `hangul` and `level_2_via` (KANJI, as openMSX: `hangul="true"` 7-bit row; `level_2_via` `read` (default), `write` (FS-A1ST / GT), `interlocked_write_read` (FS-A1WX / WSX, Sanyo PHC-35J / 70FD), `only_level_1` (DAh / DBh act as D8h / D9h, mask 0xFC)). `S1985` (switched I/O FEh, port 40h mask F0h) has no parameter; every machine with `<engine>S1985</engine>` declares it. `KANJI12` (switched I/O F7h, port 40h mask F0h, Kanji 12x12 font of the National FS-4600F in `ROM_SHA1`) has none either |
+| named parameters | encoded through `deviceParams.json` (section 2.6): `MODE` (TMS99xx: PAL/NTSC), `VDP_ID` and `VRAM` (V99xx: V9938/V9958, video RAM 128/64/16 kB), `system` (PSG: true = the machine PSG with the joystick/keyboard ports), `OCM` (PPI), `inverted` (RESET_STATUS), `turbo` and `sram` (MATSUSHITA: the 5.37 MHz turbo switch and the 2 kB SRAM are present), `hangul` and `level_2_via` (KANJI, as openMSX: `hangul="true"` 7-bit row; `level_2_via` `read` (default), `write` (FS-A1ST / GT), `interlocked_write_read` (FS-A1WX / WSX, Sanyo PHC-35J / 70FD), `only_level_1` (DAh / DBh act as D8h / D9h, mask 0xFC)). `S1985` (switched I/O FEh, port 40h mask F0h) has no parameter; every machine with `<engine>S1985</engine>` declares it. `KANJI12` (switched I/O F7h, port 40h mask F0h, Kanji 12x12 font of the National FS-4600F in `ROM_SHA1`) has none either. `RENSHA_TURBO` (Ren-Sha Turbo auto fire, speed in the OSD) is written without `port` and `mask` |
 | `param` | raw 8-bit parameter for devices **without** an entry in `deviceParams.json` |
 | `ROM_SHA1`, `rom_skip`, `rom_size` | the device's own ROM, appended to the record (KANJI font) |
 | `shared_slot`, `shared_subslot`, `shared_block`, `shared_size` (all required together), `shared_offset` (default 0) | the device memory is a window into an existing block (1chipMSX KANJI uses the ESE-RAM block) |

@@ -365,6 +365,14 @@ module devices  #(parameter sysCLK)
         .nv_wr(rtc_nv_wr)
     );
 
+    wire rensha;
+    dev_rensha_turbo #(.sysCLK(sysCLK)) dev_rensha_turbo (
+        .clk(cpu_bus.clk),
+        .io_device(io_device[DEV_RENSHA_TURBO]),
+        .speed(msx_user_config.rensha_speed),
+        .signal(rensha)
+    );
+
     wire [7:0] psg_data;
     MSX::sound_t psg_sound;
     dev_psg dev_psg
@@ -378,6 +386,7 @@ module devices  #(parameter sysCLK)
         .ps2_mouse(ps2_mouse),
         .mouse_port(msx_user_config.mouse_port),
         .tape_in(tape_in),
+        .rensha(rensha),
         .psg_echo(psg_echo),
         .kana_led(kana_led)
     );
@@ -468,6 +477,7 @@ module devices  #(parameter sysCLK)
         .data(ppi_data),
         .kb_upload_memory(kb_upload_memory),
         .ps2_key(ps2_key),
+        .rensha(rensha),
         .slot_config(slot_config),
         .keybeep(keybeep),
         .tape_motor_on(tape_motor_on),
