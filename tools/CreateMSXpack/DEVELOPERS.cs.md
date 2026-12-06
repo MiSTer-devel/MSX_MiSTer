@@ -18,14 +18,14 @@ ROM/ (by SHA1)      ├─ createDev.py  ─> MSX/CART_FW_EN.msx / _JP.msx (head
 CreateCRC: vampier.db (CRC32 -> FW ID)                                          ─ Load DB MAPPERS ────┘
 ```
 
-- `createComp.py` převádí XML počítače (`<msxConfig>`) na binární seznam 8bajtových záznamů (bloky, zařízení, rozložení klávesnice); za každým záznamem bloku ROM a zařízení KANJI hned následují jeho data. Zavaděč jádra `memory_upload.sv` ho přečte a naplní své tabulky slotů, paměti a zařízení.
+- `createComp.py` převádí XML počítače (`<msxConfig>`) na binární seznam 8bajtových záznamů (bloky, zařízení, tabulky klávesnice); za každým záznamem bloku ROM a zařízení KANJI hned následují jeho data. Zavaděč jádra `memory_upload.sv` ho přečte a naplní své tabulky slotů, paměti a zařízení.
 - `createDev.py` převádí `Extension/*.xml` (`<fwConfig>`) na tabulku konfigurací cartridgí indexovanou ID („FW ID“). Při naplnění slotu cartridge zavaděč vyhledá konfiguraci zvolené cartridge. U souboru ROM se vyhledá CRC32 v databázi mapperů a DB vrátí FW ID.
 - `tools.py` obsahuje sdílené pomocné funkce: prohledání složky ROM podle SHA1, čtení čísel, načítání JSON a kódování parametrů zařízení.
 - Tabulky JSON obsahují číselná ID. **Musí přesně odpovídat výčtům (enum) v RTL.**
 
 | Tabulka JSON | Výčet v RTL (`rtl/package.sv`) | Obsah |
 |---|---|---|
-| `conf.json` | `conf_t` | typy záznamů (BLOCK 0, DEVICE 1, KEYBOARD_LAYOUT 2, CARTRIGE 3, END 7) |
+| `conf.json` | `conf_t` | typy záznamů (BLOCK 0, DEVICE 1, KEYBOARD_LAYOUT 2, CARTRIGE 3, ID 5, END 7) |
 | `block.json` | `block_t` | typy bloků 0-11 |
 | `device.json` | `device_t` (5 bitů) | názvy zařízení 0-28 (MEM_MAPPER = `DEV_MSX2_RAM`, TMS99xx = `DEV_VDP_TMS`, V99xx = `DEV_VDP_V99xx`) |
 | `mapper.json` | `mapper_typ_t` (6 bitů) | názvy mapperů 0-53 (psaní `GENRIC_16KB`/`GENRIC_8KB` je shodné s RTL) |
@@ -49,6 +49,7 @@ Kořenový prvek `<msxConfig>`. Čísla mohou být desítková nebo hexadecimál
 | `<device>` | název zařízení | I/O zařízení nejvyšší úrovně, viz 2.2 |
 | `<id>` | text, nejvýše 32 znaků | jméno souboru, do kterého se ukládá SRAM stroje (`saves/MSX/machine/<id>.sav`). Nepovinné: bez něj se použije jméno souboru XML. Záznamy ID jsou hned za hlavičkou |
 | `<kbd_layout>` | base64 | 512bajtová mapa kláves z [../CreateKeyMap/README.md](../CreateKeyMap/README.md), stane se záznamem KEYBOARD_LAYOUT. Každý současný počítač vkládá `key_map_eu.bin` |
+| `<kbd_chars>` | base64 | znaková tabulka klávesnice počítače (znak → pozice v matici a SHIFT / GRAPH / CODE), sudý počet bajtů nejvýš 2048, stane se záznamy KEYBOARD_LAYOUT druhu 1 (viz 5.1). Nepovinné: bez ní nejsou rozložení z položky OSD **Keyboard** dostupná a počítač zůstává poziční. Oba prvky zapisuje `kbd_tables.py --xml`, viz [../CreateKeyMap/README.cs.md](../CreateKeyMap/README.cs.md#znakový-režim) |
 | `<primary slot="0..3">` | strom slotů | primární slot, viz 2.3 |
 
 Ostatní textové prvky v kořeni se uloží a ignorují (komentáře v XML zmiňují `type` a `video_standard`; nemají žádný účinek).
@@ -159,6 +160,7 @@ Odvozeno z `Computer/Philips/Philips_NMS_8245.xml`.
   <device mask="0xF8" port="0xA8">PPI</device>
   <device mask="0xFE" port="0xB4">RTC</device>
   <kbd_layout>BASE64 OF key_map_eu.bin (684 chars)</kbd_layout>
+  <kbd_chars>BASE64 OF THE CHARACTER TABLE</kbd_chars>
   <primary slot="0">                     <!-- not expanded: one secondary slot 0 -->
     <secondary slot="0">
       <block start="0" count="2">        <!-- pages 0-1 = 0000h-7FFFh -->
@@ -269,7 +271,7 @@ Hodnota položky OSD se převede na `cart_typ_t` v `rtl/msx_config.sv` a zavadě
 ### 4.1 Nový model počítače (bez nového hardwaru)
 
 1. Zkopírujte nejbližší XML v `Computer/<Vendor>/`. Referencí, kterou stávající soubory sledují, je openMSX `share/machines/<name>.xml`.
-2. Vyplňte zařízení, strom slotů a SHA1 ROM (`sha1sum` dumpů). Do `<kbd_layout>` vložte mapu kláves (base64 souboru `.bin` z CreateKeyMap).
+2. Vyplňte zařízení, strom slotů a SHA1 ROM (`sha1sum` dumpů). Tabulky klávesnice `<kbd_layout>` a `<kbd_chars>` doplní CreateKeyMap: vyčtěte tabulku kláves z BIOSu nového počítače a spusťte `kbd_tables.py --xml` ([../CreateKeyMap/README.cs.md](../CreateKeyMap/README.cs.md#po-přidání-stroje)).
 3. Dodržte limity jádra z 2.3 a 2.5.
 4. Sestavte jen tento počítač a sledujte konzoli:
    ```
@@ -306,12 +308,15 @@ Hodnota položky OSD se převede na `cart_typ_t` v `rtl/msx_config.sv` a zavadě
 
 ### 5.1 Pack počítače (`MSx`)
 
-- Hlavička, 8 bajtů: `'M' 'S' 'x' conf engine 0 0 0`, kde `conf = cpu<<6 | (wait_count & 7)<<3 | (cpu_frequency & 7)` a `engine` bit 0 = CMOS Z80, bit 1 = čekací stav na portech VDP (z `<engine>`).
-- Záznamy mají 8 bajtů, první bajt je typ záznamu. Pořadí: záznamy ID, zařízení nejvyšší úrovně bez `shared_slot`, všechny sloty `<primary>` v pořadí v XML, zařízení nejvyšší úrovně se `shared_slot`, rozložení klávesnice. Záznam END neexistuje: pack končí koncem souboru.
+- Hlavička, 8 bajtů: `'M' 'S' 'x' conf engine format 0 0`, kde `conf = cpu<<6 | (wait_count & 7)<<3 | (cpu_frequency & 7)`, `engine` bit 0 = CMOS Z80, bit 1 = čekací stav na portech VDP (z `<engine>`) a `format` je úroveň formátu packu (0, viz 5.3).
+- Záznamy mají 8 bajtů, první bajt je typ záznamu. Pořadí: záznamy ID, zařízení nejvyšší úrovně bez `shared_slot`, všechny sloty `<primary>` v pořadí v XML, zařízení nejvyšší úrovně se `shared_slot`, tabulky klávesnice (znaková, potom poziční). Záznam END neexistuje: pack končí koncem souboru.
 - ID: `05 offset c0 c1 c2 c3 c4 c5`, 6 znaků ID stroje od `offset`, doplněno nulami. Jádro starší než tento záznam se zastaví s NOT SUPPORTED CONF.
 - Záznam BLOCK: `00 addr type p0 p1 p2 p3 p4`, kde `addr = slot<<6 | subslot<<4 | start_page<<2 | (count-1)`.
 - Záznam DEVICE (nejvyšší úroveň): `01 dev_id port mask param size16k shared_ref shared_off`. Pokud je `size16k` > 0 a není `shared_ref`, následují data ROM. `shared_ref = 0x80 | slot<<4 | subslot<<2 | block`.
-- KEYBOARD_LAYOUT: `02 00 00 00 00 00 00 00` následovaný 512bajtovou tabulkou.
+- KEYBOARD_LAYOUT: `02 kind part parts 00 00 00 00` následovaný 512 bajty tabulky klávesnice.
+  - kind 0: poziční tabulka (`<kbd_layout>`); `part` a `parts` jsou 0.
+  - kind 1: znaková tabulka počítače (`<kbd_chars>`, 16bitová slova, nižší bajt první) rozdělená do `parts` záznamů (1 až 4) po 512 bajtech; `part` se počítá od 0, poslední je doplněný nulami.
+  - Jádro bez znakového režimu bajty 1 až 7 ignoruje a každý záznam načte jako poziční tabulku. Poziční tabulka je proto posledním záznamem klávesnice v packu a stejný pack funguje na obou jádrech. Jádro se znakovým režimem druh, který nezná, přeskočí.
 
 | Typ bloku | Název | Parametry (createComp) |
 |---|---|---|
@@ -335,6 +340,21 @@ Hodnota položky OSD se převede na `cart_typ_t` v `rtl/msx_config.sv` a zavadě
 - Konfigurace je seznam 6bajtových záznamů `type addr block_type p1 p2 p3` zakončený `07 00 00 00 00 00`. Bity slotu v `addr` jsou 0, slot cartridge doplní jádro operací OR.
 - Tabulka ROM je uint32 LE offset pro každou odlišnou ROM (jeden záznam na blok ROM), následují obrazy ROM doplněné FF na 16 kB.
 - Za obrazy ROM následuje tabulka jmen. Je pro Main_MiSTer (`docs/MSX/Configuration.txt`, oddíl 9), ne pro jádro: `'N' 'A' 'M' '1'`, pak tři seznamy, mappery (`mapper.json`), zařízení (`device.json`) a FW konfigurace (`cart_device.json`, 256 položek). Každý seznam je uint16 LE počet a tolik ASCII jmen zakončených NUL, indexovaných číslem; nepoužité číslo má prázdné jméno.
+
+### 5.3 Kompatibilita definic, nástrojů, packů a jader
+
+Jednotlivé části se k uživateli dostávají v různou dobu: jádro aktualizací MiSTeru, nástroje a definice přes update_msx_packs (vždy z konce větve `main`, tedy i mezi dvěma vydáními jádra), packy tehdy, když si je uživatel znovu sestaví. Změna proto musí fungovat se starším i novějším sousedem a odmítá se jen to, co fungovat nemůže.
+
+| Kombinace | Pravidlo |
+|---|---|
+| nové definice, starší `createComp.py` | Prvky nejvyšší úrovně a atributy, které nezná, ignoruje; zařízení, které nezná, s hláškou vynechá; pack sestaví. Nová nepovinná data patří do nového prvku nebo atributu, význam stávajícího se nemění. |
+| starší definice, nový `createComp.py` | Každý novější prvek je nepovinný. |
+| nový pack, starší jádro | Nová data patří tam, kam se starší jádro nedívá: bajty 5 až 7 hlavičky, bajty 1 až 7 záznamu KEYBOARD_LAYOUT, nebo záznam KEYBOARD_LAYOUT nového druhu umístěný před poziční tabulkou. Nový typ záznamu nebo bloku starší jádro zastaví s NOT SUPPORTED CONF / NOT SUPPORTED BLOCK; použijte ho jen tehdy, když bez něj počítač fungovat nemůže. |
+| starší pack, nové jádro | Vše novější je nepovinné: pack bez znakové tabulky dá poziční klávesnici. |
+
+**Úroveň formátu** (bajt 5 hlavičky, `PACK_FORMAT` v `createComp.py`, `MSX::PACK_FORMAT` v `rtl/package.sv`): nejnižší úroveň, kterou jádro musí znát, aby pack načetlo. Pack vyšší úrovně jádro odmítne s NOT SUPPORTED CONF, čímž uživatele přiměje jádro aktualizovat. Obě konstanty zvyšujte zároveň a jen při změně, kterou starší jádro načíst nesmí; co starší jádro ignoruje, úroveň nemění. Jádra do Release 20261205 se na tento bajt nedívají; zastaví se jen na neznámém typu záznamu nebo bloku.
+
+Kontroly: `rtl/tb/run_kbd_upload.sh` s `OLD=<git rev>` nahraje packy do nahrávače a klávesnice staršího jádra (bez chyby, poziční tabulka na místě). Starší nástroj nad současnými definicemi: vezměte `tools/CreateMSXpack` starší revize (`git archive <rev> tools/CreateMSXpack`), spusťte jeho `createComp.py --xml-dir <současné Computer>` a packy porovnejte s packy současného nástroje.
 
 ## 6. Úskalí
 

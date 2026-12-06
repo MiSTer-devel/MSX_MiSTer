@@ -111,7 +111,7 @@ code of the character:
    for all machines and is built into the core (`rtl/peripheral/kbd_pc.mif`).
 2. **Machine table**: a character gives the matrix position and the SHIFT / GRAPH / CODE state the
    BIOS of the machine needs for it, and for an accented character the dead key to type first. It
-   is stored in the machine pack (`<kbd_chars>` of the machine XML, record KEYBOARD_CHARS).
+   is stored in the machine pack (`<kbd_chars>` of the machine XML).
 
 The core presses the MSX key with the modifiers of the machine, not with those held on the PC.
 Shift+2 on a Czech keyboard therefore types `2` on every machine, AltGr+V types `@`, and a dead
@@ -152,7 +152,7 @@ it stops on a difference.
 | Option of `kbd_tables.py` | Meaning |
 |---|---|
 | `--xml DIR` | write `<kbd_layout>` (from `key_map_eu.bin`) and `<kbd_chars>` into every machine XML under `DIR`; the machine is found by the file name |
-| `--report` | print what every layout types on every group of machines, and what it cannot type |
+| `--report` | print how many characters of every layout each group of machines can type |
 | `--tb DIR` | memory images and expected results for `rtl/peripheral/tb/keyboard_char_tb.sv` |
 | `--out DIR`, `--mif FILE`, `--posmif FILE` | where the binary tables and the two `.mif` files go |
 

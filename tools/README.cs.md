@@ -69,10 +69,13 @@ Dokumentace: [README](CreateCRC/README.cs.md) | [README (EN)](CreateCRC/README.m
 
 ### CreateKeyMap
 
-Vyrobí 512bajtové tabulky, které překládají scancody PS/2 na klávesnicovou matici MSX. Vkládají
-se do XML strojů; všechny stroje dnes používají tabulku `eu`.
+Vyrobí tabulky klávesnice: 512bajtové poziční tabulky, které překládají scancody PS/2 na
+klávesnicovou matici MSX (všechny stroje používají tabulku `eu`), a tabulky znakového režimu
+(rozložení PC v jádře, jedna znaková tabulka na klávesnici stroje). Tabulky strojů se vkládají do
+XML strojů.
 
-Spuštění (v `tools/CreateKeyMap`): `python createKeyMap.py`.
+Spuštění (v `tools/CreateKeyMap`): `python createKeyMap.py`, potom
+`python core/kbd_tables.py --xml ../CreateMSXpack/Computer`.
 Dokumentace: [README](CreateKeyMap/README.cs.md) | [README (EN)](CreateKeyMap/README.md).
 
 ### vdptest

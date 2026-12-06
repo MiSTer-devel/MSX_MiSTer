@@ -144,6 +144,9 @@ module memory_upload
 
     state_t state = STATE_IDLE;
     logic [10:0] kbd_last;          // last address of the keyboard table being loaded
+    logic        kbd_stb = 1'b0;    // a byte of the table was taken
+    logic        kbd_skip;          // table of a kind this core does not know: read and dropped
+    logic        kbd_final;         // last part of the character table
     initial begin
         kb_upload_memory.chars       = 1'b0;
         kb_upload_memory.chars_valid = 1'b0;
@@ -371,7 +374,8 @@ module memory_upload
         if (ram_ce) ram_addr <= ram_addr + 1'd1;
 
         kb_upload_memory.we  <= '0;
-        if (kb_upload_memory.we) kb_upload_memory.addr <= kb_upload_memory.addr + 1'd1;
+        kbd_stb              <= 1'b0;
+        if (kbd_stb) kb_upload_memory.addr <= kb_upload_memory.addr + 1'd1;
 
         if (ddr3_ready && ~ddr3_rd) begin
             case(state)
@@ -492,7 +496,10 @@ module memory_upload
                     end
                 end
                 STATE_CHECK_CONF: begin
-                    if ({conf[0], conf[1], conf[2]} == {"M", "S", "x"}) begin
+                    if ({conf[0], conf[1], conf[2]} == {"M", "S", "x"} && conf[5] > MSX::PACK_FORMAT) begin
+                        error <= ERR_NOT_SUPPORTED_CONF;        // the pack needs a newer core
+                        state <= STATE_STOP;
+                    end else if ({conf[0], conf[1], conf[2]} == {"M", "S", "x"}) begin
                         state                    <= STATE_READ_CONF;
                         next_state               <= STATE_LOAD_CONF;
                         ddr3_request             <= '1;
@@ -519,25 +526,28 @@ module memory_upload
                             size    <= conf[1][1:0];
                             current_io_ref_mapper <= lay_q0.device_ref;
                         end
+                        // Keyboard table, 512 bytes. conf[1] = kind: 0 positional table, 1 character
+                        // table of the machine (part conf[2] of conf[3]); any other kind is skipped.
+                        // A core without the character mode loads every kind as the positional
+                        // table, so the pack has that one last.
                         CONF_LAYOUT:  begin
                             $display("  LOAD KBD LAYOUT");
-                            kb_upload_memory.addr  <= '0;
-                            kb_upload_memory.rq    <= '1;
-                            kb_upload_memory.chars <= '0;
-                            kbd_last               <= 11'h1FF;
-                            state                  <= STATE_LOAD_KBD_LAYOUT;
-                        end
-                        CONF_KBD_CHARS: begin                   // character table, conf[2:1] = bytes
-                            if ({conf[2], conf[1]} == 16'd0 || {conf[2], conf[1]} > 16'd2048) begin
-                                error <= ERR_NOT_SUPPORTED_CONF;
-                                state <= STATE_STOP;
+                            if (conf[1] == 8'd1 && conf[2] < 8'd4) begin
+                                kb_upload_memory.addr  <= {conf[2][1:0], 9'd0};
+                                kbd_last               <= {conf[2][1:0], 9'h1FF};
+                                kb_upload_memory.rq    <= 1'b1;
+                                kb_upload_memory.chars <= 1'b1;
+                                kbd_skip               <= 1'b0;
+                                kbd_final              <= {1'b0, conf[2]} + 9'd1 == {1'b0, conf[3]};
                             end else begin
                                 kb_upload_memory.addr  <= '0;
-                                kb_upload_memory.rq    <= '1;
-                                kb_upload_memory.chars <= '1;
-                                kbd_last               <= {conf[2][2:0], conf[1]} - 11'd1;
-                                state                  <= STATE_LOAD_KBD_LAYOUT;
+                                kbd_last               <= 11'h1FF;
+                                kb_upload_memory.rq    <= conf[1] == 8'd0;
+                                kb_upload_memory.chars <= 1'b0;
+                                kbd_skip               <= conf[1] != 8'd0;
+                                kbd_final              <= 1'b0;
                             end
+                            state <= STATE_LOAD_KBD_LAYOUT;
                         end
                         CONF_DEVICE:  begin
                             if (dev_slot_free) begin
@@ -1101,12 +1111,13 @@ module memory_upload
                     $display("CART_CONFIG DDR ADDR %x", DDR3_BASE_FW_ADDR + {8'b0, conf[2][3:0], conf[1], conf[0]});
                 end
                 STATE_LOAD_KBD_LAYOUT: begin
-                    if (~kb_upload_memory.we) begin
+                    if (~kbd_stb) begin
                         ddr3_rd               <= 1'b1;
-                        kb_upload_memory.we   <= 1'b1;
+                        kbd_stb               <= 1'b1;
+                        kb_upload_memory.we   <= ~kbd_skip;
                         kb_upload_memory.data <= ddr3_dout;
                         if (kb_upload_memory.addr == kbd_last) begin
-                            if (kb_upload_memory.chars) kb_upload_memory.chars_valid <= 1'b1;
+                            if (kbd_final) kb_upload_memory.chars_valid <= 1'b1;
                             state <= STATE_READ_CONF;
                         end
                     end

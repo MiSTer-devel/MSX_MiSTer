@@ -24,6 +24,16 @@ ENGINE_FLAGS = {
     'T9769': 0x03,
 }
 
+# Header byte 5: the lowest pack format level a core must know to load the pack. A core refuses
+# a higher level than its own (MSX::PACK_FORMAT) with NOT SUPPORTED CONF. Raise it only for a
+# change an older core must not load; whatever an older core can skip or ignore keeps the level.
+PACK_FORMAT = 0
+
+# KEYBOARD_LAYOUT record: kind of the table in byte 1, 512 bytes of data
+KBD_PART = 512
+KBD_KIND_POSITIONAL = 0
+KBD_KIND_CHARS = 1      # byte 2 = part number, byte 3 = number of parts
+
 REPORT_NAME = 'createComp_report.txt'
 
 # Problems of the pack being built; a missing ROM means the pack is not written
@@ -183,7 +193,7 @@ def create_msx_config_header(config, outfile):
     #CPU frequency
     conf = conf | (cpu_frequency & 0x7)
 
-    data = struct.pack('BBBBBBBB', ord('M'), ord('S'), ord('x'), conf, ENGINE_FLAGS[engine], 0, 0, 0)
+    data = struct.pack('BBBBBBBB', ord('M'), ord('S'), ord('x'), conf, ENGINE_FLAGS[engine], PACK_FORMAT, 0, 0)
     outfile.write(data)
 
 def create_msx_config_id(machine_id, outfile, constants):
@@ -586,18 +596,38 @@ def create_msx_config_primary(primary, outfile, files_with_sha1, constants):
         elif 'secondary' in slot_data:
             create_msx_config_subslot(slot, slot_data['secondary'], outfile, files_with_sha1, constants)
 
-def create_msx_config_kbd_layout(layout, outfile, constants):
+def create_msx_config_keyboard(layout, chars, outfile, constants):
     """
-    Writes the configuration for the kezboard layout to the output file.
+    Writes the keyboard tables to the output file. Every table is a KEYBOARD_LAYOUT record with the
+    kind of the table in byte 1 and 512 bytes of data.
 
-    :param layout: Base64 encoded layout
+    A core without the character mode ignores the kind and loads every record as the positional
+    table, the last one stays. So the character table (kind 1, in parts of 512 bytes) goes first
+    and the positional table (kind 0) last: the same pack works on both cores.
+
+    :param layout: Base64 encoded positional table (512 bytes)
+    :param chars: Base64 encoded character table (tools/CreateKeyMap/core), or None
     :param outfile: Opened file object for writing.
     :param constants: Dictionary with configuration constants.
     """
-    if layout and layout[0]:
-        data = struct.pack('BBBBBBBB', constants['conf']['KEYBOARD_LAYOUT'], 0, 0, 0, 0, 0, 0, 0)
-        outfile.write(data)
-        outfile.write(base64.b64decode(layout[0]))
+    record = constants['conf']['KEYBOARD_LAYOUT']
+    if not (layout and layout[0]):
+        if chars and chars[0]:
+            warn("kbd_chars without kbd_layout: the character table is left out")
+        return
+    pos = base64.b64decode(layout[0])
+    if len(pos) != KBD_PART:
+        raise ValueError(f"kbd_layout: {len(pos)} bytes, expected {KBD_PART}")
+    if chars and chars[0]:
+        data = base64.b64decode(chars[0])
+        if not data or len(data) % 2 or len(data) > 4 * KBD_PART:
+            raise ValueError(f"kbd_chars: {len(data)} bytes, expected an even number up to {4 * KBD_PART}")
+        parts = (len(data) + KBD_PART - 1) // KBD_PART
+        for i in range(parts):
+            outfile.write(struct.pack('BBBBBBBB', record, KBD_KIND_CHARS, i, parts, 0, 0, 0, 0))
+            outfile.write(data[i * KBD_PART:(i + 1) * KBD_PART].ljust(KBD_PART, b'\0'))
+    outfile.write(struct.pack('BBBBBBBB', record, KBD_KIND_POSITIONAL, 0, 0, 0, 0, 0, 0))
+    outfile.write(pos)
 
 def create_msx_config_device(device, outfile, files_with_sha1, constants):
     for (device, parameters) in device :
@@ -690,7 +720,7 @@ def create_msx_config(config, file_name, path, files_with_sha1, constants, outpt
         create_msx_config_device([d for d in devices if 'shared_slot' not in d[1]], outfile, files_with_sha1, constants)
         create_msx_config_primary(config.get('primary', {}), outfile, files_with_sha1, constants)
         create_msx_config_device([d for d in devices if 'shared_slot' in d[1]], outfile, files_with_sha1, constants)
-        create_msx_config_kbd_layout(config.get('kbd_layout', None), outfile, constants)
+        create_msx_config_keyboard(config.get('kbd_layout', None), config.get('kbd_chars', None), outfile, constants)
     except Exception as e:
         pack_log['error'] = str(e)
         print(e)

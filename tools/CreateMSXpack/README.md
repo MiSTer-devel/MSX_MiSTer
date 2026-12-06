@@ -475,7 +475,7 @@ After any of these messages the machine does not start: the core stays in reset 
 | OSD text | Meaning and fix |
 |---|---|
 | BAD MSX CONF | The file loaded as ROM PACK is not a machine pack (for example the FW pack). |
-| NOT SUPPORTED CONF | The pack contains an unknown record. Rebuild the pack with tools from the same version as the core. |
+| NOT SUPPORTED CONF | The pack contains an unknown record or needs a newer core (pack made by newer tools than the core). Update the core or rebuild. |
 | NOT SUPPORTED BLOCK | The pack contains a block type this core does not know (pack made by newer tools than the core). Update the core or rebuild. |
 | BAD MSX FW CONF | The file loaded as FW PACK is not a FW pack. |
 | NOT FW CONF | A cartridge slot needs the FW pack but none is loaded (the **Empty** item and plain ROM cartridges included), or the MoonSound ROM `yrw801.rom` was missing when the FW pack was built. Load or rebuild the FW pack. |

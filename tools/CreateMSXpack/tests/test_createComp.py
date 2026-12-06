@@ -2,6 +2,7 @@
 
 Run from tools/CreateMSXpack:  py -m unittest discover tests
 """
+import base64
 import hashlib
 import os
 import shutil
@@ -335,6 +336,29 @@ class CreateCompTest(unittest.TestCase):
         self.assertTrue(bytes([0, 0xF2, 4, 53, 0, 0, 0, 0]) in recs)         # MAPPER FSA1FM2
         self.assertTrue(bytes([0, 0xF2, 2, 0, 0, 0, 0, 0]) in recs)          # SRAM size 0: the SRAM of the machine
         self.assertEqual(sum(1 for r in recs if r[0] == 0 and r[2] == 2), 2)
+
+    def test_keyboard_tables(self):
+        """The character table goes before the positional one, in records an older core takes
+        for the positional table; an element the tool does not know changes nothing."""
+        self.add_roms(CBIOS_ROMS)
+        self.add_xml('Good')
+        self.run_tool()
+        with open(self.pack('Good'), 'rb') as f:
+            plain = f.read()
+        self.assertEqual(plain[5], 0)                                   # pack format level
+        self.assertEqual(plain[-520:-512], bytes([2, 0, 0, 0, 0, 0, 0, 0]))
+
+        table = bytes(range(256)) * 2 + bytes(range(88))                # 600 bytes: two parts
+        with open(CBIOS_XML, encoding='utf-8') as f:
+            xml = f.read()
+        extra = '<kbd_chars>%s</kbd_chars><future_element x="1">data</future_element>' % base64.b64encode(table).decode()
+        self.add_xml('Good', xml.replace('<kbd_layout>', extra + '<kbd_layout>'))
+        self.run_tool()
+        with open(self.pack('Good'), 'rb') as f:
+            pack = f.read()
+        parts = (bytes([2, 1, 0, 2, 0, 0, 0, 0]) + table[:512] +
+                 bytes([2, 1, 1, 2, 0, 0, 0, 0]) + table[512:] + bytes(512 - 88))
+        self.assertEqual(pack, plain[:-520] + parts + plain[-520:])
 
 
 if __name__ == '__main__':

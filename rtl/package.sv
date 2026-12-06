@@ -45,7 +45,7 @@ typedef enum logic [5:0] {MAPPER_NONE, MAPPER_OFFSET, MAPPER_ASCII16, MAPPER_RTY
                           MAPPER_FSA1FM1, MAPPER_FSA1FM2,
                           MAPPER_UNUSED} mapper_typ_t;
 typedef enum logic [3:0] {BLOCK_RAM, BLOCK_ROM, BLOCK_SRAM, BLOCK_DEVICE, BLOCK_MAPPER, BLOCK_CART, BLOCK_REF_MEM, BLOCK_REF_DEV, BLOCK_IO_DEVICE, BLOCK_EXPANDER, BLOCK_REF_SHARED_MEM, BLOCK_FLASH} block_t;
-typedef enum logic [2:0] {CONF_BLOCK, CONF_DEVICE, CONF_LAYOUT, CONF_CARTRIGE, CONF_BLOCK_FW, CONF_ID, CONF_KBD_CHARS, CONF_END} conf_t;
+typedef enum logic [2:0] {CONF_BLOCK, CONF_DEVICE, CONF_LAYOUT, CONF_CARTRIGE, CONF_BLOCK_FW, CONF_ID, CONF_UNUSED6, CONF_END} conf_t;
 typedef enum logic [3:0] {ERR_NONE, ERR_BAD_MSX_CONF, ERR_NOT_SUPPORTED_CONF, ERR_NOT_SUPPORTED_BLOCK, ERR_BAD_MSX_FW_CONF, ERR_NOT_FW_CONF, ERR_DEVICE_MISSING, ERR_MISSING_SOURCE, ERR_NO_CRC_DB, ERR_NO_CRC_FOUND, ERR_NO_MEMORY, ERR_FDC_PRESENT, ERR_ROM_TOO_BIG} error_t;
 
 interface clock_bus_if(
@@ -592,6 +592,8 @@ package MSX;
 
     // clk_core frequency in Hz (pll outclk_1). The only place it is defined.
     localparam int CLK_CORE_HZ = 21477270;
+    // Highest pack format level this core loads (machine pack header byte 5, createComp.py PACK_FORMAT)
+    localparam logic [7:0] PACK_FORMAT = 8'd0;
 
     // DDR3 areas of the OSD files, offset from 0x30000000 (ddram.sv). The HPS writes a file
     // whole at its address: the load addresses in CONF_STR (MSX.sv) must be these.

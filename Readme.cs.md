@@ -126,7 +126,7 @@ Když načtení selže, informační řádek OSD zobrazí jedno z těchto hláš
 | Hlášení | Význam |
 |---|---|
 | BAD MSX CONF | Soubor načtený jako ROM PACK není balíčkem stroje. |
-| NOT SUPPORTED CONF | Balíček obsahuje neznámý záznam – verze balíčku a jádra si neodpovídají. |
+| NOT SUPPORTED CONF | Balíček obsahuje neznámý záznam nebo potřebuje novější jádro – verze balíčku a jádra si neodpovídají. Aktualizujte jádro, nebo balíčky sestavte znovu. |
 | NOT SUPPORTED BLOCK | Balíček obsahuje neznámý typ bloku – verze balíčku a jádra si neodpovídají. |
 | BAD MSX FW CONF | Soubor načtený jako FW PACK není FW balíčkem. |
 | NOT FW CONF | FW balíček není načten, ale vybraná cartridge jej potřebuje (každý typ cartridge včetně obyčejné ROM), nebo v FW balíčku chybí ROM, kterou cartridge potřebuje (např. `yrw801.rom` pro MoonSound). |

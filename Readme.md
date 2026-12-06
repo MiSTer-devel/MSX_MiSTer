@@ -126,7 +126,7 @@ When a load fails, the OSD info line shows one of these. After any of them the m
 | Message | Meaning |
 |---|---|
 | BAD MSX CONF | The file loaded as ROM PACK is not a machine pack. |
-| NOT SUPPORTED CONF | The pack contains an unknown record – the pack and the core versions do not match. |
+| NOT SUPPORTED CONF | The pack contains an unknown record or needs a newer core – the pack and the core versions do not match. Update the core, or rebuild the packs. |
 | NOT SUPPORTED BLOCK | The pack contains an unknown block type – the pack and the core versions do not match. |
 | BAD MSX FW CONF | The file loaded as FW PACK is not a FW pack. |
 | NOT FW CONF | The FW pack is not loaded but the selected cartridge needs it (every cartridge type, plain ROM included), or a ROM the cartridge needs is missing in the FW pack (e.g. `yrw801.rom` for MoonSound). |

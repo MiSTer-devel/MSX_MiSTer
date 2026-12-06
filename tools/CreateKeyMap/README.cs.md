@@ -110,7 +110,7 @@ v Unicode:
    pro všechny stroje a je součástí jádra (`rtl/peripheral/kbd_pc.mif`).
 2. **Tabulka stroje**: znak dá pozici v matici a stav SHIFT / GRAPH / CODE, které k němu BIOS
    stroje potřebuje, a u znaku s diakritikou mrtvou klávesu, která se píše před ním. Je uložená
-   v balíčku stroje (`<kbd_chars>` v XML stroje, záznam KEYBOARD_CHARS).
+   v balíčku stroje (`<kbd_chars>` v XML stroje).
 
 Jádro stiskne klávesu MSX s modifikátory stroje, ne s těmi, které se drží na PC. Shift+2 na české
 klávesnici tedy na každém stroji napíše `2`, AltGr+V napíše `@` a mrtvá klávesa s písmenem napíše
@@ -149,7 +149,7 @@ dělá jádro, a každý záznam stroje kontroluje proti klávesám změřeným 
 | Volba `kbd_tables.py` | Význam |
 |---|---|
 | `--xml DIR` | zapíše `<kbd_layout>` (z `key_map_eu.bin`) a `<kbd_chars>` do každého XML stroje pod `DIR`; stroj se hledá podle jména souboru |
-| `--report` | vypíše, co každé rozložení píše na každé skupině strojů a co napsat nejde |
+| `--report` | vypíše, kolik znaků každého rozložení která skupina strojů napíše |
 | `--tb DIR` | obsahy pamětí a očekávané výsledky pro `rtl/peripheral/tb/keyboard_char_tb.sv` |
 | `--out DIR`, `--mif FILE`, `--posmif FILE` | kam se zapíšou binární tabulky a oba soubory `.mif` |
 
