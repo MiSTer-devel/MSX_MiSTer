@@ -130,6 +130,35 @@ XREF_XML = """<?xml version="1.0" ?>
 """
 
 
+# Two mappers of one machine with the same ROM and the same SRAM (Panasonic FS-A1FM)
+SHARED_SRAM_XML = """<?xml version="1.0" ?>
+<msxConfig>
+  <device mask="0xFE" port="0x98" MODE="PAL">TMS99xx</device>
+  <primary slot="0">
+    <block start="0" count="2">
+      <memory SHA1="2f997e8a57528518c82ab3693fdae243dbbcc508" filename="cbios_main_msx1.rom">ROM</memory>
+    </block>
+  </primary>
+  <primary slot="3">
+    <secondary slot="1">
+      <block start="1" count="1">
+        <memory SHA1="2f997e8a57528518c82ab3693fdae243dbbcc508" filename="cbios_main_msx1.rom" size="16384">ROM</memory>
+        <mapper>FSA1FM1</mapper>
+        <sram>8192</sram>
+      </block>
+    </secondary>
+    <secondary slot="3">
+      <block start="0" count="3">
+        <shared_memory slot="3" subslot="1" block="1" size="16384">ROM</shared_memory>
+        <mapper>FSA1FM2</mapper>
+        <sram>SHARED</sram>
+      </block>
+    </secondary>
+  </primary>
+</msxConfig>
+"""
+
+
 class CreateCompTest(unittest.TestCase):
     def setUp(self):
         self.tmp = tempfile.mkdtemp()
@@ -292,6 +321,20 @@ class CreateCompTest(unittest.TestCase):
             pack = f.read()
         recs = [pack[i:i + 8] for i in range(8, len(pack), 8)]
         self.assertTrue(bytes([1, 28, 0, 0, 0, 0, 0, 0]) in recs)       # DEVICE: no port, no mask
+
+    def test_shared_sram(self):
+        self.add_roms(CBIOS_ROMS)
+        self.add_xml('Shared', SHARED_SRAM_XML)
+        self.run_tool()
+        with open(self.pack('Shared'), 'rb') as f:
+            pack = f.read()
+        recs = [pack[i:i + 8] for i in range(8, len(pack), 8)]
+        self.assertTrue(bytes([0, 0xD4, 4, 52, 0, 0, 0, 0]) in recs)         # MAPPER FSA1FM1
+        self.assertTrue(bytes([0, 0xD4, 2, 8, 0, 0, 0, 0]) in recs)          # SRAM 8 kB
+        self.assertTrue(bytes([0, 0xF2, 10, 0x35, 0, 1, 1, 0]) in recs)      # SHARED_MEM: block 1 of slot 3-1, read-only
+        self.assertTrue(bytes([0, 0xF2, 4, 53, 0, 0, 0, 0]) in recs)         # MAPPER FSA1FM2
+        self.assertTrue(bytes([0, 0xF2, 2, 0, 0, 0, 0, 0]) in recs)          # SRAM size 0: the SRAM of the machine
+        self.assertEqual(sum(1 for r in recs if r[0] == 0 and r[2] == 2), 2)
 
 
 if __name__ == '__main__':

@@ -4,18 +4,17 @@
 
 Zpět na [Readme](Readme.cs.md).
 
-Jádro není svázáno s jedním počítačem: každý stroj níže je definice (soubor XML v `tools/CreateMSXpack/Computer/`), která se převede na ROM PACK (`.msx`). Je zde **233 definic** od 37 výrobců:
+Jádro není svázáno s jedním počítačem: každý stroj níže je definice (soubor XML v `tools/CreateMSXpack/Computer/`), která se převede na ROM PACK (`.msx`). Je zde **234 definic** od 37 výrobců:
 
 | Generace | Počet |
 |---|---|
 | MSX1 | 135 (124 s VDP TMS99xx, 11 s V9938 a BIOSem MSX1) |
-| MSX2 | 85 |
+| MSX2 | 86 |
 | MSX2+ | 9 |
 | MSX turbo R | 3 |
 | 1chipMSX / OCM (třída MSX2+) | 1 |
 
-165 z nich vzniklo v listopadu 2026 převodem popisů strojů z openMSX (`share/machines`).
-Stroje z openMSX, které zatím podporované nejsou, jsou na konci.
+166 z nich vzniklo v listopadu a prosinci 2026 převodem popisů strojů z openMSX (`share/machines`).
 
 **Obrazy ROM nejsou součástí.** ROM si dodáte sami a balíčky si sestavíte nástrojem [CreateMSXpack](tools/CreateMSXpack/README.cs.md) (viz též [Nástroje](tools/README.cs.md)). Bez vlastních ROM lze sestavit jen oba stroje C-BIOS a 1chipMSX. **1chipMSX** navíc potřebuje `OCM-BIOS.DAT` jako první soubor v obrazu SD karty (VHD) s FAT16.
 
@@ -203,6 +202,7 @@ Poznámky k tabulkám:
 | [CF-2700 (GB)](https://www.msx.org/wiki/Panasonic_CF-2700_%28UK%29) | MSX1 | Základní britský MSX1, jeden z mála evropských MSX od Panasonicu. | 64 KB RAM |
 | [FS-A1](https://www.msx.org/wiki/Panasonic_FS-A1) | MSX2 | Základní japonský MSX2 s vestavěným softwarem DESKPAC. | 64 KB RAM, RTC |
 | [FS-A1F](https://www.msx.org/wiki/Panasonic_FS-A1F) | MSX2 | FS-A1mkII s vestavěnou disketovou mechanikou a softwarem. | mapper 64 KB, RTC, Kanji ROM, FDC TC8566AF + 1 mechanika |
+| [FS-A1FM](https://www.msx.org/wiki/Panasonic_FS-A1FM) | MSX2 | FS-A1F s vestavěným modemem, fontem kanji 12×12 a rozsáhlým vestavěným softwarem. Software spouští přepínač firmwaru v OSD. | mapper 64 KB, RTC, Kanji ROM, font kanji 12×12, FDC TC8566AF + 1 mechanika, 1 MB ROM firmwaru, SRAM firmwaru (ukládá se), neemuluje se: modem |
 | [FS-A1FX](https://www.msx.org/wiki/Panasonic_FS-A1FX) | MSX2+ | Japonský MSX2+ s disketovou mechanikou a vestavěným softwarem, bez MSX-MUSIC. | V9958, mapper 64 KB, RTC, Kanji ROM, FDC TC8566AF + 1 mechanika, ROM A1 Cockpit, turbo 5,37 MHz, SRAM firmwaru (ukládá se), Ren-Sha Turbo |
 | [FS-A1MK2](https://www.msx.org/wiki/Panasonic_FS-A1mkII) | MSX2 | Základní japonský MSX2, FS-A1 s numerickou klávesnicí. | 64 KB RAM, RTC, ROM A1 Cockpit 1, A1 Cockpit 2, A1 Cockpit 3 |
 | [FS-A1ST](https://www.msx.org/wiki/Panasonic_FS-A1ST) | turbo R | První MSX turbo R: R800, MSX-MUSIC, PCM, MSX-DOS2, mechanika a software. R800 běží zhruba 3x rychleji než Z80 (viz [Readme](Readme.cs.md#známá-omezení)). | V9958, 256 KB RAM, R800/S1990, MSX-MUSIC, PCM, RTC, Kanji ROM, FDC TC8566AF + 1 mechanika, SRAM firmwaru (ukládá se), Ren-Sha Turbo |
@@ -404,11 +404,3 @@ Poznámky k tabulkám:
 | Model | Gen. | Popis | Klíčový vestavěný hardware |
 |---|---|---|---|
 | [DPC-64](https://www.msx.org/wiki/Yeno_DPC-64) | MSX1 | Přeznačený Daewoo DPC-200 pro francouzsky mluvící trh. | 64 KB RAM |
-
-## Nepodporováno
-
-Tento stroj z openMSX zatím podporovaný není:
-
-| Model | Chybí |
-|---|---|
-| [Panasonic FS-A1FM](https://www.msx.org/wiki/Panasonic_FS-A1FM) | mappery firmwaru a modemu FS-A1FM |

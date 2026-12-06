@@ -1,0 +1,74 @@
+<?xml version="1.0" ?>
+<!-- Panasonic FS-A1FM (MSX2), converted from openMSX share/machines.
+     Not in the core: PrinterPort, the modem (as in openMSX). The firmware ROM is a 2 MB dump, the
+     mappers reach its first 1 MB only. The SRAM is saved with the machine. -->
+<msxConfig>
+  <cpu>Z80</cpu>                   <!-- Z80 --> 
+  <wait_count>1</wait_count>       <!-- 0 - 3 -->  
+  <cpu_frequency>0</cpu_frequency> <!-- 0-3.58, 1-5.37, 2-10.7, 3-7.16 MHz -->  
+  <engine>T9769</engine>           <!-- MSX-Engine with a CMOS Z80, one more wait state on the VDP ports -->
+  <device mask="0xFC" port="0x98" VDP_ID="V9938">V99xx</device>
+  <device mask="0xF8" port="0xA0" system="true">PSG</device>
+  <device mask="0xF8" port="0xA8">PPI</device>
+  <device mask="0xFE" port="0xB4">RTC</device>
+  <device mask="0xFC" port="0xD8" ROM_SHA1="5e872d5853698731a0ed22fb72dbcdfd59cd19c3" level_2_via="interlocked_write_read">KANJI</device>
+  <device mask="0xF0" port="0x40" ROM_SHA1="a7a23dc01314e88381eee88b4878b39931ab4818">KANJI12</device>   <!-- switched I/O F7h: Kanji 12x12 font -->
+  <kbd_layout>/yX/cWdlZv//ZP//cHMh////YP9hRgH///9XUCZUAv//MFUxMgQD//+AUzNRRwX//0MnNTRWBv///0I3UgcQ//8iQDZEABH//yMkQRdFEv///yD/FRP//2Ngdxb/FP//////////df///////////////////3L/dv//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////Yv//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////hIH///+Cg4b/h4X///////90//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8=</kbd_layout>
+  <primary slot="0">
+    <secondary slot="0">
+      <block start="0" count="2">  <!-- MSX BIOS with BASIC ROM -->
+        <memory SHA1="0081ea0d25bc5cd8d70b60ad8cfdc7307812c0fd" filename="fs-a1fm_basic-bios2.rom">ROM</memory>
+      </block>
+    </secondary>
+  </primary>
+  <primary slot="3">
+    <secondary slot="0">
+      <block start="0">  <!-- Main RAM -->
+        <memory size="65536" pattern="5">RAM</memory>
+        <mapper>MSX2_RAM</mapper>
+        <device mask="0xFC" port="0xFC" size="65536">MEM_MAPPER</device>
+      </block>
+    </secondary>
+    <secondary slot="1">
+      <block start="0" count="1">  <!-- MSX Sub ROM -->
+        <memory SHA1="d552319a19814494e3016de4b8f010e8f7b97e02" filename="fs-a1fm_msx2sub.rom">ROM</memory>
+      </block>
+      <block start="1" count="1">  <!-- Modem ROM: 8 kB banks of the firmware ROM, 8 kB SRAM, firmware switch -->
+        <memory SHA1="716952eab41077f18e6835d11caad6761b17d400" filename="fs-a1fm_firmware.rom" size="1048576">ROM</memory>
+        <mapper>FSA1FM1</mapper>
+        <sram>8192</sram>
+      </block>
+    </secondary>
+    <secondary slot="2">
+      <block start="1" count="1">  <!-- Memory Mapped FDC -->
+        <memory SHA1="141e61cc8e0e51382e508fbd77a34b778a4f8444" filename="fs-a1fm_disk.rom">ROM</memory>
+        <device ioRegs="7FF8" fdd_count="1">TC8566AF</device>
+      </block>
+      <block start="2" count="1">  <!-- FDC registers also at BFF8-BFFF, no ROM (openMSX mem 4000-BFFF) -->
+        <ref to_block="1">DEVICE</ref>
+      </block>
+    </secondary>
+    <secondary slot="3">
+      <block start="0" count="3">  <!-- FS-A1FM firmware: the ROM and the SRAM of slot 3-1 -->
+        <shared_memory slot="3" subslot="1" block="1" size="1048576">ROM</shared_memory>
+        <mapper>FSA1FM2</mapper>
+        <sram>SHARED</sram>
+      </block>
+    </secondary>
+  </primary>
+  <!-- Location of external slots at the end of the XML definition -->
+  <primary slot="1">
+    <secondary slot="0">
+      <block start="0">
+        <cart>A</cart>
+      </block>
+    </secondary>
+  </primary>
+  <primary slot="2">
+    <secondary slot="0">
+      <block start="0">
+        <cart>B</cart>
+      </block>
+    </secondary>
+  </primary>
+</msxConfig>

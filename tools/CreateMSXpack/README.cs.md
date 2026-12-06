@@ -54,7 +54,7 @@ Všechny jsou volitelné. Chybějící ROM vypne nebo rozbije jen příslušnou 
 
 <a id="appendix-a-rom-images-per-machine"></a>
 
-Názvy jsou ty, které používá openMSX. 36 počítačů potřebuje navíc ROM s fontem KANJI (označeno „KANJI font ROM“). 296 obrazů ROM pro 233 počítačů.
+Názvy jsou ty, které používá openMSX. 37 počítačů potřebuje navíc ROM s fontem KANJI (označeno „KANJI font ROM“). 305 obrazů ROM pro 234 počítačů.
 
 | SHA1 | Název(y) souboru v XML | Počítače |
 |---|---|---|
@@ -85,7 +85,7 @@ Názvy jsou ty, které používá openMSX. 36 počítačů potřebuje navíc ROM
 | `d99eebded5db5fce1e072d08e642c0909bc7efdd` | v20fbios.rom | Canon V-20F |
 | `d67be6d7d56d7229418f4e122f2ec27990db7d19` | v20gbios.rom | Canon V-20G |
 | `9fb289ea5c11d497ee00703f64e82575d1c59923` | v20sbios.rom | Canon V-20S |
-| `0081ea0d25bc5cd8d70b60ad8cfdc7307812c0fd` | C023 MSX2BASIC TMM23256.BIN, Toshiba_HX-23F_IC2_basicbios.bin, cx7-128_basic_bios2.rom, fs-4500_basic-bios2.rom, fs-4600f_basic-bios2.rom, fs-4700f_basic-bios2.rom, fs-a1_basic-bios2.rom, fs-a1mk2_basic-bios2.rom, hb-f1_basic-bios2.rom, hb-f1ii_basic-bios2.rom, hb-f500-2_basic-bios2.rom, hb-f500_basic-bios2.rom, hb-f5_basic-bios2.rom, hb-f900_basic-bios2.rom, hb-t600_basic-bios2.rom, hc-80_basic-bios2.rom, hc-95a_normal_basic-bios2.rom, mb-h3_basic-bios2.rom, mpc-25fd_basic-bios2.rom, mpc-25fs_basic-bios2.rom, v-25_basic-bios2.rom, v-30f_basic-bios2.rom, yis604-128_basic_bios2.rom | Canon_V-25, Canon_V-30F, Hitachi_MB-H3, National_FS-4500, National_FS-4600F, National_FS-4700F, Panasonic_FS-A1, Panasonic_FS-A1MK2, Sanyo_MPC-25FD, Sanyo_MPC-25FS, Sony_HB-F1, Sony_HB-F1II, Sony_HB-F5, Sony_HB-F500, Sony_HB-F500_v2, Sony_HB-F900, Sony_HB-T600, Toshiba_HX-23, Toshiba_HX-23F, Victor_HC-80, Victor_HC-90A, Victor_HC-95A, Yamaha_CX7-128, Yamaha_CX7M-128, Yamaha_YIS-604-128 |
+| `0081ea0d25bc5cd8d70b60ad8cfdc7307812c0fd` | C023 MSX2BASIC TMM23256.BIN, Toshiba_HX-23F_IC2_basicbios.bin, cx7-128_basic_bios2.rom, fs-4500_basic-bios2.rom, fs-4600f_basic-bios2.rom, fs-4700f_basic-bios2.rom, fs-a1_basic-bios2.rom, fs-a1fm_basic-bios2.rom, fs-a1mk2_basic-bios2.rom, hb-f1_basic-bios2.rom, hb-f1ii_basic-bios2.rom, hb-f500-2_basic-bios2.rom, hb-f500_basic-bios2.rom, hb-f5_basic-bios2.rom, hb-f900_basic-bios2.rom, hb-t600_basic-bios2.rom, hc-80_basic-bios2.rom, hc-95a_normal_basic-bios2.rom, mb-h3_basic-bios2.rom, mpc-25fd_basic-bios2.rom, mpc-25fs_basic-bios2.rom, v-25_basic-bios2.rom, v-30f_basic-bios2.rom, yis604-128_basic_bios2.rom | Canon_V-25, Canon_V-30F, Hitachi_MB-H3, National_FS-4500, National_FS-4600F, National_FS-4700F, Panasonic_FS-A1, Panasonic_FS-A1FM, Panasonic_FS-A1MK2, Sanyo_MPC-25FD, Sanyo_MPC-25FS, Sony_HB-F1, Sony_HB-F1II, Sony_HB-F5, Sony_HB-F500, Sony_HB-F500_v2, Sony_HB-F900, Sony_HB-T600, Toshiba_HX-23, Toshiba_HX-23F, Victor_HC-80, Victor_HC-90A, Victor_HC-95A, Yamaha_CX7-128, Yamaha_CX7M-128, Yamaha_YIS-604-128 |
 | `b8e30d604d319d511cbfbc61e5d8c38fbb9c5a33` | MSX2BASICEXT TMM23128P.BIN, cx7-128_msx2sub.rom, f5_msx2sub.rom, fs-4500_msx2sub.rom, fs-4700f_msx2sub.rom, hb-f1_msx2sub.rom, hb-f500-2_msx2sub.rom, hb-f500_msx2sub.rom, hc-80_msx2sub.rom, hc-95a_normal_msx2sub.rom, mb-h3_msx2sub.rom, ml-g10_msx2sub.rom, ml-g30m1_msx2sub.rom, ml-g30m2_msx2sub.rom, mpc-25fd_msx2sub.rom, mpc-25fs_msx2sub.rom, v-25_msx2sub.rom, v-30f_msx2sub.rom, yis604-128_msx2sub.rom | Canon_V-25, Canon_V-30F, Hitachi_MB-H3, Mitsubishi_ML-G10, Mitsubishi_ML-G30_model_1, Mitsubishi_ML-G30_model_2, National_FS-4500, National_FS-4700F, Sanyo_MPC-25FD, Sanyo_MPC-25FS, Sony_HB-F1, Sony_HB-F5, Sony_HB-F500, Sony_HB-F500_v2, Victor_HC-80, Victor_HC-90A, Victor_HC-95A, Yamaha_CX7-128, Yamaha_CX7M-128, Yamaha_YIS-604-128 |
 | `33117c47543a4eb00392cb9ff4e503004999a97a` | v-30f_disk.rom | Canon_V-30F |
 | `97f9a0b45ee4b34d87ca3f163df32e1f48b0f09c` | v-8_basic-bios1.rom | Canon_V-8 |
@@ -140,12 +140,15 @@ Názvy jsou ty, které používá openMSX. 36 počítačů potřebuje navíc ROM
 | `931d6318774bd495a32ec3dabf8d0edfc9913324` | fs-4000_msxword.rom | National_FS-4000 |
 | `77bd67d5d10d459d343e79eafcd8e17eb0f209dd` | fs-4000_kanjibasic.rom | National_FS-4000 |
 | `3ce8e35790eb4689b21e14c7ecdd4b63943ee158` | fs-4500_wordfont.rom, fs-4700f_wordfont.rom | National_FS-4500, National_FS-4700F |
+| `e89ea1e8e583392e2dd9debb8a4b6a162f58ba91` | fs-4500_msxbunse.rom, fs-4700f_msxbunse.rom | National_FS-4500, National_FS-4700F |
+| `1ebb06062428fcdc66808a03761818db2bba3c73` | fs-4500_msxbudic.rom, fs-4700f_msxbudic.rom | National_FS-4500, National_FS-4700F |
 | `6442c1c5cece64c6dae90cc6ae3675f070d93e06` | fs-4500_msxjusho.rom, fs-4700f_msxjusho.rom | National_FS-4500, National_FS-4700F |
 | `3f047469b62d93904005a0ea29092e892724ce0b` | fs-4500_msxword1.rom | National_FS-4500 |
 | `df07e89fa0b1c7874f9cdf184c136f964fea4ff4` | fs-4500_kanjibasic1.rom, fs-4700f_kanjibasic1.rom | National_FS-4500, National_FS-4700F |
 | `4c8ea05c09b40c41888fa18db065575a317fda16` | fs-4500_msxword2.rom, fs-4700f_msxword2.rom | National_FS-4500, National_FS-4700F |
 | `c63db26660da96af56f8a7d3ea18544b9ae5a37c` | fs-4500_kanjibasic2.rom, fs-4700f_kanjibasic2.rom | National_FS-4500, National_FS-4700F |
-| `5e872d5853698731a0ed22fb72dbcdfd59cd19c3` | (KANJI font ROM, bez názvu souboru v XML) | National_FS-4600F, National_FS-5000F2, Panasonic_FS-A1F |
+| `5e872d5853698731a0ed22fb72dbcdfd59cd19c3` | (KANJI font ROM, bez názvu souboru v XML) | National_FS-4600F, National_FS-5000F2, Panasonic_FS-A1F, Panasonic_FS-A1FM |
+| `a7a23dc01314e88381eee88b4878b39931ab4818` | (KANJI font ROM, bez názvu souboru v XML) | National_FS-4600F, Panasonic_FS-A1FM |
 | `31292b9ca9fe7d1d8833530f44c0a5671bfefe4e` | fs-4600f_wordfont1.rom | National_FS-4600F |
 | `3a9a942ed888dd641cddf8deada1879c454df3c6` | fs-4600f_kanjibasic.rom, fs-5000f2_kanjibasic.rom, fs-5500_kanjibasic.rom | National_FS-4600F, National_FS-5000F2, National_FS-5500F1, National_FS-5500F2 |
 | `02155fc25c9bd23e1654fe81c74486351e1ecc28` | fs-4600f_wordfont2.rom | National_FS-4600F |
@@ -165,6 +168,9 @@ Názvy jsou ty, které používá openMSX. 36 počítačů potřebuje navíc ROM
 | `63098f27beac9eca6b39d837d2a552395df33fe1` | fs-a1_deskpac1.rom | Panasonic_FS-A1 |
 | `7f5b76605e3d898cc4b5aacf1d7682b82fe84353` | fs-a1_deskpac2.rom | Panasonic_FS-A1 |
 | `9a62d7a5ccda974261f7c0600476d85e10deb99b` | DA1024D0365R.rom | Panasonic_FS-A1F |
+| `d552319a19814494e3016de4b8f010e8f7b97e02` | fs-a1fm_msx2sub.rom | Panasonic_FS-A1FM |
+| `716952eab41077f18e6835d11caad6761b17d400` | fs-a1fm_firmware.rom | Panasonic_FS-A1FM |
+| `141e61cc8e0e51382e508fbd77a34b778a4f8444` | fs-a1fm_disk.rom | Panasonic_FS-A1FM |
 | `e0e99cd91e88ce2676445663f832c835d74d6fd4` | (KANJI font ROM, bez názvu souboru v XML) | Panasonic_FS-A1FX |
 | `623cbca109b6410df08ee7062150a6bda4b5d5d4` | fs-a1fx_IC16.rom | Panasonic_FS-A1FX |
 | `5aff2d9b6efc723bc395b0f96f0adfa83cc54a49` | (KANJI font ROM, bez názvu souboru v XML) | Panasonic_FS-A1GT, Panasonic_FS-A1ST, Panasonic_FS-A1WSX, Panasonic_FS-A1WX |
@@ -315,6 +321,7 @@ Názvy jsou ty, které používá openMSX. 36 počítačů potřebuje navíc ROM
 | `7f498db2f431b9c0b42dac1c7ca46a236b780228` | hc-80_firmware.rom | Victor_HC-80 |
 | `c991440778d5dc9ba54cc0e0f8e032d2f451366f` | IC052 RS232C FDD JVC024C 27C256.BIN | Victor_HC-90A |
 | `a7a34671bddb48fa6c74182e2977f9129558ec32` | hc-95a_normal_disk.rom | Victor_HC-95A |
+| `caeffdd654394726c8c0824b21af7ff51c0b1031` | hc-95a.rom | Victor_HC-95A |
 | `afd6b92cc7c4b7aea960f6c15cde38381ad357b9` | ax-150_basic-bios.rom | Yamaha_AX150 |
 | `786091b8744e78b9201e302f798469c8ace2ab95` | ax-150_arabic.rom | Yamaha_AX150 |
 | `079c018739c37485f3d64ef2145a0267fce6e20e` | ax200_basic-bios1.rom | Yamaha_AX200 |
@@ -354,6 +361,8 @@ Názvy jsou ty, které používá openMSX. 36 počítačů potřebuje navíc ROM
 | `3a481c7b7e4f0406a55952bc5b9f8cf9d699376c` | yis805-128r2_disk.rom | Yamaha_YIS-805-128R2 |
 | `609dbcbd2add28137e5c459d34cdb8012c8a1535` | yis805-256_basic-bios2.rom | Yamaha_YIS-805-256 |
 | `5d04cfc0ee49aa012068a7050c4d912f402c08a7` | yis805-256_IC328.rom | Yamaha_YIS-805-256 |
+| `e1fbe1bdc76b0c81d5652655731fe9007cf600f6` | yis805-256_jwp2_main.rom | Yamaha_YIS-805-256 |
+| `0247d1ea0e757255f4470e032655509172c2af21` | yis805-256_jwp2_data.rom | Yamaha_YIS-805-256 |
 
 </details>
 
@@ -452,7 +461,7 @@ Načtěte FW pack a pack počítače (a DB, pokud používáte velké ROM cartri
 |---|---|
 | `<machine name>` (samostatný řádek) | XML bylo přečteno a pack se sestavuje. Následující řádky patří tomuto počítači. |
 | `ROM SHA1 not found: <sha1> (ROM name: <file>) in slot s/ss` | Ve složce ROM není soubor s tímto SHA1. Doplňte správný dump (viz příloha A). |
-| `ROM SHA1 not found: <sha1> (device KANJI)` | Chybí ROM s fontem KANJI. Týká se 36 počítačů s ROM fontu KANJI v příloze A. |
+| `ROM SHA1 not found: <sha1> (device KANJI)` | Chybí ROM s fontem KANJI. Týká se 37 počítačů s ROM fontu KANJI v příloze A. |
 | `<machine name>: pack NOT written` | Některá ROM počítače chybí (řádky nad tím) nebo je jeho XML chybné. Pack se nezapíše, starý se smaže. |
 | `Created N, not created M. Report: <soubor>` | Konec běhu. V reportu je seznam chybějících ROM po počítačích. |
 | `WARNING:__main__:Missing ROM '<soubor>' for cartridge <NAME>. SHA1: ...` (createDev) | Firmwarová ROM rozšíření nenalezena (název souboru a cartridge podle `Extension/*.xml`, viz [Firmwarové ROM](#firmwarové-rom-pro-fw-pack)). Cartridge se vygeneruje bez své ROM: FM-PAC, GM2 a FDC cartridge nemají firmware, MoonSound v jádře skončí chybou `NOT FW CONF`. |

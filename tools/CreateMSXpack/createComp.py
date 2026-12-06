@@ -439,8 +439,11 @@ def create_msx_config_block(slot, subslot, blocks, outfile, files_with_sha1, con
         if 'sram' in block:
             # battery-backed SRAM of the block's mapper (lookup_SRAM entry 3, saved with the machine)
             (value, attributes) = block.pop('sram', (None, None))
-            size = convert_to_int(value)
-            if size and size % 1024 == 0 and size // 1024 < 256:
+            size = None if value == 'SHARED' else convert_to_int(value)
+            if value == 'SHARED':
+                # size 0: the SRAM of an earlier block of the machine (FS-A1FM: two mappers, one SRAM)
+                add_block_type_to_file(address, "SRAM", params, outfile, constants)
+            elif size and size % 1024 == 0 and size // 1024 < 256:
                 params[0] = size // 1024
                 add_block_type_to_file(address, "SRAM", params, outfile, constants)
             else :

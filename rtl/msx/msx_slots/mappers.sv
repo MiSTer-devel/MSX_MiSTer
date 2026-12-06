@@ -34,6 +34,7 @@ module mappers (
     input                 [1:0] ocm_slot2_mode,
     input                       ocm_xmr,
     input                       ocm_ipl_en,         // OCM IPL ROM visible (before BIOS load)
+    input                       firmware_sw,        // firmware switch (OSD)
     output                      ocm_mmc_on,         // MegaSD window of the ESE-RAM mapped
     output                      psg_echo,           // Yamanooto: its PSG also on A0h-A1h
     output                      sd_wait             // CPU wait: SD SPI busy (MegaSD, MFRSD)
@@ -46,7 +47,7 @@ module mappers (
         M_FM_PAC, M_YAMAHA_SFG, M_KONAMI, M_KONAMI_SCC, M_GM2, M_CROSS_BLAIM, M_NATIONAL,
         M_HARRY_FOX, M_ZEMINA80, M_ZEMINA90, M_MFRSD, M_ESE_RAM, M_MEGA_RAM, M_OCM_IPL,
         M_TURBOR_FDC, M_PANASONIC, M_DRAM, M_ASCII16X, M_NEO, M_MSXDOS2, M_KUC, M_YAMANOOTO,
-        M_HALNOTE, M_FRAEL, M_MSXMUSIC_WX, M_BUNSETSU, M_TCX200X, M_SKW01,
+        M_HALNOTE, M_FRAEL, M_MSXMUSIC_WX, M_BUNSETSU, M_TCX200X, M_SKW01, M_FSA1FM,
         M_COUNT
     } mapper_idx_t;
 
@@ -160,6 +161,13 @@ module mappers (
         .cpu_bus(cpu_bus),
         .block_info(block_info),
         .out(mapper_out[M_SKW01])
+    );
+
+    mapper_fsa1fm fsa1fm (
+        .cpu_bus(cpu_bus),
+        .block_info(block_info),
+        .firmware_sw(firmware_sw),
+        .out(mapper_out[M_FSA1FM])
     );
 
     mapper_dram dram (

@@ -261,7 +261,8 @@ module memory_upload
     assign active_block.device_ref   = lay_qs.device_ref;
     // firmware switch (Sanyo PHC-77): the switch cuts /OE of the ROM, the slot reads FFh
     logic [63:0] fw_block = '0;
-    assign fw_switch = |fw_block;
+    logic        fw_mapper = 1'b0;      // a mapper that reads the switch (FS-A1FM)
+    assign fw_switch = |fw_block || fw_mapper;
     assign active_block.mapper       = fw_block[layout_id] && !firmware_sw ? MAPPER_NONE : mapper_typ_t'(lay_qs.mapper);
     assign active_block.mapper_param = lay_qs.mapper_param;
     assign active_block.cart_num     = lay_qs.cart_num;
@@ -411,6 +412,7 @@ module memory_upload
                     lay_d             = '0;
                     lay_d.offset_ram  = block_num[1:0];
                     fw_block[block_num] <= 1'b0;
+                    fw_mapper           <= 1'b0;
                     lookup_SRAM[block_num[1:0]].size  <= '0;
                     fl_en                             <= '0;
                     main_ram.en                       <= '0;
@@ -643,7 +645,12 @@ module memory_upload
                             next_state <= STATE_LOAD_CONF;   // Defaultně neděláme nic
                             state <= STATE_READ_CONF;
 
-                            if (!fw_space || ref_sram != 2'd0) begin
+                            if (!fw_space && conf[3] == 8'd0) begin            // size 0: the machine SRAM of an earlier block
+                                ref_sram     <= 2'd3;
+                                ref_sram_add <= '1;
+                                next_state   <= STATE_READ_CONF;
+                                state        <= STATE_SET_LAYOUT;
+                            end else if (!fw_space || ref_sram != 2'd0) begin
                                 $display("BLOCK SRAM ref_SRAM:%x addr:%x size %d", fw_space ? ref_sram : 2'd3, ram_addr, {conf[3],10'd0});
                                 if (!fw_space) ref_sram <= 2'd3;
                                 lookup_SRAM[fw_space ? ref_sram : 2'd3].addr <= ram_addr;          // Uložíme adresu RAM
@@ -940,6 +947,7 @@ module memory_upload
                         lay_d.mapper       = mapper;
                         lay_d.mapper_param = mapper_param;
                         fw_block[{slot, subslot, block}] <= mapper_fw;
+                        if (mapper == MAPPER_FSA1FM1) fw_mapper <= 1'b1;
                         if (fw_space && (mapper == MAPPER_ASCII16X || mapper == MAPPER_KUC || mapper == MAPPER_YAMANOOTO
                                          || mapper == MAPPER_MFRSD1 || mapper == MAPPER_MFRSD3)) begin
                             fl_en [{cart_id, mapper == MAPPER_MFRSD3}] <= 1'b1;

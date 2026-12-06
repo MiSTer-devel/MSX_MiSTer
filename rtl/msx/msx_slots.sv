@@ -41,6 +41,7 @@ module msx_slots (
     input                 [1:0] ocm_slot2_mode,
     input                       ocm_xmr,
     input                       ocm_ipl_en,
+    input                       firmware_sw,       // firmware switch (OSD)
     input                       ocm_slot0_mode,    // OCM: 0 = slot 0 primary (cmd 249), 1 otherwise
     output                      ocm_mmc_on,
     output                      psg_echo,           // Yamanooto: its PSG also on A0h-A1h
@@ -175,6 +176,7 @@ module msx_slots (
         .ocm_slot2_mode(ocm_slot2_mode),
         .ocm_xmr(ocm_xmr),
         .ocm_ipl_en(ocm_ipl_en),
+        .firmware_sw(firmware_sw),
         .ocm_mmc_on(ocm_mmc_on),
         .psg_echo(psg_echo),
         .sd_wait(sd_wait)

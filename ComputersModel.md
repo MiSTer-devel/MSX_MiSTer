@@ -4,18 +4,18 @@
 
 Back to the [Readme](Readme.md).
 
-The core is not tied to one computer: each machine below is a definition (an XML file in `tools/CreateMSXpack/Computer/`) that is turned into a ROM PACK (`.msx`). There are **233 definitions** from 37 manufacturers:
+The core is not tied to one computer: each machine below is a definition (an XML file in `tools/CreateMSXpack/Computer/`) that is turned into a ROM PACK (`.msx`). There are **234 definitions** from 37 manufacturers:
 
 | Generation | Count |
 |---|---|
 | MSX1 | 135 (124 with a TMS99xx VDP, 11 with a V9938 and an MSX1 BIOS) |
-| MSX2 | 85 |
+| MSX2 | 86 |
 | MSX2+ | 9 |
 | MSX turbo R | 3 |
 | 1chipMSX / OCM (MSX2+ class) | 1 |
 
-165 of them were converted from the openMSX machine descriptions (`share/machines`) in November
-2026. openMSX machines that are not supported yet are listed at the end.
+166 of them were converted from the openMSX machine descriptions (`share/machines`) in November
+and December 2026.
 
 **ROM dumps are not included.** You supply the ROM files and build the packs yourself with [CreateMSXpack](tools/CreateMSXpack/README.md) (see also [Tools](tools/README.md)). Only the two C-BIOS machines and the 1chipMSX can be built without your own ROMs. The **1chipMSX** also needs `OCM-BIOS.DAT` as the first file of a FAT16 SD card image (VHD).
 
@@ -203,6 +203,7 @@ Notes on the tables:
 | [CF-2700 (GB)](https://www.msx.org/wiki/Panasonic_CF-2700_%28UK%29) | MSX1 | Basic British MSX1, one of the few European Panasonic MSX machines. | 64 KB RAM |
 | [FS-A1](https://www.msx.org/wiki/Panasonic_FS-A1) | MSX2 | Basic Japanese MSX2 with built-in DESKPAC software. | 64 KB RAM, RTC |
 | [FS-A1F](https://www.msx.org/wiki/Panasonic_FS-A1F) | MSX2 | FS-A1mkII with a built-in disk drive and software. | 64 KB mapper, RTC, Kanji ROM, TC8566AF FDC + 1 drive |
+| [FS-A1FM](https://www.msx.org/wiki/Panasonic_FS-A1FM) | MSX2 | FS-A1F with a built-in modem, a 12×12 Kanji font and large built-in software. The firmware switch of the OSD starts the software. | 64 KB mapper, RTC, Kanji ROM, Kanji 12×12 font, TC8566AF FDC + 1 drive, 1 MB firmware ROM, firmware SRAM (saved), not emulated: modem |
 | [FS-A1FX](https://www.msx.org/wiki/Panasonic_FS-A1FX) | MSX2+ | Japanese MSX2+ with a disk drive and built-in software, no MSX-MUSIC. | V9958, 64 KB mapper, RTC, Kanji ROM, TC8566AF FDC + 1 drive, A1 Cockpit ROM, 5.37 MHz turbo, firmware SRAM (saved), Ren-Sha Turbo |
 | [FS-A1MK2](https://www.msx.org/wiki/Panasonic_FS-A1mkII) | MSX2 | Basic Japanese MSX2, the FS-A1 with a numeric keypad. | 64 KB RAM, RTC, A1 Cockpit 1, A1 Cockpit 2, A1 Cockpit 3 ROM |
 | [FS-A1ST](https://www.msx.org/wiki/Panasonic_FS-A1ST) | turbo R | The first MSX turbo R: R800, MSX-MUSIC, PCM, MSX-DOS2, drive and software. R800 runs at about 3x Z80 speed (see [Readme](Readme.md#known-limitations)). | V9958, 256 KB RAM, R800/S1990, MSX-MUSIC, PCM, RTC, Kanji ROM, TC8566AF FDC + 1 drive, firmware SRAM (saved), Ren-Sha Turbo |
@@ -404,11 +405,3 @@ Notes on the tables:
 | Model | Gen | Description | Key built-in hardware |
 |---|---|---|---|
 | [DPC-64](https://www.msx.org/wiki/Yeno_DPC-64) | MSX1 | Rebranded Daewoo DPC-200 for the French-speaking market. | 64 KB RAM |
-
-## Not supported
-
-This openMSX machine is not supported yet:
-
-| Model | Missing |
-|---|---|
-| [Panasonic FS-A1FM](https://www.msx.org/wiki/Panasonic_FS-A1FM) | FS-A1FM firmware and modem mappers |
