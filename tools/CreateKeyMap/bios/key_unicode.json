@@ -6674,6 +6674,29 @@
    "template": "Panasonic_FS-A1F",
    "unicode_table": "151f3593_8194adb3"
   },
+  "Panasonic_FS-A1FM": {
+   "bios_id": {
+    "2B": "00",
+    "2C": "00",
+    "2D": "01",
+    "2E": "00"
+   },
+   "caps_on_at_reset": 0,
+   "charset": "MSXVIDJP.TXT",
+   "code_locks": 1,
+   "font": "8194adb3",
+   "font_addr": "1BBF",
+   "font_slot": "00",
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "kana_layout": "JIS",
+   "kanamd": "40",
+   "openmsx_keyboard_type": "jp_jis",
+   "park": "cartridge",
+   "table": "151f3593",
+   "template": "Panasonic_FS-A1FM",
+   "unicode_table": "151f3593_8194adb3"
+  },
   "Panasonic_FS-A1FX": {
    "bios_id": {
     "2B": "00",

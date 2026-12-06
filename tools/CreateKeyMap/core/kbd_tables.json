@@ -107,7 +107,7 @@
    },
    "characters": 133,
    "dead_keys": 0,
-   "machines": 106,
+   "machines": 107,
    "words": 282
   },
   "b5c25405": {
@@ -937,6 +937,13 @@
    "image": "a4ebacdc"
   },
   "Panasonic_FS-A1F": {
+   "charset": "JP",
+   "code_locks": 1,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "a4ebacdc"
+  },
+  "Panasonic_FS-A1FM": {
    "charset": "JP",
    "code_locks": 1,
    "has_keypad": true,
