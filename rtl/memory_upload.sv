@@ -143,6 +143,11 @@ module memory_upload
     } state_t;
 
     state_t state = STATE_IDLE;
+    logic [10:0] kbd_last;          // last address of the keyboard table being loaded
+    initial begin
+        kb_upload_memory.chars       = 1'b0;
+        kb_upload_memory.chars_valid = 1'b0;
+    end
     logic   restart = 1'b0;         // a load request waits for STATE_IDLE to start the upload
     // The machine's own FDC wins over an FDC cartridge on the same position: the load starts
     // again with cartridge A left out (fdc_cart_off, until the next load request).
@@ -392,6 +397,7 @@ module memory_upload
                     load_sram           <= '0;
                     if (restart && !nv_wait) begin          // start the upload; the core stays in reset
                         restart         <= 1'b0;
+                        kb_upload_memory.chars_valid <= 1'b0;
                         machine_id      <= '0;
                         state           <= STATE_CLEAN;
                         $display("DO STATE_CLEAN");
@@ -515,9 +521,23 @@ module memory_upload
                         end
                         CONF_LAYOUT:  begin
                             $display("  LOAD KBD LAYOUT");
-                            kb_upload_memory.addr <= '0;
-                            kb_upload_memory.rq   <= '1;
-                            state                 <= STATE_LOAD_KBD_LAYOUT;
+                            kb_upload_memory.addr  <= '0;
+                            kb_upload_memory.rq    <= '1;
+                            kb_upload_memory.chars <= '0;
+                            kbd_last               <= 11'h1FF;
+                            state                  <= STATE_LOAD_KBD_LAYOUT;
+                        end
+                        CONF_KBD_CHARS: begin                   // character table, conf[2:1] = bytes
+                            if ({conf[2], conf[1]} == 16'd0 || {conf[2], conf[1]} > 16'd2048) begin
+                                error <= ERR_NOT_SUPPORTED_CONF;
+                                state <= STATE_STOP;
+                            end else begin
+                                kb_upload_memory.addr  <= '0;
+                                kb_upload_memory.rq    <= '1;
+                                kb_upload_memory.chars <= '1;
+                                kbd_last               <= {conf[2][2:0], conf[1]} - 11'd1;
+                                state                  <= STATE_LOAD_KBD_LAYOUT;
+                            end
                         end
                         CONF_DEVICE:  begin
                             if (dev_slot_free) begin
@@ -1085,7 +1105,8 @@ module memory_upload
                         ddr3_rd               <= 1'b1;
                         kb_upload_memory.we   <= 1'b1;
                         kb_upload_memory.data <= ddr3_dout;
-                        if (kb_upload_memory.addr == 9'h1FF) begin
+                        if (kb_upload_memory.addr == kbd_last) begin
+                            if (kb_upload_memory.chars) kb_upload_memory.chars_valid <= 1'b1;
                             state <= STATE_READ_CONF;
                         end
                     end

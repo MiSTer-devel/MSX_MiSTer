@@ -820,6 +820,7 @@ end
 
 // Times since the core start (rst_core_async), in clk_core = openMSX emulation time * 21477270.
 // +keyseq=<file>: PS/2 key events "<ms> <d|u> <hex code>", one per line, in time order.
+// +expect_hex=<hex bytes>: character codes that must be in the VRAM at the end (text outside ASCII).
 // +vdptrace=<file> +vdptrace_from=<ms> +vdptrace_to=<ms>: CPU accesses to 98h-9Bh in the format of
 // the openMSX watchpoint trace ("<clk> W <port> <data>", "<clk> R 99 <data> S<n>", "<clk> R <port> --").
 // +vramsnap=<prefix> +vramsnap_at=<ms>,<ms>,...: VRAM (128 kB binary, low bank then high) at those times.
@@ -1128,6 +1129,13 @@ initial begin
     if ($value$plusargs("r800speed=%d", r800speed)) status[56:55] = 2'(r800speed);   // 0 Real, 1 T-states, 2 10.7MHz
     if ($value$plusargs("slota=%d", slota)) status[20:17] = 4'(slota);
     if ($value$plusargs("slotb=%d", slotb)) status[32:29] = 4'(slotb);
+    // +kbd_layout=<n> +kbd_rom=<kbd_pc.hex of kbd_tables.py --tb>: keyboard in the character mode
+    begin
+        int    kl;
+        string kr;
+        if ($value$plusargs("kbd_layout=%d", kl)) status[90:87] = 4'(kl);
+        if ($value$plusargs("kbd_rom=%s", kr)) $readmemh(kr, sys.MSX.devices.dev_ppi.msx_key.pc_rom.mem);
+    end
     void'($value$plusargs("ch4_delay=%d", ch4_delay));
     void'($value$plusargs("audio_min=%d", audio_min));
     if ($value$plusargs("audio=%s", fname)) audio_fd = $fopen(fname, "wb");
@@ -1348,6 +1356,12 @@ initial begin
     end
     $display("%0t final screen:\n%s", $time, screen_text());
     if (found_ms < 0 && expect_txt != "" && expect_armed && vram_has(expect_txt)) found_ms = run_ms;
+    if ($value$plusargs("expect_hex=%s", dump)) begin
+        string k = "";
+        for (int i = 0; i + 1 < dump.len(); i += 2) k = {k, string'(8'(dump.substr(i, i + 1).atohex()))};
+        if (vram_has(k)) $display("bytes %s in the VRAM", dump);
+        else begin errors++; $display("FAIL bytes %s not in the VRAM", dump); end
+    end
     if ($value$plusargs("vram_dump=%s", dump)) dump_vram(dump);
     if ($value$plusargs("sram_dump=%s", dump)) begin   // SRAM of the machine (lookup_SRAM[3])
         fd = $fopen(dump, "wb");

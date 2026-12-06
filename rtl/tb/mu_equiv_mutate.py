@@ -15,7 +15,7 @@ import os
 import random
 import sys
 
-CONF_BLOCK, CONF_DEVICE, CONF_LAYOUT = 0, 1, 2
+CONF_BLOCK, CONF_DEVICE, CONF_LAYOUT, CONF_KBD_CHARS = 0, 1, 2, 6
 BLOCK_RAM, BLOCK_ROM, BLOCK_SRAM, BLOCK_DEVICE, BLOCK_MAPPER, BLOCK_CART = 0, 1, 2, 3, 4, 5
 
 
@@ -32,6 +32,8 @@ def parse(d):
             n = r[5] * 16384
         elif t == CONF_LAYOUT:
             n = 512
+        elif t == CONF_KBD_CHARS:
+            n = r[1] | r[2] << 8
         recs.append((r, d[p:p + n])); p += n
     assert p == len(d), 'pack does not parse'
     return bytearray(d[:8]), recs
