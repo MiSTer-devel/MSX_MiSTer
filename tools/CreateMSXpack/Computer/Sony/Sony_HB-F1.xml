@@ -38,7 +38,7 @@
     </secondary>
     <secondary slot="3">
       <block start="0">
-        <memory size="65536" pattern="4">RAM</memory>
+        <memory size="65536" pattern="5">RAM</memory>
         <mapper>MSX2_RAM</mapper>
         <device mask="0xFC" port="0xFC" size="65536">MEM_MAPPER</device>
       </block>
