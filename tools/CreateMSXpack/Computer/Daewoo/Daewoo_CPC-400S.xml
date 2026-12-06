@@ -40,7 +40,7 @@ C000h-FFFFh : cps-400s_kanji.rom
     </secondary>
     <secondary slot="2">
       <block start="0">
-        <memory size="131072" pattern="4">RAM</memory>
+        <memory size="131072">RAM</memory>
         <mapper>MSX2_RAM</mapper>
         <device mask="0xFC" port="0xFC" size="131072">MEM_MAPPER</device>
       </block>

@@ -17,7 +17,7 @@
   <primary slot="3">
     <secondary slot="0">
       <block> <!-- MSX BIOS with BASIC ROM -->
-        <memory pattern="4">RAM</memory>
+        <memory>RAM</memory>
       </block>
     </secondary>
   </primary>

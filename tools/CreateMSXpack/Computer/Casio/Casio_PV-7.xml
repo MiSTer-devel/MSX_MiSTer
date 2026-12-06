@@ -10,7 +10,7 @@
   
   <primary slot="0">
     <block start="3" count="1"> <!-- 8 kB RAM at E000-FFFF, C000-DFFF unmapped (openMSX) -->
-      <memory size="8192" pattern="3">RAM</memory>
+      <memory size="8192">RAM</memory>
     </block>  
     <block start="0" count="2">
       <memory SHA1="302afb5d8be26c758309ca3df611ae69cced2821" filename = "pv-7_basic-bios1.rom">ROM</memory>

@@ -13,7 +13,7 @@
         <memory SHA1="8963fc041975f31dc2ab1019cfdd4967999de53e" filename = "cx5m_basic-bios1.rom">ROM</memory> <!-- MSX BIOS with BASIC ROM -->
       </block>
       <block start="2" count="2">
-        <memory pattern="3">RAM</memory>    <!-- "Main RAM" -->
+        <memory>RAM</memory>    <!-- "Main RAM" -->
       </block>
     </secondary>
   </primary>

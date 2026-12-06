@@ -10,7 +10,7 @@
   
   <primary slot="0">
     <block start="3" count="1">
-      <memory pattern="3">RAM</memory>
+      <memory>RAM</memory>
     </block>  
     <block start="0" count="2">
       <memory SHA1="a7ed5fd940f4e3a33e676840c0a83ac7ee54d972" filename = "mx-15_basic-bios1.rom">ROM</memory>
