@@ -33,8 +33,7 @@
         <memory SHA1="3a481c7b7e4f0406a55952bc5b9f8cf9d699376c" filename="yis805-128r2_disk.rom">ROM</memory>
         <device style="National" fdd_count="2">WD2793</device>
       </block>
-      <block start="2" count="1">  <!-- Memory Mapped FDC (ROM and registers) -->
-        <ref to_block="1">MEMORY</ref>
+      <block start="2" count="1">  <!-- Memory Mapped FDC (registers) -->
         <ref to_block="1">DEVICE</ref>
       </block>
     </secondary>

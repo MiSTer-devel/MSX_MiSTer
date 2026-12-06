@@ -1,6 +1,6 @@
 // memory_upload: the disk ROM and the FDC registers of a machine pack in every page of the FDC
-// slot that openMSX maps them to (ROM + registers outside page 1: TC8566AF page 2, National
-// style page 2, Canon V-30F upper 8 KB in pages 0 and 2).
+// slot that openMSX maps them to (registers outside page 1: National, Sony, Philips, TC8566AF;
+// ROM outside page 1: Canon V-30F, upper 8 KB in pages 0 and 2).
 // +slot=<s> +sub=<ss>: the FDC block; +rom=<mask>: pages with the same ROM view as page +romref
 // (default 1); +dev=<mask>: pages with the FDC device of page 1; +own=<mask>: pages with their own
 // memory (not checked against +romref, only mapper != NONE); +high=<mask>: pages showing their

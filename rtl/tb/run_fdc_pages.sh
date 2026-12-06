@@ -1,7 +1,8 @@
 #!/bin/bash
 # fdc_pages testbench (Verilator --timing): disk ROM and FDC registers in the pages of the FDC
-# slot as openMSX maps them (WD2793 mem / rom_visibility; TC8566AF = TurboRFDC: ROM only in
-# 4000-7FFF, registers also in page 2).
+# slot as openMSX maps them. Registers: the whole mem range. ROM: rom_visibility, by default
+# National / Sanyo 0000-7FFF, Philips / Sony / Toshiba / Victor 4000-7FFF, the other styles the
+# whole range; TC8566AF (TurboRFDC) 4000-7FFF.
 # Usage: wsl.exe -- bash rtl/tb/run_fdc_pages.sh <pack dir>
 #   pack dir: python createComp.py --output-dir <dir> (Manufacturer/Machine.msx)
 #   rom/dev/none/high: page masks (bit 0 = page 0), see fdc_pages_tb.sv
@@ -25,36 +26,36 @@ while read -r m s ss args; do
     if grep -q "^PASS" "$OUT/run.log"; then echo "PASS $m"
     else fail=1; echo "FAIL $m"; grep -E "^FAIL|^[0-9]-[0-9] p" "$OUT/run.log" | sed 's/^/    /'; fi
 done <<'TABLE'
-# National: ROM and registers 4000-BFFF
-Daewoo/Daewoo_CPC-400S               2 0 +rom=4 +dev=6
-Gradiente/Gradiente_Expert_DD_Plus   3 3 +rom=4 +dev=6
-National/National_CF-3300            3 1 +rom=4 +dev=6
-National/National_FS-4600F           3 3 +rom=4 +dev=6
-National/National_FS-4700F           3 3 +rom=4 +dev=6
-National/National_FS-5000F2          3 3 +rom=4 +dev=6
-National/National_FS-5500F1          3 3 +rom=4 +dev=6
-National/National_FS-5500F2          3 3 +rom=4 +dev=6
-Spectravideo/Spectravideo_SVI-738    3 1 +rom=4 +dev=6
-Spectravideo/Spectravideo_SVI-738_DE 3 1 +rom=4 +dev=6
-Spectravideo/Spectravideo_SVI-738_DK 3 1 +rom=4 +dev=6
-Spectravideo/Spectravideo_SVI-738_PL 3 1 +rom=4 +dev=6
-Spectravideo/Spectravideo_SVI-738_SE 3 1 +rom=4 +dev=6
-Yamaha/Yamaha_AX350IIF               3 1 +rom=4 +dev=6
-Yamaha/Yamaha_YIS-805-128R2          3 1 +rom=4 +dev=6
-Yamaha/Yamaha_YIS-805-256            0 2 +rom=4 +dev=6
-# National, ROM only 4000-7FFF: registers in page 2
+# National: ROM 4000-7FFF (openMSX default visibility 0000-7FFF), registers 4000-BFFF
+Daewoo/Daewoo_CPC-400S               2 0 +dev=6 +none=4
+Gradiente/Gradiente_Expert_DD_Plus   3 3 +dev=6 +none=4
+National/National_CF-3300            3 1 +dev=6 +none=4
+National/National_FS-4600F           3 3 +dev=6 +none=4
+National/National_FS-4700F           3 3 +dev=6 +none=4
+National/National_FS-5000F2          3 3 +dev=6 +none=4
+National/National_FS-5500F1          3 3 +dev=6 +none=4
+National/National_FS-5500F2          3 3 +dev=6 +none=4
+Spectravideo/Spectravideo_SVI-738    3 1 +dev=6 +none=4
+Spectravideo/Spectravideo_SVI-738_DE 3 1 +dev=6 +none=4
+Spectravideo/Spectravideo_SVI-738_DK 3 1 +dev=6 +none=4
+Spectravideo/Spectravideo_SVI-738_PL 3 1 +dev=6 +none=4
+Spectravideo/Spectravideo_SVI-738_SE 3 1 +dev=6 +none=4
+Yamaha/Yamaha_AX350IIF               3 1 +dev=6 +none=4
+Yamaha/Yamaha_YIS-805-128R2          3 1 +dev=6 +none=4
+Yamaha/Yamaha_YIS-805-256            0 2 +dev=6 +none=4
+# National with rom_visibility 4000-7FFF
 Yamaha/Yamaha_AX350II                3 1 +dev=6 +none=4
 Yamaha/Yamaha_AX500                  3 1 +dev=6 +none=4
-# Sony (PhilipsFDC) without rom_visibility: ROM and registers 4000-BFFF
-Sony/Sony_HB-F1XD                    3 0 +rom=4 +dev=6
-Sony/Sony_HB-F500P                   0 1 +rom=4 +dev=6
-Sony/Sony_HB-F900                    3 2 +rom=4 +dev=6
-Sony/Sony_HB-G900AP                  0 1 +rom=4 +dev=6
-Sony/Sony_HB-G900D                   0 1 +rom=4 +dev=6
-Sony/Sony_HB-G900P                   0 1 +rom=4 +dev=6
-# Philips style 0000-FFFF without rom_visibility: ROM mirrored in all pages
-Pioneer/Pioneer_UC-V102              3 0 +rom=13 +dev=15
-Sanyo/Sanyo_MPC-25FD                 3 1 +rom=13 +dev=15
+# Sony (PhilipsFDC): ROM 4000-7FFF by default, registers 4000-BFFF
+Sony/Sony_HB-F1XD                    3 0 +dev=6 +none=4
+Sony/Sony_HB-F500P                   0 1 +dev=6 +none=4
+Sony/Sony_HB-F900                    3 2 +dev=6 +none=4
+Sony/Sony_HB-G900AP                  0 1 +dev=6 +none=4
+Sony/Sony_HB-G900D                   0 1 +dev=6 +none=4
+Sony/Sony_HB-G900P                   0 1 +dev=6 +none=4
+# Philips style 0000-FFFF: ROM 4000-7FFF by default, registers in all pages
+Pioneer/Pioneer_UC-V102              3 0 +dev=15 +none=13
+Sanyo/Sanyo_MPC-25FD                 3 1 +dev=15 +none=13
 # Canon: 2000-7FFF and A000-BFFF, the upper 8 KB of the ROM in pages 0 and 2
 Canon/Canon_V-30F                    3 1 +own=1 +high=5 +rom=4 +romref=0 +dev=7
 # Victor: registers 7FF8-7FFD also in slot 0-1 (system control ROM)

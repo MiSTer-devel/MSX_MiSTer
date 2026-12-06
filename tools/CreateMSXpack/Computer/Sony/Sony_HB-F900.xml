@@ -36,8 +36,7 @@
         <memory SHA1="fc760d1d7b16370abc7eea39955f230b95b37df6" filename="hb-f900_disk.rom">ROM</memory>
         <device style="Sony" fdd_count="2">WD2793</device>
       </block>
-      <block start="2" count="1">  <!-- Memory Mapped FDC (ROM and registers) -->
-        <ref to_block="1">MEMORY</ref>
+      <block start="2" count="1">  <!-- Memory Mapped FDC (registers) -->
         <ref to_block="1">DEVICE</ref>
       </block>
     </secondary>

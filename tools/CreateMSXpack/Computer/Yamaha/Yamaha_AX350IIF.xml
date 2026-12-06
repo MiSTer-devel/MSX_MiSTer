@@ -41,8 +41,7 @@
         <memory SHA1="bd0ad648d728c691fcee08eaaaa95e15e29c0d0d" filename="ax350iif_disk.rom">ROM</memory>
         <device style="National" fdd_count="1">WD2793</device>
       </block>
-      <block start="2" count="1">  <!-- Memory Mapped FDC (ROM and registers) -->
-        <ref to_block="1">MEMORY</ref>
+      <block start="2" count="1">  <!-- Memory Mapped FDC (registers) -->
         <ref to_block="1">DEVICE</ref>
       </block>
     </secondary>
