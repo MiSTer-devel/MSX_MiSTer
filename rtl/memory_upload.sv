@@ -108,26 +108,15 @@ module memory_upload
         ioctl_download_last <= ioctl_download;
     end
 
-    // Pomocník pro vyplňování RAM
-    typedef enum logic [2:0] {
-        PATTERN_DDR,
-        PATTERN_FF,
-        PATTERN_ZERO,
-        PATTERN_03,
-        PATTERN_04,
-        PATTERN_05
-    } pattern_t;
+    // RAM fill: data of the pack (DDR3) or a generated power-on pattern, the byte fill_byte
+    // inverted where the parity of (offset in the block & fill_mask) is odd.
+    logic        fill_ddr;
+    logic  [7:0] fill_byte;
+    logic [15:0] fill_mask;
+    logic [15:0] fill_base;                                 // ram_addr[15:0] at the start of a BLOCK_RAM fill
+    wire  [15:0] fill_poss = ram_addr[15:0] - fill_base;
 
-    logic [8:0] fill_base;                                  // ram_addr[8:0] at the start of a BLOCK_RAM fill
-    wire  [8:0] fill_poss = ram_addr[8:0] - fill_base;
-
-    // Vstupní data RAM jsou vybírána podle vzoru
-    assign memory_bus.data    = (pattern == PATTERN_DDR)  ? ddr3_dout :
-                     (pattern == PATTERN_FF)   ? 8'hFF     :
-                     (pattern == PATTERN_ZERO) ? 8'h00     :
-                     (pattern == PATTERN_03)   ? ((fill_poss[8]) ? ((fill_poss[1]) ? 8'hff : 8'h00) : ((fill_poss[1]) ? 8'h00 : 8'hff)) :
-                     (pattern == PATTERN_04)   ? ((fill_poss[8]) ? ((fill_poss[0]) ? 8'h00 : 8'hff) : ((fill_poss[0]) ? 8'hff : 8'h00)) :
-                     (pattern == PATTERN_05)   ? ((fill_poss[7]) ? 8'hff : 8'h00) : 8'hFF;
+    assign memory_bus.data    = fill_ddr ? ddr3_dout : fill_byte ^ {8{^(fill_poss & fill_mask)}};
     assign memory_bus.addr    = ram_addr;
     assign memory_bus.ram_cs  = ram_ce;
     assign memory_bus.rnw     = '0;
@@ -160,7 +149,6 @@ module memory_upload
     logic   fdc_cart_off  = 1'b0;
     logic   fdc_cart_used = 1'b0;   // the FDC of this load came from the cartridge
     state_t next_state = STATE_IDLE;
-    pattern_t pattern;
     logic [26:0] ram_addr;
 
     // Memory present: BRAM + the SDRAM module reported by the Menu core. Unknown size or
@@ -564,7 +552,7 @@ module memory_upload
                                 io_memory[io_ref_mem].memory      <= ram_addr;
                                 io_memory[io_ref_mem].memory_size <= conf[5];
                                 data_size                         <= {3'b0, conf[5], 14'd0};
-                                pattern                           <= PATTERN_DDR;
+                                fill_ddr                          <= 1'b1;
                                 state                             <= STATE_FILL_RAM;
                                 next_state                        <= STATE_READ_CONF;
                             end else if (dev_slot_free) begin                             // no copy left: stays stopped
@@ -629,14 +617,23 @@ module memory_upload
                             ram_d.addr               = ram_addr;
                             ram_d.size               = conf[5][0] ? 17'd1 : {8'd0, conf[3],1'b0};
                             ram_d.ro                 = 1'b0;
-                            fill_base                <= ram_addr[8:0];
+                            fill_base                <= ram_addr[15:0];
                             mapper                   <= MAPPER_OFFSET;
                             mapper_param             <= {1'b0, conf[5][0]};      // 8 kB in the upper half of the page
                             offset                   <= '0;                        // Offset posunu RAM
                             set_offset               <= '1;                        // Nastav offset
                             ref_add                  <= '1;                        // Bude potřeba zvednout referenci
                             data_size                <= conf[5][0] ? 25'h2000 : {2'b0, conf[3] == 8'd0, conf[3],14'd0};     // Velikost nahrávaných dat
-                            pattern                  <= pattern_t'(conf[4]);
+                            fill_ddr                 <= 1'b0;
+                            if (conf[5][1]) begin                                  // generic: byte + address mask
+                                fill_byte            <= conf[4];
+                                fill_mask            <= {conf[7], conf[6]};
+                            end else begin                                         // patterns 1-5 of the older packs
+                                fill_byte            <= (conf[4] == 8'd2 || conf[4] == 8'd4 || conf[4] == 8'd5) ? 8'h00 : 8'hFF;
+                                fill_mask            <= conf[4] == 8'd3 ? 16'h0102 :
+                                                        conf[4] == 8'd4 ? 16'h0101 :
+                                                        conf[4] == 8'd5 ? 16'h0080 : 16'h0000;
+                            end
                             state                    <= STATE_FILL_RAM;
                         end
                         BLOCK_SRAM: begin
@@ -652,7 +649,9 @@ module memory_upload
                                 lookup_SRAM[fw_space ? ref_sram : 2'd3].size <= {8'd0, conf[3]};   // Uložíme velikost RAM
                                 ref_sram_add               <= '1;                     // Signalizujeme potřebu přiřadit SRAM
                                 data_size                  <= {7'b0, conf[3],10'd0};  // Velikost nahrávaných dat
-                                pattern                    <= PATTERN_FF;
+                                fill_ddr                   <= 1'b0;
+                                fill_byte                  <= 8'hFF;
+                                fill_mask                  <= '0;
                                 next_state                 <= STATE_READ_CONF;
                                 state                      <= STATE_FILL_RAM;
                             end
@@ -665,7 +664,7 @@ module memory_upload
                             offset                   <= '0;                        // Offset posunu RAM
                             set_offset               <= '1;                        // Nastav offset
                             ref_add                  <= '1;                        // Bude potřeba zvednout referenci
-                            pattern                  <= PATTERN_DDR;
+                            fill_ddr                 <= 1'b1;
                             if (fw_space) begin                                    // Pokud se  bude jednat o ROM z FW musíme dle indexu najít adresu v DDR
                                 fw_mem                   <= 1'b1;
                                 $display("BLOCK FW ROM ID: %x ref_RAM:%x addr:%x size %d ", conf[3], ref_ram, ram_addr, {conf[4],conf[5],14'd0});
@@ -697,7 +696,9 @@ module memory_upload
                                 ram_d.size  = {conf[3], conf[4], 1'b0};
                                 ram_d.ro    = ram_q.ro;
                                 data_size   <= 25'(flash_size - flash_used);
-                                pattern     <= PATTERN_FF;
+                                fill_ddr    <= 1'b0;
+                                fill_byte   <= 8'hFF;
+                                fill_mask   <= '0;
                                 state       <= STATE_FILL_RAM;
                                 next_state  <= STATE_READ_CONF;
                             end
@@ -732,7 +733,7 @@ module memory_upload
                                     ddr3_rd                  <= '1;                                                         // Prefetch
                                     ref_add                  <= '1;                                                         // Ukládáme referenci
                                     crc_en                   <= '1;                                                         // Počítáme CRC
-                                    pattern                  <= PATTERN_DDR;                                                // Ukládáme z ROM
+                                    fill_ddr                 <= 1'b1;                                                // Ukládáme z ROM
                                     ref_sram                 <= conf[3][0] ? 2'd2 : 2'd1;                                   // SRAM of its slot (entry 0 = none)
                                 end
                             end else begin                                                                // Neni ROM jdeme do FW
@@ -888,7 +889,7 @@ module memory_upload
                         data_size <= data_size - 25'd1;                      // Snížíme velikost dat
                         ram_ce    <= 1'b1;
                     end
-                    if (pattern == PATTERN_DDR && ram_ce) ddr3_rd <= 1'b1;   // Připrav další byte z DDR, pokud je vzor DDR
+                    if (fill_ddr && ram_ce) ddr3_rd <= 1'b1;               // Připrav další byte z DDR, pokud je vzor DDR
                     if (data_size == 25'd0) state <= STATE_SET_LAYOUT;       // Poslední byte
                     else if (~ram_ce && no_room) begin                       // the next byte has no memory (no SDRAM)
                         $display("NO MEMORY at %x (sdram_sz %x)", ram_addr, sdram_sz);

@@ -359,6 +359,19 @@ def create_msx_config_block(slot, subslot, blocks, outfile, files_with_sha1, con
                         pattern = value
                         
                 params[1] = pattern
+                if "fill" in attributes or "fill_mask" in attributes :
+                    # power-on content: the byte, inverted where the parity of (offset & fill_mask) is odd
+                    fill = convert_to_int(attributes.get("fill", "0xFF"))
+                    mask = convert_to_int(attributes.get("fill_mask", "0"))
+                    if fill is None or mask is None or not 0 <= fill <= 0xFF or not 0 <= mask <= 0xFFFF :
+                        warn(f"RAM fill / fill_mask not valid in slot {slot}/{subslot}")
+                    else :
+                        if "pattern" in attributes :
+                            warn(f"RAM pattern ignored, fill is used in slot {slot}/{subslot}")
+                        params[1] = fill
+                        params[2] |= 2
+                        params[3] = mask & 0xFF
+                        params[4] = mask >> 8
                 add_block_type_to_file(address, typ, params, outfile, constants)
             else :
                 warn(f"memory type {typ} unknown in slot {slot}/{subslot}") 

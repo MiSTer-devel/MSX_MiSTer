@@ -69,6 +69,33 @@ SMALL_ROM_XML = """<?xml version="1.0" ?>
 </msxConfig>
 """
 
+# RAM blocks: default fill, legacy pattern, generic fill (byte + address mask)
+RAM_FILL_XML = """<?xml version="1.0" ?>
+<msxConfig>
+  <device mask="0xFE" port="0x98" MODE="PAL">TMS99xx</device>
+  <primary slot="0">
+    <block start="0" count="2">
+      <memory SHA1="2f997e8a57528518c82ab3693fdae243dbbcc508" filename="cbios_main_msx1.rom">ROM</memory>
+    </block>
+  </primary>
+  <primary slot="1">
+    <block start="0" count="4">
+      <memory size="65536">RAM</memory>
+    </block>
+  </primary>
+  <primary slot="2">
+    <block start="0" count="4">
+      <memory size="65536" pattern="4">RAM</memory>
+    </block>
+  </primary>
+  <primary slot="3">
+    <block start="0" count="4">
+      <memory size="65536" fill="0xF0" fill_mask="0x4140">RAM</memory>
+    </block>
+  </primary>
+</msxConfig>
+"""
+
 
 class CreateCompTest(unittest.TestCase):
     def setUp(self):
@@ -183,6 +210,18 @@ class CreateCompTest(unittest.TestCase):
     def test_small_rom_mirrored(self):
         rom, pack = self.small_rom_pack(' mirror="1"')
         self.assertTrue(rom + rom in pack)
+
+    def test_ram_fill(self):
+        self.add_roms(CBIOS_ROMS)
+        self.add_xml('Fill', RAM_FILL_XML)
+        out = self.run_tool()
+        self.assertTrue(os.path.isfile(self.pack('Fill')), out)
+        with open(self.pack('Fill'), 'rb') as f:
+            pack = f.read()
+        recs = [pack[i:i + 8] for i in range(8, len(pack), 8)]
+        self.assertTrue(bytes([0, 0x43, 0, 4, 1, 0, 0, 0]) in recs)             # default: FF
+        self.assertTrue(bytes([0, 0x83, 0, 4, 4, 0, 0, 0]) in recs)             # pattern 4
+        self.assertTrue(bytes([0, 0xC3, 0, 4, 0xF0, 2, 0x40, 0x41]) in recs)    # byte F0, mask 4140
 
 
 if __name__ == '__main__':
