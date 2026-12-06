@@ -174,9 +174,9 @@ Notes on the tables:
 | [CF-3300](https://www.msx.org/wiki/National_CF-3300) | MSX1 | Japanese desktop MSX1 with a built-in disk drive. | 64 KB RAM, FDC + 1 drive |
 | [FS-1300](https://www.msx.org/wiki/National_FS-1300) | MSX1 | Basic Japanese MSX1. | 64 KB RAM |
 | [FS-4000](https://www.msx.org/wiki/National_FS-4000) | MSX1 | Japanese word-processing MSX1 with built-in software (built-in printer not emulated). | 64 KB RAM, Kanji ROM, MSX Word ROM |
-| [FS-4500](https://www.msx.org/wiki/National_FS-4500) | MSX2 | Japanese word-processing MSX2 with built-in software (built-in printer not emulated). | 64 KB RAM, RTC, Kanji ROM, Word Font, MSX Jusho, MSX Word 1, MSX Word 2 ROM, firmware SRAM (saved), not emulated: Bunsetsu |
-| [FS-4600F](https://www.msx.org/wiki/National_FS-4600F) | MSX2 | Japanese word-processing MSX2 with built-in software, Kanji and a disk drive (built-in printer not emulated). | 128 KB mapper, RTC, Kanji ROM, MSX-Word, MSX-Word SRAM (saved), FDC + 1 drive |
-| [FS-4700F](https://www.msx.org/wiki/National_FS-4700F) | MSX2 | FS-4500 with a built-in disk drive (built-in printer not emulated). | 64 KB RAM, RTC, Kanji ROM, FDC + 1 drive, Word Font, MSX Jusho, MSX Word 1, MSX Word 2 ROM, firmware SRAM (saved), not emulated: Bunsetsu |
+| [FS-4500](https://www.msx.org/wiki/National_FS-4500) | MSX2 | Japanese word-processing MSX2 with built-in software (built-in printer not emulated). | 64 KB RAM, RTC, Kanji ROM, Word Font, MSX Jusho, MSX Word 1, MSX Word 2 ROM, Bunsetsu (Kanji conversion with its dictionary), firmware SRAM (saved) |
+| [FS-4600F](https://www.msx.org/wiki/National_FS-4600F) | MSX2 | Japanese word-processing MSX2 with built-in software, Kanji and a disk drive (built-in printer not emulated). | 128 KB mapper, RTC, Kanji ROM, Kanji 12×12 font, MSX-Word, MSX-Word SRAM (saved), FDC + 1 drive |
+| [FS-4700F](https://www.msx.org/wiki/National_FS-4700F) | MSX2 | FS-4500 with a built-in disk drive (built-in printer not emulated). | 64 KB RAM, RTC, Kanji ROM, FDC + 1 drive, Word Font, MSX Jusho, MSX Word 1, MSX Word 2 ROM, Bunsetsu (Kanji conversion with its dictionary), firmware SRAM (saved) |
 | [FS-5000F2](https://www.msx.org/wiki/National_FS-5000F2) | MSX2 | Japanese desktop MSX2 with two disk drives. | 128 KB mapper, RTC, Kanji ROM, FDC + 2 drives, Set-Up RTC ROM |
 | [FS-5500F1](https://www.msx.org/wiki/National_FS-5500F1) | MSX2 | Japanese desktop MSX2 with one drive (superimpose and digitizer not emulated). | 64 KB RAM, RTC, Kanji ROM, FDC + 1 drive, Super Impose ROM |
 | [FS-5500F2](https://www.msx.org/wiki/National_FS-5500F2) | MSX2 | National's flagship MSX2 with two drives (superimpose and digitizer not emulated). | 64 KB RAM, RTC, Kanji ROM, FDC + 2 drives, Super Impose ROM |
@@ -357,8 +357,8 @@ Notes on the tables:
 | [HX-23](https://www.msx.org/wiki/Toshiba_HX-23) | MSX2 | Rare Japanese MSX2 with stereo PSG, 64 KB VRAM and a word processor. | 64 KB RAM, 64 KB VRAM, RTC, Japanese Word Processor part2 ROM |
 | [HX-23F](https://www.msx.org/wiki/Toshiba_HX-23F) | MSX2 | HX-23 with RS-232C and 128 KB VRAM. | 64 KB RAM, RTC, Japanese Word Processor part2 ROM, not emulated: RS-232C |
 | [HX-32](https://www.msx.org/wiki/Toshiba_HX-32) | MSX1 | Japanese MSX1 with a RAM disk, Kanji ROM, stereo PSG and word processor. | 64 KB RAM, Kanji ROM, Software Utility ROM |
-| [HX-33](https://www.msx.org/wiki/Toshiba_HX-33) | MSX2 | Japanese MSX2 with stereo PSG and a built-in word processor. | 64 KB mapper, RTC, Kanji ROM, not emulated: RS-232C, word processor ROM (TCX-200x) |
-| [HX-34](https://www.msx.org/wiki/Toshiba_HX-34) | MSX2 | Japanese MSX2 with a built-in disk drive and word processor. | 64 KB mapper, RTC, Kanji ROM, FDC + 1 drive, not emulated: RS-232C, word processor ROM (TCX-200x) |
+| [HX-33](https://www.msx.org/wiki/Toshiba_HX-33) | MSX2 | Japanese MSX2 with stereo PSG and a built-in word processor. | 64 KB mapper, RTC, Kanji ROM, word processor ROM with its SRAM (saved), not emulated: RS-232C |
+| [HX-34](https://www.msx.org/wiki/Toshiba_HX-34) | MSX2 | Japanese MSX2 with a built-in disk drive and word processor. | 64 KB mapper, RTC, Kanji ROM, FDC + 1 drive, word processor ROM with its SRAM (saved), not emulated: RS-232C |
 | [HX-51I](https://www.msx.org/wiki/Toshiba_HX-51) | MSX1 | Basic European MSX1 (Italy, Spain); its memory layout crashes some badly written software. | 64 KB RAM |
 
 ## Victor
@@ -393,7 +393,7 @@ Notes on the tables:
 | [YIS-503IIR](https://www.msx.org/wiki/Yamaha_YIS-503IIR) | MSX1 (V9938) | Soviet school version of the YIS-503II; network module not emulated. | V9938 (16 KB VRAM), 64 KB RAM |
 | [YIS-604/128](https://www.msx.org/wiki/Yamaha_YIS-604/128) | MSX2 | Home computer identical to the CX7M/128. | 128 KB mapper, RTC |
 | [YIS-805/128R2](https://www.msx.org/wiki/Yamaha_YIS-805/128R2) | MSX2 | Soviet classroom MSX2 (teacher station) with The Painter; network module not emulated. | 128 KB mapper, RTC, FDC + 2 drives, Painter ROM |
-| [YIS-805/256](https://www.msx.org/wiki/Yamaha_YIS-805) † | MSX2 | Japanese MSX2 with 256 KB RAM, The Painter and a word processor (not emulated). | 256 KB mapper, RTC, Kanji ROM, FDC + 2 drives, The Painter ROM, 3 cartridge slots (2 in the core), not emulated: RS-232C, word processor ROM (SKW-01) |
+| [YIS-805/256](https://www.msx.org/wiki/Yamaha_YIS-805) † | MSX2 | Japanese MSX2 with 256 KB RAM, The Painter and a word processor. | 256 KB mapper, RTC, Kanji ROM, FDC + 2 drives, The Painter ROM, word processor ROM with its SRAM (saved), 3 cartridge slots (2 in the core), not emulated: RS-232C |
 
 ## Yashica
 | Model | Gen | Description | Key built-in hardware |

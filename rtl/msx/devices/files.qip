@@ -23,5 +23,6 @@ set_global_assignment -name SYSTEMVERILOG_FILE [file join $::quartus(qip_path) y
 set_global_assignment -name SYSTEMVERILOG_FILE [file join $::quartus(qip_path) msx_midi.sv                        ]
 set_global_assignment -name SYSTEMVERILOG_FILE [file join $::quartus(qip_path) matsushita.sv                      ]
 set_global_assignment -name SYSTEMVERILOG_FILE [file join $::quartus(qip_path) s1985.sv                           ]
+set_global_assignment -name SYSTEMVERILOG_FILE [file join $::quartus(qip_path) kanji12.sv                         ]
 set_global_assignment -name SYSTEMVERILOG_FILE [file join $::quartus(qip_path) dac.sv                             ]
 set_global_assignment -name SYSTEMVERILOG_FILE [file join $::quartus(qip_path) tc8566af.sv                        ]

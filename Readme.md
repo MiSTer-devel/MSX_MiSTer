@@ -145,7 +145,7 @@ The battery-backed memories and the flash of flash cartridges are saved on the S
 
 | Owner | File | What is in it |
 |---|---|---|
-| the machine | `saves/MSX/machine/<machine>.sav` | RTC memory (screen settings, colours, title, password of the MSX2 BIOS), the 2 KB SRAM of the Matsushita switched I/O, the SRAM of the Panasonic mapper (FS-A1ST, FS-A1WX, FS-A1WSX 16 KB, FS-A1GT, NIA-2001 32 KB), of the National mapper (FS-4600F 4 KB) and of the Halnote (HB-F1XDJ, HB-F1XV 16 KB), the 16 bytes of the S1985 MSX-Engine (Sony HB-F1XD, HB-F700, National FS-4500, ...) |
+| the machine | `saves/MSX/machine/<machine>.sav` | RTC memory (screen settings, colours, title, password of the MSX2 BIOS), the 2 KB SRAM of the Matsushita switched I/O, the SRAM of the Panasonic mapper (FS-A1ST, FS-A1WX, FS-A1WSX 16 KB, FS-A1GT, NIA-2001 32 KB), of the National mapper (FS-4600F 4 KB), of the Halnote (HB-F1XDJ, HB-F1XV 16 KB) and of the word processors of the Toshiba HX-33 / HX-34 and Yamaha YIS-805/256 (2 KB), the 16 bytes of the S1985 MSX-Engine (Sony HB-F1XD, HB-F700, National FS-4500, ...) |
 | a ROM cartridge with SRAM or flash | `saves/MSX/rom/<CRC32 of the ROM>.sav` | the SRAM as it is (KOEI, ASCII with SRAM, Wizardry, Game Master 2 ROM, ...); the changed flash blocks (ASCII16-X, Konami Ultimate Collection, Yamanooto) |
 | a cartridge chosen in the OSD | `saves/MSX/cart/<cartridge>_<A or B>.sav` | FM-PAC (`FM_PAC_A.sav`), Game Master 2 (`GM2_A.sav`), the changed flash blocks of the MegaFlashROM SCC+ SD (`MFRSD_A.sav`) |
 
@@ -165,6 +165,7 @@ The core includes the following hardware modules:
 - `CPU` – [Z80](https://www.msx.org/wiki/Z80) at 3.58 MHz with the MSX wait state in every opcode fetch; NMOS or CMOS behaviour by the machine's [MSX-Engine](https://www.msx.org/wiki/MSX-Engine) (the T9769 also with its wait state on the VDP ports); 5.37 MHz turbo of the Panasonic FS-A1FX, FS-A1WX and FS-A1WSX, 7.16 MHz turbo of the CIEL Expert Turbo; R800 mode of the turbo R, see [Known limitations](#known-limitations)
 - `MEM_MAPPER` – MSX2 memory mapper
 - `KANJI` – [Kanji ROM](https://www.msx.org/wiki/Kanji_ROM) (levels 1 and 2; Hangul variants)
+- `KANJI12` – Kanji 12×12 font of the National FS-4600F (switched I/O)
 - `FDD` – Floppy Disk Drive emulation on raw `.DSK` images (720K, 640K, 360K, 320K; disk change supported)
 - `WD2793` – [Floppy Disk Controller](https://www.msx.org/wiki/Western_Digital_WD2793), read and write including Write Track (format); a write-protected image ignores writes; register wiring of the Philips, National, Sony, Canon, Sanyo, Toshiba and Victor floppy interfaces
 - `TC8566AF` – Toshiba floppy disk controller of the Panasonic FS-A1F and FS-A1ST, read and write
@@ -180,6 +181,7 @@ The core includes the following hardware modules:
 - `SFG05` – [Yamaha SFG-05](https://www.msx.org/wiki/Yamaha_SFG-05)
 - Matsushita switched I/O (Panasonic, National and Sanyo MSX2 / MSX2+): turbo switch, firmware switch, 2 KB firmware SRAM
 - S1985 MSX-Engine switched I/O: 16-byte backup RAM (saved with the machine), colour / pattern register
+- hardware of the built-in word processors: MSX Bunsetsu Henkan with its dictionary (National FS-4500, FS-4700F), Toshiba TCX-2001/2002 (HX-33, HX-34), Yamaha Kanji Word Processor (YIS-805/256), the last two with a 2 KB SRAM
 - CIEL Expert Turbo: turbo switch
 - turbo R: `S1990` system controller (Z80/R800 and ROM/DRAM switch, firmware switch), PCM, Pause key with LEDs, system timer; see [MSX turbo R](https://www.msx.org/wiki/MSX_turbo_R)
 - [1chipMSX](https://www.msx.org/wiki/1chipMSX): IPL ROM, switched I/O ports 40-4F with the PSG / SCC / OPLL / master volumes, ESE-RAM, MegaSD with SD card (VHD), turbo 3.58 / 5.37 / 10.74 MHz

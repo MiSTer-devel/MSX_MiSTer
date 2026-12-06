@@ -145,7 +145,7 @@ Paměti zálohované baterií a obsah flash v cartridge se ukládají na SD kart
 
 | Majitel | Soubor | Co je v něm |
 |---|---|---|
-| počítač | `saves/MSX/machine/<stroj>.sav` | paměť RTC (nastavení obrazovky, barvy, úvodní text, heslo BIOSu MSX2), 2 KB SRAM switched I/O Matsushita, SRAM mapperu Panasonic (FS-A1ST, FS-A1WX, FS-A1WSX 16 KB, FS-A1GT, NIA-2001 32 KB), mapperu National (FS-4600F 4 KB) a Halnote (HB-F1XDJ, HB-F1XV 16 KB), 16 bajtů MSX-Engine S1985 (Sony HB-F1XD, HB-F700, National FS-4500, …) |
+| počítač | `saves/MSX/machine/<stroj>.sav` | paměť RTC (nastavení obrazovky, barvy, úvodní text, heslo BIOSu MSX2), 2 KB SRAM switched I/O Matsushita, SRAM mapperu Panasonic (FS-A1ST, FS-A1WX, FS-A1WSX 16 KB, FS-A1GT, NIA-2001 32 KB), mapperu National (FS-4600F 4 KB), Halnote (HB-F1XDJ, HB-F1XV 16 KB) a textových editorů Toshiba HX-33 / HX-34 a Yamaha YIS-805/256 (2 KB), 16 bajtů MSX-Engine S1985 (Sony HB-F1XD, HB-F700, National FS-4500, …) |
 | ROM cartridge se SRAM nebo flash | `saves/MSX/rom/<CRC32 ROM>.sav` | SRAM tak, jak je (KOEI, ASCII se SRAM, Wizardry, ROM Game Master 2, …); změněné bloky flash (ASCII16-X, Konami Ultimate Collection, Yamanooto) |
 | cartridge vybraná v OSD | `saves/MSX/cart/<cartridge>_<A nebo B>.sav` | FM-PAC (`FM_PAC_A.sav`), Game Master 2 (`GM2_A.sav`), změněné bloky flash MegaFlashROM SCC+ SD (`MFRSD_A.sav`) |
 
@@ -165,6 +165,7 @@ Jádro obsahuje tyto hardwarové moduly:
 - `CPU` – [Z80](https://www.msx.org/wiki/Z80) na 3,58 MHz s čekacím stavem MSX v každém výběru operačního kódu; chování NMOS nebo CMOS podle [MSX-Engine](https://www.msx.org/wiki/MSX-Engine) stroje (T9769 i s čekacím stavem na portech VDP); turbo 5,37 MHz u Panasonic FS-A1FX, FS-A1WX a FS-A1WSX, turbo 7,16 MHz u CIEL Expert Turbo; režim R800 u turbo R, viz [Známá omezení](#známá-omezení)
 - `MEM_MAPPER` – paměťový mapper MSX2
 - `KANJI` – [Kanji ROM](https://www.msx.org/wiki/Kanji_ROM) (úrovně 1 a 2; varianty pro hangul)
+- `KANJI12` – font kanji 12×12 stroje National FS-4600F (switched I/O)
 - `FDD` – emulace disketové mechaniky nad surovými obrazy `.DSK` (720K, 640K, 360K, 320K; podporována výměna disku)
 - `WD2793` – [řadič disket](https://www.msx.org/wiki/Western_Digital_WD2793), čtení i zápis včetně Write Track (formátování); obraz chráněný proti zápisu zápisy ignoruje; zapojení registrů disketových rozhraní Philips, National, Sony, Canon, Sanyo, Toshiba a Victor
 - `TC8566AF` – řadič disket Toshiba v Panasonic FS-A1F a FS-A1ST, čtení i zápis
@@ -180,6 +181,7 @@ Jádro obsahuje tyto hardwarové moduly:
 - `SFG05` – [Yamaha SFG-05](https://www.msx.org/wiki/Yamaha_SFG-05)
 - Matsushita switched I/O (MSX2 / MSX2+ Panasonic, National a Sanyo): přepínač turba, přepínač firmware, 2 KB SRAM firmwaru
 - S1985 MSX-Engine switched I/O: 16 bajtů zálohované paměti (ukládá se se strojem), registr barvy / vzoru
+- hardware vestavěných textových editorů: MSX Bunsetsu Henkan se slovníkem (National FS-4500, FS-4700F), Toshiba TCX-2001/2002 (HX-33, HX-34), Yamaha Kanji Word Processor (YIS-805/256), oba poslední s 2 KB SRAM
 - CIEL Expert Turbo: přepínač turba
 - turbo R: řadič systému `S1990` (přepínání Z80/R800 a ROM/DRAM, přepínač firmware), PCM, klávesa Pause s LED, systémový časovač; viz [MSX turbo R](https://www.msx.org/wiki/MSX_turbo_R)
 - [1chipMSX](https://www.msx.org/wiki/1chipMSX): IPL ROM, přepínané I/O porty 40-4F s hlasitostmi PSG / SCC / OPLL / master, ESE-RAM, MegaSD s SD kartou (VHD), turbo 3,58 / 5,37 / 10,74 MHz

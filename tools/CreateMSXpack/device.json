@@ -25,5 +25,6 @@
   "MSX_MIDI":23,
   "MATSUSHITA":24,
   "CIEL_TURBO":25,
-  "S1985":26
+  "S1985":26,
+  "KANJI12":27
 }

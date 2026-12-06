@@ -1,6 +1,6 @@
 <?xml version="1.0" ?>
 <!-- Toshiba HX-33 (MSX2), converted from openMSX share/machines.
-     Not in the core: PrinterPort, MSX-RS232, ToshibaTCX-200x. -->
+     Not in the core: PrinterPort, MSX-RS232 (its ROM is there). The SRAM is saved with the machine. -->
 <msxConfig>
   <cpu>Z80</cpu>                   <!-- Z80 --> 
   <wait_count>1</wait_count>       <!-- 0 - 3 -->  
@@ -29,6 +29,13 @@
     <secondary slot="1">
       <block start="0" count="1">  <!-- MSX Sub ROM -->
         <memory SHA1="5e057526fe39d79e88e7ff1ce02ed669bd38929e" filename="HX33_IC7.BIN" skip="0x8000" size="16384">ROM</memory>
+      </block>
+    </secondary>
+    <secondary slot="3">
+      <block start="1" count="2">  <!-- Toshiba TCX-2001/2002: RS-232C ROM, word processor ROM (4 segments), 2 kB SRAM -->
+        <memory SHA1="5e057526fe39d79e88e7ff1ce02ed669bd38929e" filename="HX33_IC7.BIN" skip="0xC000" size="81920">ROM</memory>
+        <mapper>TCX200X</mapper>
+        <sram>2048</sram>
       </block>
     </secondary>
   </primary>

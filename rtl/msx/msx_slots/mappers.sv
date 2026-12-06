@@ -46,7 +46,7 @@ module mappers (
         M_FM_PAC, M_YAMAHA_SFG, M_KONAMI, M_KONAMI_SCC, M_GM2, M_CROSS_BLAIM, M_NATIONAL,
         M_HARRY_FOX, M_ZEMINA80, M_ZEMINA90, M_MFRSD, M_ESE_RAM, M_MEGA_RAM, M_OCM_IPL,
         M_TURBOR_FDC, M_PANASONIC, M_DRAM, M_ASCII16X, M_NEO, M_MSXDOS2, M_KUC, M_YAMANOOTO,
-        M_HALNOTE, M_FRAEL, M_MSXMUSIC_WX,
+        M_HALNOTE, M_FRAEL, M_MSXMUSIC_WX, M_BUNSETSU, M_TCX200X, M_SKW01,
         M_COUNT
     } mapper_idx_t;
 
@@ -142,6 +142,24 @@ module mappers (
         .cpu_bus(cpu_bus),
         .block_info(block_info),
         .out(mapper_out[M_MSXMUSIC_WX])
+    );
+
+    mapper_bunsetsu bunsetsu (
+        .cpu_bus(cpu_bus),
+        .block_info(block_info),
+        .out(mapper_out[M_BUNSETSU])
+    );
+
+    mapper_tcx200x tcx200x (
+        .cpu_bus(cpu_bus),
+        .block_info(block_info),
+        .out(mapper_out[M_TCX200X])
+    );
+
+    mapper_skw01 skw01 (
+        .cpu_bus(cpu_bus),
+        .block_info(block_info),
+        .out(mapper_out[M_SKW01])
     );
 
     mapper_dram dram (

@@ -174,9 +174,9 @@ Poznámky k tabulkám:
 | [CF-3300](https://www.msx.org/wiki/National_CF-3300) | MSX1 | Japonský stolní MSX1 s vestavěnou disketovou mechanikou. | 64 KB RAM, FDC + 1 mechanika |
 | [FS-1300](https://www.msx.org/wiki/National_FS-1300) | MSX1 | Základní japonský MSX1. | 64 KB RAM |
 | [FS-4000](https://www.msx.org/wiki/National_FS-4000) | MSX1 | Japonský MSX1 pro psaní textů s vestavěným softwarem (vestavěná tiskárna se neemuluje). | 64 KB RAM, Kanji ROM, ROM MSX Word |
-| [FS-4500](https://www.msx.org/wiki/National_FS-4500) | MSX2 | Japonský MSX2 pro psaní textů s vestavěným softwarem (vestavěná tiskárna se neemuluje). | 64 KB RAM, RTC, Kanji ROM, ROM Word Font, MSX Jusho, MSX Word 1, MSX Word 2, SRAM firmwaru (ukládá se), chybí: Bunsetsu |
-| [FS-4600F](https://www.msx.org/wiki/National_FS-4600F) | MSX2 | Japonský MSX2 pro zpracování textu s vestavěným softwarem, kanji a disketovou mechanikou (vestavěná tiskárna není emulována). | mapper 128 KB, RTC, Kanji ROM, MSX-Word, SRAM MSX-Word (ukládá se), FDC + 1 mechanika |
-| [FS-4700F](https://www.msx.org/wiki/National_FS-4700F) | MSX2 | FS-4500 s vestavěnou disketovou mechanikou (vestavěná tiskárna se neemuluje). | 64 KB RAM, RTC, Kanji ROM, FDC + 1 mechanika, ROM Word Font, MSX Jusho, MSX Word 1, MSX Word 2, SRAM firmwaru (ukládá se), chybí: Bunsetsu |
+| [FS-4500](https://www.msx.org/wiki/National_FS-4500) | MSX2 | Japonský MSX2 pro psaní textů s vestavěným softwarem (vestavěná tiskárna se neemuluje). | 64 KB RAM, RTC, Kanji ROM, ROM Word Font, MSX Jusho, MSX Word 1, MSX Word 2, Bunsetsu (převod na kanji se slovníkem), SRAM firmwaru (ukládá se) |
+| [FS-4600F](https://www.msx.org/wiki/National_FS-4600F) | MSX2 | Japonský MSX2 pro zpracování textu s vestavěným softwarem, kanji a disketovou mechanikou (vestavěná tiskárna není emulována). | mapper 128 KB, RTC, Kanji ROM, font kanji 12×12, MSX-Word, SRAM MSX-Word (ukládá se), FDC + 1 mechanika |
+| [FS-4700F](https://www.msx.org/wiki/National_FS-4700F) | MSX2 | FS-4500 s vestavěnou disketovou mechanikou (vestavěná tiskárna se neemuluje). | 64 KB RAM, RTC, Kanji ROM, FDC + 1 mechanika, ROM Word Font, MSX Jusho, MSX Word 1, MSX Word 2, Bunsetsu (převod na kanji se slovníkem), SRAM firmwaru (ukládá se) |
 | [FS-5000F2](https://www.msx.org/wiki/National_FS-5000F2) | MSX2 | Japonský stolní MSX2 se dvěma mechanikami. | mapper 128 KB, RTC, Kanji ROM, FDC + 2 mechaniky, ROM Set-Up RTC |
 | [FS-5500F1](https://www.msx.org/wiki/National_FS-5500F1) | MSX2 | Japonský stolní MSX2 s jednou mechanikou (superimpose a digitalizace se neemulují). | 64 KB RAM, RTC, Kanji ROM, FDC + 1 mechanika, ROM Super Impose |
 | [FS-5500F2](https://www.msx.org/wiki/National_FS-5500F2) | MSX2 | Vlajková loď National, MSX2 se dvěma mechanikami (superimpose a digitalizace se neemulují). | 64 KB RAM, RTC, Kanji ROM, FDC + 2 mechaniky, ROM Super Impose |
@@ -357,8 +357,8 @@ Poznámky k tabulkám:
 | [HX-23](https://www.msx.org/wiki/Toshiba_HX-23) | MSX2 | Vzácný japonský MSX2 se stereo PSG, 64 KB VRAM a textovým editorem. | 64 KB RAM, 64 KB VRAM, RTC, ROM Japanese Word Processor part2 |
 | [HX-23F](https://www.msx.org/wiki/Toshiba_HX-23F) | MSX2 | HX-23 s RS-232C a 128 KB VRAM. | 64 KB RAM, RTC, ROM Japanese Word Processor part2, chybí: RS-232C |
 | [HX-32](https://www.msx.org/wiki/Toshiba_HX-32) | MSX1 | Japonský MSX1 s RAM diskem, ROM Kanji, stereo PSG a textovým editorem. | 64 KB RAM, Kanji ROM, ROM Software Utility |
-| [HX-33](https://www.msx.org/wiki/Toshiba_HX-33) | MSX2 | Japonský MSX2 se stereo PSG a vestavěným textovým editorem. | mapper 64 KB, RTC, Kanji ROM, chybí: RS-232C, ROM textového editoru (TCX-200x) |
-| [HX-34](https://www.msx.org/wiki/Toshiba_HX-34) | MSX2 | Japonský MSX2 s vestavěnou disketovou mechanikou a textovým editorem. | mapper 64 KB, RTC, Kanji ROM, FDC + 1 mechanika, chybí: RS-232C, ROM textového editoru (TCX-200x) |
+| [HX-33](https://www.msx.org/wiki/Toshiba_HX-33) | MSX2 | Japonský MSX2 se stereo PSG a vestavěným textovým editorem. | mapper 64 KB, RTC, Kanji ROM, ROM textového editoru s SRAM (ukládá se), chybí: RS-232C |
+| [HX-34](https://www.msx.org/wiki/Toshiba_HX-34) | MSX2 | Japonský MSX2 s vestavěnou disketovou mechanikou a textovým editorem. | mapper 64 KB, RTC, Kanji ROM, FDC + 1 mechanika, ROM textového editoru s SRAM (ukládá se), chybí: RS-232C |
 | [HX-51I](https://www.msx.org/wiki/Toshiba_HX-51) | MSX1 | Základní evropský MSX1 (Itálie, Španělsko); rozložení paměti shodí špatně napsaný software. | 64 KB RAM |
 
 ## Victor
@@ -393,7 +393,7 @@ Poznámky k tabulkám:
 | [YIS-503IIR](https://www.msx.org/wiki/Yamaha_YIS-503IIR) | MSX1 (V9938) | Sovětská školní verze YIS-503II; síťový modul se neemuluje. | V9938 (16 KB VRAM), 64 KB RAM |
 | [YIS-604/128](https://www.msx.org/wiki/Yamaha_YIS-604/128) | MSX2 | Domácí počítač shodný s CX7M/128. | mapper 128 KB, RTC |
 | [YIS-805/128R2](https://www.msx.org/wiki/Yamaha_YIS-805/128R2) | MSX2 | Sovětský školní MSX2 (pracoviště učitele) s programem The Painter; síťový modul se neemuluje. | mapper 128 KB, RTC, FDC + 2 mechaniky, ROM Painter |
-| [YIS-805/256](https://www.msx.org/wiki/Yamaha_YIS-805) † | MSX2 | Japonský MSX2 s 256 KB RAM, programem The Painter a textovým editorem (neemuluje se). | mapper 256 KB, RTC, Kanji ROM, FDC + 2 mechaniky, ROM The Painter, 3 sloty pro cartridge (v jádře 2), chybí: RS-232C, ROM textového editoru (SKW-01) |
+| [YIS-805/256](https://www.msx.org/wiki/Yamaha_YIS-805) † | MSX2 | Japonský MSX2 s 256 KB RAM, programem The Painter a textovým editorem. | mapper 256 KB, RTC, Kanji ROM, FDC + 2 mechaniky, ROM The Painter, ROM textového editoru s SRAM (ukládá se), 3 sloty pro cartridge (v jádře 2), chybí: RS-232C |
 
 ## Yashica
 | Model | Gen. | Popis | Klíčový vestavěný hardware |
