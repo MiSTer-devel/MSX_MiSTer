@@ -15,6 +15,7 @@ Helper tools of the MSX core for MiSTer. Back to the [main Readme](../Readme.md)
 | [vdpcmd](vdpcmd/README.md) | bengalack's vdpcmd (VDP command speed) as a ROM, without MSX-DOS | developers and testers |
 | [pcmtest](pcmtest/README.md) | turbo R PCM played as in the game Criterion, counts skipped samples | developers and testers |
 | [fddtest](fddtest/README.md) | Test ROM and test disks for the floppy drive and controller: read, write, format | developers and testers |
+| [joytest](joytest/README.md) | Test ROM: what the joystick ports answer to a game (joystick, mouse, nothing) | testers |
 
 ## Quick start for users
 
@@ -131,6 +132,15 @@ Insert the disk as Mount Drive 1.
 
 Start: `sh tools/fddtest/build.sh` (ROM and disks).
 Documentation: [README](fddtest/README.md) | [README.cs](fddtest/README.cs.md).
+
+### joytest
+
+A test ROM (`joytest.rom`) that shows, for both joystick ports, what a game sees: the mouse
+protocol read (X / Y), the joystick read with pin 8 low and high, whether the port looks like a
+mouse or a joystick, and how often that changes. Load it like a game ROM into slot A.
+
+Start: `sh tools/joytest/build.sh`.
+Documentation: [README](joytest/README.md) | [README.cs](joytest/README.cs.md).
 
 ## For developers
 

@@ -15,6 +15,7 @@ Pomocné nástroje jádra MSX pro MiSTer. Zpět na [hlavní Readme](../Readme.md
 | [vdpcmd](vdpcmd/README.cs.md) | vdpcmd od bengalacka (rychlost příkazů VDP) jako ROM, bez MSX-DOS | vývojáři a testeři |
 | [pcmtest](pcmtest/README.cs.md) | PCM turbo R přehrávané jako ve hře Criterion, počítá přeskočené vzorky | vývojáři a testeři |
 | [fddtest](fddtest/README.cs.md) | Testovací ROM a diskety pro mechaniku a řadič: čtení, zápis, formátování | vývojáři a testeři |
+| [joytest](joytest/README.cs.md) | Testovací ROM: co joystickové porty odpovídají hře (joystick, myš, nic) | testeři |
 
 ## Rychlý start pro uživatele
 
@@ -125,6 +126,15 @@ diskety, měří časy (index, seek, record not found) a výsledky zapíše do p
 
 Spuštění: `sh tools/fddtest/build.sh` (ROM i diskety).
 Dokumentace: [README](fddtest/README.cs.md) | [README (EN)](fddtest/README.md).
+
+### joytest
+
+Testovací ROM (`joytest.rom`), která u obou joystickových portů ukazuje, co vidí hra: čtení
+protokolem myši (X / Y), čtení joysticku při pinu 8 dole a nahoře, jestli port vypadá jako myš,
+nebo joystick, a jak často se to mění. Nahraje se jako ROM hry do slotu A.
+
+Spuštění: `sh tools/joytest/build.sh`.
+Dokumentace: [README](joytest/README.cs.md) | [README (EN)](joytest/README.md).
 
 ## Pro vývojáře
 
