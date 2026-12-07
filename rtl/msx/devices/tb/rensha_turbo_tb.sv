@@ -28,7 +28,7 @@ dev_rensha_turbo #(.sysCLK(SYSCLK)) gen (.clk(clk), .io_device(io_gen), .speed(s
 dev_ppi ppi (.cpu_bus(cpu_bus), .io_device(io_ppi), .kb_upload_memory(kb_mem), .ps2_key(ps2_key),
              .rensha(rs), .data(ppi_data));
 dev_psg psg (.cpu_bus(cpu_bus), .clock_bus(clock_bus), .io_device(io_psg), .sound(sound),
-             .joy(joy), .ps2_mouse(25'd0), .mouse_port(1'b0),
+             .joy(joy), .ps2_mouse(25'd0), .mouse_mode(2'd2),
              .tape_in(1'b0), .rensha(rs), .psg_echo(1'b0), .data(psg_data));
 
 logic [15:0] addr = '0;
