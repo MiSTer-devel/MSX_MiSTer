@@ -2,11 +2,12 @@
 # SD window of the MFRSD with spi_divmmc (Verilator --timing), see mfrsd_sd_tb.sv.
 #   wsl.exe -- bash rtl/msx/msx_slots/tb/run_mfrsd_sd.sh
 #   OLD=<git rev>: mfrsd.sv of that revision (without sd_wait)
+#   MF=<file>: another mfrsd.sv (with sd_wait)
 set -e
 cd "$(dirname "$0")"
 ROOT=$(cd ../../../.. && pwd)
 OUT=$(mktemp -d)
-MF="$ROOT/rtl/msx/msx_slots/mappers/mfrsd.sv"
+MF="${MF:-$ROOT/rtl/msx/msx_slots/mappers/mfrsd.sv}"
 DEF=""
 if [ -n "$OLD" ]; then
     git -C "$ROOT" show "$OLD:rtl/msx/msx_slots/mappers/mfrsd.sv" > "$OUT/mfrsd.sv"

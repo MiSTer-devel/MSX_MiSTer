@@ -435,7 +435,8 @@ logic vsd_sel = 0;
 // one and stays stable: no edge detection needed (doc/top-level.md)
 always_ff @(posedge clock_bus.clk) if(block_device_SD.img_mounted) vsd_sel <= |img_size;
 
-assign SD_CS   = vsd_sel;
+wire   sd_ss_n;                       // /CS of the current SPI transfer (MegaFlashROM 5000h-57FFh)
+assign SD_CS   = vsd_sel | sd_ss_n;
 assign SD_SCK  = sdclk  & ~vsd_sel;
 assign SD_MOSI = sdmosi & ~vsd_sel;
 
@@ -487,7 +488,8 @@ spi_divmmc spi
    .spi_ce(1'b1),
    .spi_clk(sdclk),
    .spi_di(sdmiso),
-   .spi_do(sdmosi)
+   .spi_do(sdmosi),
+   .spi_ss_n(sd_ss_n)
 );
 
 sd_card sd_card
@@ -508,7 +510,7 @@ sd_card sd_card
     .clk_spi(clk_sdram),
     .sdhc(1),
     .sck(sdclk),
-    .ss(~vsd_sel),
+    .ss(~vsd_sel | sd_ss_n),
     .mosi(sdmosi),
     .miso(vsdmiso)
 );

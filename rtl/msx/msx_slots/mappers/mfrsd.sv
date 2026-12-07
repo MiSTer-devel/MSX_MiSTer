@@ -293,11 +293,12 @@ module mapper_mfrsd3 (
     end
 
 
-    // One SPI transfer per CPU access of 4000-4FFFh (card 0). An access arriving while the
-    // previous byte is still shifted waits and starts afterwards, as the MegaSD of the ESE-RAM
-    // (spi_divmmc ignores a request while busy).
+    // One SPI transfer per CPU access of 4000-57FFh (card 0): 4000-4FFFh with /CS low,
+    // 5000-57FFh with /CS high (openMSX MegaFlashRomSCCPlusSD: transfer(value, addr & 1000h)).
+    // An access arriving while the previous byte is still shifted waits and starts afterwards,
+    // as the MegaSD of the ESE-RAM (spi_divmmc ignores a request while busy).
     logic sd_pend;
-    wire  sd_xfer  = sd_card_access && mapper_en && ~selected_sd && ~cpu_bus.addr[12];
+    wire  sd_xfer  = sd_card_access && mapper_en && ~selected_sd && cpu_bus.addr[12:11] != 2'b11;
     wire  sd_want  = (sd_xfer && cpu_bus.req) || sd_pend;
     wire  sd_start = sd_want && ~ext_SD_card_bus.busy && ~ext_SD_card_bus.rx;   // rx: busy not visible yet
     assign sd_wait = sd_want && ~sd_start;
@@ -306,6 +307,7 @@ module mapper_mfrsd3 (
 
         ext_SD_card_bus.rx <= 1'b0;
         ext_SD_card_bus.tx <= 1'b0;
+        ext_SD_card_bus.deselect <= 1'b0;
         ext_SD_card_bus.data_to_SD <= '1;
 
         if (cpu_bus.reset) begin
@@ -318,6 +320,7 @@ module mapper_mfrsd3 (
             if (sd_start) begin
                 sd_pend            <= 1'b0;
                 ext_SD_card_bus.rx <= 1'b1;
+                ext_SD_card_bus.deselect <= cpu_bus.addr[12];
                 if (cpu_bus.wr) begin
                     ext_SD_card_bus.tx         <= 1'b1;
                     ext_SD_card_bus.data_to_SD <= cpu_bus.data;

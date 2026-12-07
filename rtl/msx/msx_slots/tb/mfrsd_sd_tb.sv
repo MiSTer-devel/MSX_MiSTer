@@ -3,7 +3,9 @@
 // - exactly one SPI transfer per CPU access, also when the access is long;
 // - back-to-back accesses (closer than one transfer, R800 / turbo) wait (sd_wait) and lose
 //   no byte (fork analysis C10);
-// - a read returns the byte of the previous transfer, so the read values are consecutive.
+// - a read returns the byte of the previous transfer, so the read values are consecutive;
+// - 5000h-57FFh transfers with /CS high (openMSX MegaFlashRomSCCPlusSD: transfer(value, addr &
+//   1000h)), 4000h-4FFFh with /CS low, 5800h-5FFFh (card select) none.
 // Run: wsl.exe -- bash rtl/msx/msx_slots/tb/run_mfrsd_sd.sh   (OLD=<git rev>: mfrsd.sv without sd_wait)
 module mfrsd_sd_tb;
 
@@ -29,17 +31,19 @@ mapper_mfrsd3 dut (.cpu_bus(cpu_bus), .ext_SD_card_bus(sd), .flash_bus(flash), .
                    .config_reg(config_reg), .block_info(block_info), .sd_wait(sd_wait));
 `endif
 
-wire spi_clk, spi_do;
+wire spi_clk, spi_do, spi_ss_n;
 logic [7:0] sd_byte = 8'h00;        // byte the card sends in the current transfer
 spi_divmmc spi (.clk_sys(clk), .ext_SD_card_bus(sd), .ready(), .spi_ce(1'b1),
-                .spi_clk(spi_clk), .spi_di(sd_byte[3'd7 - spi.counter[3:1]]), .spi_do(spi_do));
+                .spi_clk(spi_clk), .spi_di(sd_byte[3'd7 - spi.counter[3:1]]), .spi_do(spi_do),
+                .spi_ss_n(spi_ss_n));
 
-// count transfers (counter restarts from idle) and advance the card byte after each
+// count transfers (counter restarts from idle) and advance the card byte after each;
+// /CS of the last transfer
 int transfers = 0;
-logic busy_q = 0;
+logic busy_q = 0, last_ss_n = 0;
 always @(posedge clk) begin
     busy_q <= ~spi.counter[4];
-    if (~spi.counter[4] && !busy_q) transfers++;
+    if (~spi.counter[4] && !busy_q) begin transfers++; last_ss_n <= spi_ss_n; end
     if (spi.counter[4] && busy_q) sd_byte <= sd_byte + 8'd1;
 end
 
@@ -105,6 +109,24 @@ initial begin
     for (int i = 0; i < 6; i++) begin repeat (2) @(negedge clk); access(16'h4000, 1, 6, q, 8'(8'h30 + i)); end
     repeat (40) @(negedge clk);
     if (transfers - t0 != 6) begin errors++; $display("FAIL fast writes: %0d transfers for 6 writes", transfers - t0); end
+
+    // /CS: 5000h-57FFh high (write and read), 4000h-4FFFh low, 5800h no transfer
+    t0 = transfers;
+    access(16'h5000, 1, 40, q, 8'hFF);
+    repeat (20) @(negedge clk);
+    if (transfers - t0 != 1 || last_ss_n !== 1'b1) begin errors++; $display("FAIL write 5000h: %0d transfers, /CS %b (expected 1, high)", transfers - t0, last_ss_n); end
+    t0 = transfers;
+    access(16'h57FF, 0, 40, q);
+    repeat (20) @(negedge clk);
+    if (transfers - t0 != 1 || last_ss_n !== 1'b1) begin errors++; $display("FAIL read 57FFh: %0d transfers, /CS %b (expected 1, high)", transfers - t0, last_ss_n); end
+    t0 = transfers;
+    access(16'h4100, 1, 40, q, 8'h40);
+    repeat (20) @(negedge clk);
+    if (transfers - t0 != 1 || last_ss_n !== 1'b0) begin errors++; $display("FAIL write 4100h: %0d transfers, /CS %b (expected 1, low)", transfers - t0, last_ss_n); end
+    t0 = transfers;
+    access(16'h5800, 1, 40, q, 8'h00);
+    repeat (20) @(negedge clk);
+    if (transfers - t0 != 0) begin errors++; $display("FAIL write 5800h (card select): %0d transfers", transfers - t0); end
 
     if (errors == 0) $display("PASS mfrsd_sd_tb");
     else             $display("FAILED mfrsd_sd_tb: %0d errors", errors);

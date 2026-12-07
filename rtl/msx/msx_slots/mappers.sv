@@ -366,6 +366,7 @@ module mappers (
     assign ext_SD_card_bus.rx             = ext_SD_card_ese.rx         |  ext_SD_card_mfrsd.rx;
     assign ext_SD_card_bus.tx             = ext_SD_card_ese.tx         |  ext_SD_card_mfrsd.tx;
     assign ext_SD_card_bus.data_to_SD     = ext_SD_card_ese.data_to_SD &  ext_SD_card_mfrsd.data_to_SD;
+    assign ext_SD_card_bus.deselect       = ext_SD_card_ese.deselect   |  ext_SD_card_mfrsd.deselect;
     assign ext_SD_card_mfrsd.data_from_SD = ext_SD_card_bus.data_from_SD;
     assign ext_SD_card_ese.data_from_SD   = ext_SD_card_bus.data_from_SD;
     assign ext_SD_card_mfrsd.busy         = ext_SD_card_bus.busy;

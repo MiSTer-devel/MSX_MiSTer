@@ -7,7 +7,8 @@ module spi_divmmc
 	input        			spi_ce,
 	output       			spi_clk,
 	input        			spi_di,
-	output       			spi_do
+	output       			spi_do,
+	output reg   			spi_ss_n = 1'b0   // /CS of the transfer (ext_SD_card_bus.deselect), held until the next
 );
 
 assign    ready                        = counter[4];
@@ -24,6 +25,7 @@ always @(posedge clk_sys) begin
 		if(ext_SD_card_bus.rx | ext_SD_card_bus.tx) begin
 			counter <= 0;
 			data    <= io_byte;
+			spi_ss_n <= ext_SD_card_bus.deselect;
 			io_byte <= ext_SD_card_bus.tx ? ext_SD_card_bus.data_to_SD : 8'hff;
 		end
 	end

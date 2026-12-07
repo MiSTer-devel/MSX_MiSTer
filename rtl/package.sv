@@ -252,13 +252,15 @@ interface ext_sd_card_if;
     logic  [7:0] data_to_SD;
     logic  [7:0] data_from_SD;
     logic        busy;              // SPI transfer running (16 clk per byte)
+    logic        deselect;          // with rx: this transfer with /CS high (card not selected)
     
     modport SD_mp (
         output  data_from_SD,
         output  busy,
         input   data_to_SD,
         input   rx,
-        input   tx
+        input   tx,
+        input   deselect
     );
 
     modport device_mp (
@@ -266,7 +268,8 @@ interface ext_sd_card_if;
         input    busy,
         output   data_to_SD,
         output   rx,
-        output   tx
+        output   tx,
+        output   deselect
     );
 endinterface
 

@@ -111,6 +111,7 @@ module mapper_eseRam (
     wire  mmc_want  = (mmc_data && cpu_bus.req) || mmc_pend;
     wire  mmc_start = mmc_want && ~ext_SD_card_bus.busy && ~ext_SD_card_bus.rx;   // rx: busy not visible yet
     assign mmc_wait = mmc_want && ~mmc_start;
+    assign ext_SD_card_bus.deselect = 1'b0;    // MegaSD: /CS always low (OCM: addr[12], not taken)
 
     always_ff @(posedge cpu_bus.clk) begin
         ext_SD_card_bus.rx         <= '0;
