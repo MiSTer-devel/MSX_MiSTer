@@ -33,7 +33,9 @@ module system_memory #(parameter BRAM_WIDTH = 18) (
     memory_bus_if.device_mp memory_bus_sdram_ch3,
     wave_bus_if.ram_mp      wave_bus,
     wave_bus_if.device_mp   wave_bus_sdram_ch4,     // ack = ch4_done (level)
-    input logic             upload
+    input logic             upload,
+    input logic             cpu_held,               // SRAM save: the CPU is to stop (/WAIT)
+    output logic            cpu_wait                // /WAIT for that, to the CPU
 );
 
     function automatic logic in_bram(input logic [26:0] a);
@@ -65,10 +67,26 @@ module system_memory #(parameter BRAM_WIDTH = 18) (
 
     assign q = bram_cs ? bram_data : memory_bus_sdram_ch1.q;
 
+    // The SRAM save stops the CPU by /WAIT, mostly in the middle of an SDRAM read, and reads
+    // the SRAM over ch3, which sdram.sv starts only while ch1 is free. Once the CPU surely
+    // stands in its wait state, its SDRAM request is withdrawn; when the hold ends it comes
+    // back (a new read) and /WAIT stays HOLD_TAIL clk longer, until the data is there again.
+    localparam logic [5:0] HOLD_IN   = 6'd32;      // longer than the rest of an access past /WAIT
+    localparam logic [4:0] HOLD_TAIL = 5'd16;
+    logic [5:0] held_clk = '0;
+    logic [4:0] tail = '0;
+    wire        yield = cpu_held && held_clk == HOLD_IN && !upload;
+
+    always_ff @(posedge clk) begin
+        held_clk <= !cpu_held ? 6'd0 : held_clk == HOLD_IN ? held_clk : held_clk + 6'd1;
+        tail     <= yield ? HOLD_TAIL : tail == 5'd0 ? tail : tail - 5'd1;
+    end
+    assign cpu_wait = cpu_held || tail != 5'd0;
+
     assign memory_bus_sdram_ch1.addr    = sdram_addr(addr);
     assign memory_bus_sdram_ch1.data    = data;
     assign memory_bus_sdram_ch1.rnw     = rnw;
-    assign memory_bus_sdram_ch1.ram_cs  = sdram_cs;
+    assign memory_bus_sdram_ch1.ram_cs  = sdram_cs && !yield;
     assign memory_bus_sdram_ch1.sram_cs = '0;
 
     assign memory_bus_upload.q           = memory_bus_upload.ram_cs ? q : '1;
