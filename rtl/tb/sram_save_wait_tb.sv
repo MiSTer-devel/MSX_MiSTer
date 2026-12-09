@@ -5,8 +5,10 @@
 // system_memory; the CPU is a Z80 bus at 3.58 / 7.16 / 10.7 MHz (T state of 6 / 3 / 2 clk_core)
 // that samples /WAIT in the middle of T2 / Tw and the read data half a T state later.
 // Checked: every backup read is served, its data and the data of every CPU read are right, the
-// CPU stands still while held, CPU writes held over the save land once with the right value.
+// CPU stands still while held, CPU writes held over the save land once with the right value,
+// every ch1 request begins in a cpu_phase clk (sdram.sv starts other work only outside them).
 // ALT dir without the cpu_held port: /WAIT = the save pause (wiring before the fix).
+// Without the cpu_phase port (NO_PHASE): first version of the fix, request given back at once.
 // Run: wsl.exe -- bash rtl/tb/run_sram_save_wait.sh
 `timescale 1ns/1ps
 module sram_save_wait_tb;
@@ -33,7 +35,11 @@ assign cpu_wait = cpu_held;
 system_memory #(.BRAM_WIDTH(18)) smem (.clk(clk_core), .memory_bus_msx(bus_msx), .memory_bus_upload(bus_upload),
     .memory_bus_flash(bus_flash), .memory_bus_backup(bus_backup),
     .memory_bus_sdram_ch1(sd_ch1), .memory_bus_sdram_ch2(sd_ch2), .memory_bus_sdram_ch3(sd_ch3),
+`ifdef NO_PHASE
     .wave_bus(wave), .wave_bus_sdram_ch4(sd_ch4), .upload, .cpu_held, .cpu_wait);
+`else
+    .wave_bus(wave), .wave_bus_sdram_ch4(sd_ch4), .upload, .cpu_held, .cpu_phase, .cpu_wait);
+`endif
 `endif
 
 assign bus_flash.ram_cs = 1'b0;  assign bus_flash.rnw = 1'b1;  assign bus_flash.addr = '0;
@@ -43,7 +49,22 @@ assign wave.req = 1'b0;          assign wave.we = 1'b0;         assign wave.addr
 // CPU (Z80 bus): T states of tlen clk_core, cpu_phase_next one clk before each T state
 int tlen = 6, tcnt = 0;
 wire cpu_phase_next = tcnt == tlen - 1;
-always @(posedge clk_core) tcnt <= tcnt >= tlen - 1 ? 0 : tcnt + 1;
+logic cpu_phase = 0;
+always @(posedge clk_core) begin
+    tcnt      <= tcnt >= tlen - 1 ? 0 : tcnt + 1;
+    cpu_phase <= cpu_phase_next;
+end
+
+// sdram.sv: a ch1 access begins only in a cpu_phase clk (nothing else runs then)
+logic ch1_q = 0;
+int   off_phase = 0;
+always @(posedge clk_core) begin
+    ch1_q <= sd_ch1.ram_cs;
+    if (!upload && sd_ch1.ram_cs && !ch1_q && !cpu_phase) begin
+        off_phase++;
+        if (off_phase < 4) $display("FAIL ch1 request outside cpu_phase at %0t (T = %0d clk)", $time, tlen);
+    end
+end
 
 wire  [15:0] dq, ctl_dq;
 wire  [12:0] sa;
@@ -213,7 +234,7 @@ initial begin
     end
     cpu_run = 0; core(100);
     for (int i = 0; i < N; i++) cpu_access(RAM + i, 0, 8'h00);     // CPU writes held over saves
-    errors += stuck;
+    errors += stuck + off_phase;
     $display("%0d saves, %0d CPU accesses (%0d wait states), backup read at most %0d clk", saves, cpu_acc, cpu_waits, b_max);
     if (errors == 0) $display("PASS sram_save_wait_tb");
     else             $display("FAILED sram_save_wait_tb: %0d errors (%0d saves stuck)", errors, stuck);

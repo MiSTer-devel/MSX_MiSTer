@@ -370,6 +370,7 @@ system_memory #(.BRAM_WIDTH(MSX::BRAM_WIDTH)) system_memory(
    .wave_bus_sdram_ch4(wave_bus_sdram_ch4),
    .upload(upload),
    .cpu_held(nv_pause),
+   .cpu_phase(cpu_phase),
    .cpu_wait(nv_wait)
 );
 
