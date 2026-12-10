@@ -23,6 +23,7 @@ module dev_psg (
     input MSX::io_device_t io_device[3],
     output MSX::sound_t    sound,
     input          [5:0]   joy[2],
+    input                  joy_swap,        // OSD Joysticks Swap: MiSTer joystick 1 to port 2, 2 to port 1
     input         [24:0]   ps2_mouse,
     input            [1:0] mouse_mode,      // OSD Mouse: 0 port 2, 1 port 1, 2 none
     input                  tape_in,
@@ -53,10 +54,13 @@ module dev_psg (
         .data(mouse_data),
         .ps2_mouse(ps2_mouse)
     );
+    // the swap moves only the joysticks; the mouse keeps the port chosen in the OSD
+    wire [5:0] joy1 = joy_swap ? joy[1] : joy[0];
+    wire [5:0] joy2 = joy_swap ? joy[0] : joy[1];
     assign joy_a = mouse_on && ~mouse_port ? mouse_data :
-                   ioB[4] ? 6'b111111 : {~joy[0][5], ~joy[0][4], ~joy[0][0], ~joy[0][1], ~joy[0][2], ~joy[0][3]};
+                   ioB[4] ? 6'b111111 : {~joy1[5], ~joy1[4], ~joy1[0], ~joy1[1], ~joy1[2], ~joy1[3]};
     assign joy_b = mouse_on &&  mouse_port ? mouse_data :
-                   ioB[5] ? 6'b111111 : {~joy[1][5], ~joy[1][4], ~joy[1][0], ~joy[1][1], ~joy[1][2], ~joy[1][3]};
+                   ioB[5] ? 6'b111111 : {~joy2[5], ~joy2[4], ~joy2[0], ~joy2[1], ~joy2[2], ~joy2[3]};
     // pin 7 (bit 5) / pin 6 (bit 4) as outputs: R15 bits 1 / 0 (port 1), 3 / 2 (port 2)
     assign joyA  = joy_a & {ioB[1], ioB[0], 4'b1111};
     assign joyB  = joy_b & {ioB[3], ioB[2], 4'b1111};

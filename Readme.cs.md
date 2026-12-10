@@ -106,6 +106,7 @@ Se SDRAM stačí modul 32 MB. Největší stroj (1chipMSX) potřebuje asi 8 MB, 
 | Firmware switch | Off / On, jen u strojů, které přepínač mají: turbo R, stroje Panasonic, National a Sanyo se zařízením Matsushita (switched I/O) Panasonic FS-A1FM a stroje s vestavěným softwarem za přepínačem (Sanyo PHC-77: Off nechá slot MSX-Write prázdný). |
 | R800 speed | Real (rychlost skutečného R800) / T-states (počty taktů Z80, jeden na takt 21,5 MHz) / 10.7MHz (počty taktů Z80 na 10,7 MHz). Zobrazuje se s přepínačem firmwaru, používá ho turbo R; projeví se při příštím zapnutí R800. |
 | Mouse | Port 2 (výchozí) / Port 1 / None: joystickový port, ve kterém je myš PS/2, jako by v něm byla zapojená; joystick tohoto portu se nepoužije. S None jsou oba porty joysticky (pro hry, které hledají myš v kterémkoli portu, a hry pro dva hráče). |
+| Joysticks Swap | No (výchozí) / Yes: první joystick MiSTeru jde do portu 2 MSX, druhý do portu 1 (pro hry, které čtou joystick jen v portu 2). Myš zůstává v portu zvoleném v Mouse. |
 | Ren-Sha Turbo | Off (výchozí) / 1–7: automatická střelba mezerníkem a tlačítkem A obou joystickových portů, asi 15 až 63 stisků za sekundu. Jen u strojů, které tento přepínač mají: Panasonic FS-A1FX, FS-A1WX, FS-A1WSX, FS-A1ST, FS-A1GT, Sanyo PHC-35J, PHC-70FD, Sony HB-F1II, HB-F1XD, HB-F1XDmk2, HB-F1XDJ, HB-F1XV. |
 | Keyboard | Positional (výchozí): klávesa PC je klávesa MSX na stejném místě klávesnice. US / UK / German / French / Spanish / Czech / Czech QWERTY / Japanese: nastavte rozložení své klávesnice PC a klávesa píše znak, který je na ní natištěný, na každém stroji a včetně Shiftu, AltGr a mrtvých kláves, pokud stroj ten znak má. Levý Alt je GRAPH a F10 je CODE; dokud se některý z nich drží, jsou klávesy poziční, takže grafické a národní znaky stroje zůstávají dosažitelné. Stroje s C-BIOSem jsou vždy poziční. Na 1chipMSX se nezobrazuje. |
 | MIDI | **User Port**: MT32-pi (výchozí; [MT32-pi](https://github.com/dwhinham/mt32-pi) nebo jen MIDI OUT na pinu 1), MIDI In/Out (adaptér MIDI: OUT na pinu 1, IN na pinu 0), Off. Jakmile se MT32-pi najde, objeví se jeho volby: Use MT32-pi, Show Info (No / Yes: zpráva při změně jeho režimu / LCD-On / LCD-Auto: jeho displej v levém horním rohu obrazu, stále nebo 3 s po změně), výchozí Synth (Munt, FluidSynth), Munt ROM, SoundFont a Reset Hanging Notes. |
@@ -118,7 +119,7 @@ Se SDRAM stačí modul 32 MB. Největší stroj (1chipMSX) potřebuje asi 8 MB, 
 | SRAM Autosave | On (výchozí) / Off: SRAM, která se změnila, se uloží při otevření OSD. Zobrazí se, má-li stroj nebo cartridge SRAM nebo flash a Main ukládání podporuje, viz [Ukládání SRAM](#ukládání-sram). |
 | SRAM Save | Uloží hned všechnu SRAM a ukáže „SRAM saved“. |
 
-1chipMSX má navíc blok: CPU speed (Normal / Turbo, přepíná F11), CPU type (Z80 / R800 – jen násobicí instrukce R800), Slot1, Slot2, Internal Mapper (2048 / 4096 KB), Joysticks Swap, Reset after Mount.
+1chipMSX má navíc blok: CPU speed (Normal / Turbo, přepíná F11), CPU type (Z80 / R800 – jen násobicí instrukce R800), Slot1, Slot2, Internal Mapper (2048 / 4096 KB), Reset after Mount.
 
 ### Chybová hlášení OSD
 Když načtení selže, informační řádek OSD zobrazí jedno z těchto hlášení. Po kterémkoli z nich se stroj nespustí: jádro zůstane v resetu do dalšího načtení (nový pack, ROM nebo volba cartridge).
@@ -250,7 +251,7 @@ OSD nabízí v **Slot1** a **Slot2** tyto typy:
 
 ## Podpora platformy MiSTerFPGA
 Jádro se integruje s MiSTerFPGA a podporuje tyto funkce platformy:
-- `Joystick` – dva joystickové porty MSX (čtyři směry a dvě tlačítka, v mapování tlačítek MiSTeru pojmenovaná Fire 1 / Fire 2) z prvních dvou joysticků MiSTeru; volba prohození joysticků existuje jen na 1chipMSX
+- `Joystick` – dva joystickové porty MSX (čtyři směry a dvě tlačítka, v mapování tlačítek MiSTeru pojmenovaná Fire 1 / Fire 2) z prvních dvou joysticků MiSTeru, které jde prohodit (OSD **Joysticks Swap**)
 - `Klávesnice` – klávesnice PS/2, pozičně nebo podle rozložení klávesnice PC (OSD **Keyboard**; tabulky každého stroje jsou v definici stroje, generuje [CreateKeyMap](tools/CreateKeyMap/README.cs.md)); oba Alty jsou GRAPH (pravý je u rozložení PC, která ho mají, AltGr), F10 je CODE, F11 je SELECT; klávesa Pause pozastaví stroj (CPU drženo, zvuk ztlumený, obraz na HDMI zamrzne; u turbo R ji jako na skutečném stroji čte BIOS z portu A7h), F11 = turbo na 1chipMSX
 - `Myš` – myš PS/2 jako myš MSX na všech strojích, v joystickovém portu 2 nebo 1, nebo vůbec (OSD **Mouse**)
 - `Kazeta` – přehrávání souborů `.CAS` (musí být zapnutý motor MSX) nebo skutečná páska přes analogový vstup MiSTeru (ADC); páska je slyšet. Výstup na pásku neexistuje.

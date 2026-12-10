@@ -70,7 +70,7 @@ reset_sync rst_sync_sdram (.clk(clk_sdram), .arst(~locked_sdram),          .rst(
 //  [10]     reset & detach ROM cartridge
 //  [11]     OCM internal mapper size
 //  [12]     OCM reset after SD mount
-//  [13]     OCM joysticks swap
+//  [13]     joysticks swap (all machines; OCM only until 2026-12)
 //  [14]     free (was mouse port until 2026-12)
 //  [15]     OCM CPU speed
 //  [16]     OCM CPU type (R800: MULUB / MULUW)
@@ -138,8 +138,6 @@ localparam CONF_STR = {
    CONF_STR_OCM_SLOTS,
    "h3-;",
    "h3O[11],Internal Mapper,2048KB RAM,4096KB RAM;",
-   "h3-;",
-   "h3O[13],Joysticks Swap,No,Yes;",
    // firmware switch (hC): machines with the S1990, the Matsushita switched I/O or a ROM behind the switch
    "hC-;",
    "hCO[26],Firmware switch,Off,On;",
@@ -151,6 +149,7 @@ localparam CONF_STR = {
    "HBT9,Tape Rewind;",
    "-;",
    "O[92:91],Mouse,Port 2,Port 1,None;",
+   "O[13],Joysticks Swap,No,Yes;",
    "hFO[86:84],Ren-Sha Turbo,Off,1,2,3,4,5,6,7;",
    "H3O[90:87],Keyboard,Positional,US,UK,German,French,Spanish,Czech,Czech QWERTY,Japanese;",
    "P2,MIDI;",
