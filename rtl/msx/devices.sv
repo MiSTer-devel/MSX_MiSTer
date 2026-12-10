@@ -382,7 +382,8 @@ module devices  #(parameter sysCLK)
         .io_device(io_device[DEV_PSG]),
         .sound(psg_sound),
         .data(psg_data),
-        .joy(joy_sw),
+        .joy(joy),
+        .joy_swap(msx_user_config.joy_swap),
         .ps2_mouse(ps2_mouse),
         .mouse_mode(msx_user_config.mouse_mode),
         .tape_in(tape_in),
@@ -390,13 +391,6 @@ module devices  #(parameter sysCLK)
         .psg_echo(psg_echo),
         .kana_led(kana_led)
     );
-
-    // OCM: joystick swap (OSD option shown only for OCM)
-    wire       ocm_present = io_device[DEV_OCM_BOOT][0].enable;
-    wire       joy_swap    = ocm_present && msx_user_config.joy_swap;
-    wire [5:0] joy_sw[2];
-    assign joy_sw[0] = joy_swap ? joy[1] : joy[0];
-    assign joy_sw[1] = joy_swap ? joy[0] : joy[1];
 
     MSX::sound_t dac_sound;
     dev_dac dev_dac

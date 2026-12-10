@@ -2,6 +2,7 @@
 // Port 1 (1), None (2). The chosen port always holds the mouse (nibbles strobed by register 15
 // bit 4 / 5, pin 8), also without a mouse moving and while a joystick on that port is used;
 // the other port is the joystick. None: both ports are joysticks, the mouse is ignored.
+// Joysticks Swap (joy_swap): MiSTer joystick 1 to port 2 and 2 to port 1; the mouse keeps its port.
 // Run: wsl.exe -- bash rtl/msx/devices/tb/run_psg_mouse.sh      (PSG=<file>: another psg.sv)
 module psg_mouse_tb;
 
@@ -17,9 +18,10 @@ wire  [7:0] data;
 logic [5:0] joy[2];
 logic [24:0] ps2_mouse = '0;
 logic  [1:0] mouse_mode = 2'd0;
+logic        joy_swap = 1'b0;
 
 dev_psg dut (.cpu_bus(cpu_bus), .clock_bus(clock_bus), .io_device(io_device), .sound(sound),
-             .joy(joy), .ps2_mouse(ps2_mouse), .mouse_mode(mouse_mode),
+             .joy(joy), .joy_swap(joy_swap), .ps2_mouse(ps2_mouse), .mouse_mode(mouse_mode),
              .tape_in(1'b0), .rensha(1'b0), .data(data));
 
 logic [15:0] addr = '0;
@@ -125,6 +127,21 @@ initial begin
     joy[0] = 6'b000010;                                  // left
     expect_joy("none: joystick 1", 1, 6'b111011);
     joy[0] = '0;
+
+    // ---- Joysticks Swap
+    joy_swap = 1'b1;
+    joy[0] = 6'b000010;                                  // MiSTer 1: left
+    joy[1] = 6'b001000;                                  // MiSTer 2: up
+    expect_joy("swap, none: port 1 = MiSTer joystick 2", 1, 6'b111110);
+    expect_joy("swap, none: port 2 = MiSTer joystick 1", 2, 6'b111011);
+    mouse_mode = 2'd0;
+    expect_joy("swap, mouse port 2: port 1 = MiSTer joystick 2", 1, 6'b111110);
+    read_mouse("swap, mouse port 2: mouse stays in port 2", 2, 8'h00, 8'h00);
+    mouse_mode = 2'd1;
+    expect_joy("swap, mouse port 1: port 2 = MiSTer joystick 1", 2, 6'b111011);
+    read_mouse("swap, mouse port 1: mouse stays in port 1", 1, 8'h00, 8'h00);
+    joy[0] = '0; joy[1] = '0;
+    joy_swap = 1'b0;
 
     if (errors == 0) $display("PASS psg_mouse_tb");
     else             $display("FAILED psg_mouse_tb: %0d errors", errors);

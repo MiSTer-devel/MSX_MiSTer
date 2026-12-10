@@ -28,7 +28,7 @@ dev_rensha_turbo #(.sysCLK(SYSCLK)) gen (.clk(clk), .io_device(io_gen), .speed(s
 dev_ppi ppi (.cpu_bus(cpu_bus), .io_device(io_ppi), .kb_upload_memory(kb_mem), .ps2_key(ps2_key),
              .rensha(rs), .data(ppi_data));
 dev_psg psg (.cpu_bus(cpu_bus), .clock_bus(clock_bus), .io_device(io_psg), .sound(sound),
-             .joy(joy), .ps2_mouse(25'd0), .mouse_mode(2'd2),
+             .joy(joy), .joy_swap(1'b0), .ps2_mouse(25'd0), .mouse_mode(2'd2),
              .tape_in(1'b0), .rensha(rs), .psg_echo(1'b0), .data(psg_data));
 
 logic [15:0] addr = '0;
@@ -94,7 +94,7 @@ initial begin
         io_ppi[i] = '{mask: 8'hF8, port: 8'hA8, param: 8'h00, mem_ref: 3'd0, device_ref: 3'd0, enable: i == 0};
         io_psg[i] = '{mask: 8'hF8, port: 8'hA0, param: 8'h01, mem_ref: 3'd0, device_ref: 3'd0, enable: i == 0};
     end
-    kb_mem = '{addr: 9'd0, data: 8'hFF, we: 1'b0, rq: 1'b0};
+    kb_mem = '{addr: 11'd0, data: 8'hFF, we: 1'b0, rq: 1'b0, chars: 1'b0, chars_valid: 1'b0};
     repeat (4) @(negedge clk); reset = 0;
     repeat (4) @(negedge clk);
 
