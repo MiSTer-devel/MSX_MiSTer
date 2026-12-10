@@ -5,7 +5,10 @@
 //   no byte (fork analysis C10);
 // - a read returns the byte of the previous transfer, so the read values are consecutive;
 // - 5000h-57FFh transfers with /CS high (openMSX MegaFlashRomSCCPlusSD: transfer(value, addr &
-//   1000h)), 4000h-4FFFh with /CS low, 5800h-5FFFh (card select) none.
+//   1000h)), 4000h-4FFFh with /CS low, 5800h-5FFFh (card select) none;
+// - with flash writes enabled, writes into the SD window reach the card only, not the flash
+//   (real flash.sv): sector data 98h at 40AAh is the CFI query command (openMSX
+//   writeMemSubSlot3); control: the same write outside the window does enter CFI.
 // Run: wsl.exe -- bash rtl/msx/msx_slots/tb/run_mfrsd_sd.sh   (OLD=<git rev>: mfrsd.sv without sd_wait)
 module mfrsd_sd_tb;
 
@@ -18,8 +21,9 @@ MSX::mapper_out_t   out;
 MSX::mfrsd_config_t config_reg;
 ext_sd_card_if      sd();
 flash_bus_if        flash();
-assign flash.data_from_flash = 8'hFF;
-assign flash.data_valid      = 1'b0;
+flash flash_chip (.clk(clk), .clk_sdram(clk), .reset(reset), .flash_bus(flash),
+                  .sdram_ready(1'b1), .sdram_done(1'b1), .sdram_addr(), .sdram_din(), .sdram_req(),
+                  .debug_erase());
 
 `ifdef OLD
 wire sd_wait = 1'b0;
@@ -127,6 +131,26 @@ initial begin
     access(16'h5800, 1, 40, q, 8'h00);
     repeat (20) @(negedge clk);
     if (transfers - t0 != 0) begin errors++; $display("FAIL write 5800h (card select): %0d transfers", transfers - t0); end
+
+    // Flash writes enabled: data 98h at 40AAh in the SD window goes to the card, the flash
+    // stays in read mode (a fetch from 6000h comes from memory, not from the CFI table)
+    config_reg.isFlashRomWriteEnabled = 1'b1;
+    t0 = transfers;
+    access(16'h40AA, 1, 40, q, 8'h98);
+    repeat (20) @(negedge clk);
+    access(16'h66EA, 0, 6, q);
+    if (transfers - t0 != 1) begin errors++; $display("FAIL SD window write with flash writes on: %0d transfers", transfers - t0); end
+    if (flash.data_valid || flash_chip.mode != flash_chip.MODE_READ) begin
+        errors++; $display("FAIL write 98h to 40AAh in the SD window put the flash into mode %0d (66EAh reads %02h)", flash_chip.mode, q);
+    end
+    // control: bank 0 = flash, the same write is the CFI query
+    access(16'h6000, 1, 3, q, 8'h00);
+    access(16'h40AA, 1, 40, q, 8'h98);
+    access(16'h66EA, 0, 6, q);
+    if (!flash.data_valid || flash_chip.mode != flash_chip.MODE_CFI) begin
+        errors++; $display("FAIL control: 98h to 40AAh outside the SD window, flash mode %0d", flash_chip.mode);
+    end
+    access(16'h4000, 1, 6, q, 8'hF0);              // flash back to read mode
 
     if (errors == 0) $display("PASS mfrsd_sd_tb");
     else             $display("FAILED mfrsd_sd_tb: %0d errors", errors);

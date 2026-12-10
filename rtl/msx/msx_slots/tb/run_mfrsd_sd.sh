@@ -16,7 +16,7 @@ if [ -n "$OLD" ]; then
 fi
 verilator --binary --timing -Wno-fatal -Wno-lint -Wno-style $DEF \
     --top-module mfrsd_sd_tb -Mdir "$OUT" \
-    "$ROOT/rtl/package.sv" "$MF" "$ROOT/rtl/spi_divmmc.sv" mfrsd_sd_tb.sv > "$OUT/build.log" 2>&1 \
+    "$ROOT/rtl/package.sv" "$MF" "$ROOT/rtl/spi_divmmc.sv" "$ROOT/rtl/peripheral/flash.sv" mfrsd_sd_tb.sv > "$OUT/build.log" 2>&1 \
     || { grep -E '%Error' "$OUT/build.log" | head -20; exit 1; }
 "$OUT/Vmfrsd_sd_tb" | grep -E "PASS|FAIL"
 rm -rf "$OUT"

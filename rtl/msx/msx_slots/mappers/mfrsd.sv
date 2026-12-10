@@ -335,7 +335,8 @@ module mapper_mfrsd3 (
     wire ram_read     = cs && ~sd_card_access && cpu_bus.rd;
 
     wire flash_area       = (cpu_bus.addr[15:14] == 2'b01 || cpu_bus.addr[15:14] == 2'b10);
-    wire flash_wr         = mapper_en && cpu_bus.wr && flash_area && config_reg.isFlashRomWriteEnabled;
+    // SD window writes go to the card only: sector data must not reach the flash commands
+    wire flash_wr         = mapper_en && cpu_bus.wr && flash_area && ~sd_card_access && config_reg.isFlashRomWriteEnabled;
     wire flash_ce         = ram_read || flash_wr;
 
     wire ram_cs       = ram_read && ~flash_bus.data_valid;
