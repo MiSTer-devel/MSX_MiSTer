@@ -61,7 +61,7 @@ Text prvku je název z `device.json`; neznámý název vypíše `Device '<x>' ne
 | Atribut | Význam |
 |---|---|
 | `port`, `mask` | každý 8 bitů. Zařízení reaguje na přístup, když `(addr & mask) == port` |
-| pojmenované parametry | kódují se přes `deviceParams.json` (oddíl 2.6): `MODE` (TMS99xx: PAL/NTSC), `VDP_ID` a `VRAM` (V99xx: V9938/V9958, videopaměť 128/64/16 kB), `system` (PSG: true = PSG počítače s porty pro joystick/klávesnici), `OCM` (PPI), `inverted` (RESET_STATUS), `turbo` a `sram` (MATSUSHITA: počítač má přepínač turba 5,37 MHz a 2 kB SRAM), `hangul` a `level_2_via` (KANJI, jako openMSX: `hangul="true"` 7bitový řádek; `level_2_via` `read` (výchozí), `write` (FS-A1ST / GT), `interlocked_write_read` (FS-A1WX / WSX, Sanyo PHC-35J / 70FD), `only_level_1` (DAh / DBh se chovají jako D8h / D9h, maska 0xFC)). `S1985` (přepínané I/O FEh, port 40h maska F0h) parametr nemá; uvádí ho každý počítač s `<engine>S1985</engine>`. Ani `KANJI12` (přepínané I/O F7h, port 40h maska F0h, font kanji 12x12 stroje National FS-4600F v `ROM_SHA1`) parametr nemá. `RENSHA_TURBO` (automatická střelba Ren-Sha Turbo, rychlost v OSD) se píše bez `port` a `mask` |
+| pojmenované parametry | kódují se přes `deviceParams.json` (oddíl 2.6): `MODE` (TMS99xx: PAL/NTSC), `VDP_ID` a `VRAM` (V99xx: V9938/V9958, videopaměť 128/64/16 kB), `system` (PSG: true = PSG počítače s porty pro joystick/klávesnici) a `ignorePortDirections` (PSG, jako openMSX), `OCM` (PPI), `inverted` (RESET_STATUS), `turbo` a `sram` (MATSUSHITA: počítač má přepínač turba 5,37 MHz a 2 kB SRAM), `hangul` a `level_2_via` (KANJI, jako openMSX: `hangul="true"` 7bitový řádek; `level_2_via` `read` (výchozí), `write` (FS-A1ST / GT), `interlocked_write_read` (FS-A1WX / WSX, Sanyo PHC-35J / 70FD), `only_level_1` (DAh / DBh se chovají jako D8h / D9h, maska 0xFC)). `S1985` (přepínané I/O FEh, port 40h maska F0h) parametr nemá; uvádí ho každý počítač s `<engine>S1985</engine>`. Ani `KANJI12` (přepínané I/O F7h, port 40h maska F0h, font kanji 12x12 stroje National FS-4600F v `ROM_SHA1`) parametr nemá. `RENSHA_TURBO` (automatická střelba Ren-Sha Turbo, rychlost v OSD) se píše bez `port` a `mask` |
 | `param` | surový 8bitový parametr pro zařízení **bez** záznamu v `deviceParams.json` |
 | `ROM_SHA1`, `rom_skip`, `rom_size` | vlastní ROM zařízení, připojená k záznamu (font KANJI) |
 | `shared_slot`, `shared_subslot`, `shared_block`, `shared_size` (všechny povinné společně), `shared_offset` (výchozí 0) | paměť zařízení je okno do existujícího bloku (KANJI v 1chipMSX používá blok ESE-RAM) |
@@ -132,6 +132,7 @@ U zařízení se záznamem každý pojmenovaný atribut přispívá bity a výsl
 | | `VRAM` 128/64/16 (kB) | bity 6:5 = 0/1/2; chybí = 128 | chybějící videopaměť čte FFh a zápis ignoruje; 16 kB se zrcadlí jako v openMSX |
 | TMS99xx | `MODE` PAL/NTSC | 0/1 | `tms.sv` |
 | PSG | `system` | bit 0 | `psg.sv` |
+| | `ignorePortDirections` true/false | bit 1 = 0/1; chybí = true | jako openMSX: true (MSX-Engine) drží port A jako vstup a port B jako výstup bez ohledu na registr 7; false (samostatný AY-3-8910) nechá směr na registru 7. Jen PSG počítače (`system="true"`) |
 | PPI | `OCM` | bit 0 | `ppi.sv` |
 | RESET_STATUS | `inverted` | bit 0 | `reset_status.sv` |
 | OPL4 | `sampleram` v bajtech, děleno 131072, 0..16 | bity 4:0 | `opl4.sv` |

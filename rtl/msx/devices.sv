@@ -384,7 +384,7 @@ module devices  #(parameter sysCLK)
         .data(psg_data),
         .joy(joy_sw),
         .ps2_mouse(ps2_mouse),
-        .mouse_port(msx_user_config.mouse_port),
+        .mouse_mode(msx_user_config.mouse_mode),
         .tape_in(tape_in),
         .rensha(rensha),
         .psg_echo(psg_echo),

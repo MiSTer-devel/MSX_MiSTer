@@ -19,7 +19,7 @@ C000h-FFFFh : cps-400s_kanji.rom
   <engine>S1985</engine>         <!-- MSX-Engine, NMOS Z80 outside -->
   <device mask="0xF0" port="0x40">S1985</device>   <!-- switched I/O FEh: 16 bytes backup RAM, colour / pattern register -->
   <device mask="0xFC" port="0x98" VDP_ID="V9938">V99xx</device>
-  <device mask="0xF8" port="0xA0" system="true">PSG</device>
+  <device mask="0xF8" port="0xA0" system="true" ignorePortDirections="true">PSG</device>
   <device mask="0xF8" port="0xA8">PPI</device>
   <device mask="0xFE" port="0xB4">RTC</device>
   <device mask="0xFE" port="0xD8" ROM_SHA1="22d5f4e522250dc5eb17e15b68f4a51bb752cba1" hangul="true">KANJI</device>

@@ -468,7 +468,7 @@ package MSX;
         logic           tape_monitor;   // tape signal in the sound output while the motor runs
         logic     [7:0] ocm_dip;
         logic           joy_swap;       // OCM: swap joystick ports
-        logic           mouse_port;     // OCM: PS/2 mouse on port 1 (0) / 2 (1)
+        logic     [1:0] mouse_mode;     // OSD Mouse: PS/2 mouse on port 2 (0) / port 1 (1) / none (2)
         logic           ocm_r800;       // OCM: CPU type R800 (MULUB / MULUW)
         logic           firmware_sw;    // firmware switch on (turbo R S1990 register 5, Matsushita 41h)
         logic     [1:0] r800_fast;      // R800 bus of msx_cpu: 2 speed of a real R800, 1 Z80 T states per clk, 0 at 10.7 MHz

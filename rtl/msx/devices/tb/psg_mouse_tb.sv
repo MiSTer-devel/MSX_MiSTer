@@ -1,7 +1,8 @@
-// dev_psg joystick ports with the PS/2 mouse (OCM): PSG register 14 shows the joystick until
-// the mouse moves, then the mouse nibbles strobed by register 15 bit 4 / 5 (pin 8); a joystick
-// action on that port gives it back.
-// Run: wsl.exe -- bash rtl/msx/devices/tb/run_psg_mouse.sh
+// dev_psg joystick ports with the PS/2 mouse. OSD Mouse (mouse_mode): Port 2 (0, default),
+// Port 1 (1), None (2). The chosen port always holds the mouse (nibbles strobed by register 15
+// bit 4 / 5, pin 8), also without a mouse moving and while a joystick on that port is used;
+// the other port is the joystick. None: both ports are joysticks, the mouse is ignored.
+// Run: wsl.exe -- bash rtl/msx/devices/tb/run_psg_mouse.sh      (PSG=<file>: another psg.sv)
 module psg_mouse_tb;
 
 logic clk = 0, reset = 1;
@@ -15,10 +16,10 @@ MSX::sound_t     sound;
 wire  [7:0] data;
 logic [5:0] joy[2];
 logic [24:0] ps2_mouse = '0;
-logic       mouse_port = 0;
+logic  [1:0] mouse_mode = 2'd0;
 
 dev_psg dut (.cpu_bus(cpu_bus), .clock_bus(clock_bus), .io_device(io_device), .sound(sound),
-             .joy(joy), .ps2_mouse(ps2_mouse), .mouse_port(mouse_port),
+             .joy(joy), .ps2_mouse(ps2_mouse), .mouse_mode(mouse_mode),
              .tape_in(1'b0), .rensha(1'b0), .data(data));
 
 logic [15:0] addr = '0;
@@ -58,24 +59,28 @@ task automatic move(input int dx, input int dy);
     repeat (2) @(negedge clk);
 endtask
 
-task automatic expect_a(input string what, input logic [5:0] exp);
+// joystick read of a port: pins 8 low, pins 6/7 high, port selected by bit 6
+task automatic expect_joy(input string what, input int port, input logic [5:0] exp);
     logic [7:0] v;
+    set_b(port == 2 ? 8'h4F : 8'h0F);
     psg_read(8'd14, v);
-    if (v[5:0] !== exp) begin errors++; $display("FAIL %s: reg 14 = %02h (bits 5:0 %02h), expected %02h", what, v, v[5:0], exp); end
+    if (v[5:0] !== exp) begin errors++; $display("FAIL %s: port %0d reg 14 = %02h, expected %02h", what, port, v[5:0], exp); end
 endtask
 
-// Mouse nibbles on port 1: strobe = reg 15 bit 4 (pins 6/7 high, port 1 selected)
-task automatic read_mouse(input string what, input logic [7:0] ex, input logic [7:0] ey);
-    logic [7:0] xh, xl, yh, yl;
-    set_b(8'h0F); repeat (40000) @(negedge clk);       // > 1.5 ms since the last latch
-    set_b(8'h1F); psg_read(8'd14, xh);
-    set_b(8'h0F); psg_read(8'd14, xl);
-    set_b(8'h1F); psg_read(8'd14, yh);
-    set_b(8'h0F); psg_read(8'd14, yl);
-    set_b(8'h1F);
+// mouse protocol on a port: pin 8 high / low / high / low, one nibble after each edge
+task automatic read_mouse(input string what, input int port, input logic [7:0] ex, input logic [7:0] ey);
+    logic [7:0] xh, xl, yh, yl, lo, hi;
+    lo = port == 2 ? 8'h4F : 8'h0F;
+    hi = lo | (port == 2 ? 8'h20 : 8'h10);
+    set_b(lo); repeat (40000) @(negedge clk);       // > 1.5 ms since the last latch
+    set_b(hi); psg_read(8'd14, xh);
+    set_b(lo); psg_read(8'd14, xl);
+    set_b(hi); psg_read(8'd14, yh);
+    set_b(lo); psg_read(8'd14, yl);
     if ({xh[3:0], xl[3:0]} !== ex || {yh[3:0], yl[3:0]} !== ey) begin
         errors++;
-        $display("FAIL %s: X=%02h Y=%02h, expected X=%02h Y=%02h", what, {xh[3:0], xl[3:0]}, {yh[3:0], yl[3:0]}, ex, ey);
+        $display("FAIL %s: port %0d X=%02h Y=%02h, expected X=%02h Y=%02h", what, port,
+                 {xh[3:0], xl[3:0]}, {yh[3:0], yl[3:0]}, ex, ey);
     end
 endtask
 
@@ -85,28 +90,41 @@ initial begin
     joy[0] = '0; joy[1] = '0;
     repeat (4) @(negedge clk); reset = 0;
     io_write(8'hA0, 8'd7); io_write(8'hA1, 8'h80);      // port A input, port B output
-    set_b(8'h0F);
 
-    // Joystick: up + fire 1 (MiSTer bits 3, 4) -> active low bits 0, 4
-    joy[0] = 6'b010000 | 6'b001000;
-    expect_a("joystick", 6'b101110);
+    // ---- Port 2 (default): port 1 joystick, port 2 mouse
+    joy[0] = 6'b011000;                                  // up + fire 1 (MiSTer bits 3, 4)
+    expect_joy("port 2 mode: joystick 1", 1, 6'b101110);
     joy[0] = '0;
-    expect_a("joystick idle", 6'b111111);
-
-    // Mouse moves -> port 1 is the mouse
+    read_mouse("port 2 mode: mouse at rest, no movement yet", 2, 8'h00, 8'h00);
     move(-8, 6);
-    read_mouse("mouse port 1", 8'h04, 8'h03);
+    expect_joy("port 2 mode: port 1 stays joystick after a mouse move", 1, 6'b111111);
+    read_mouse("port 2 mode: mouse moved", 2, 8'h04, 8'h03);
+    joy[1] = 6'b000001;                                  // joystick 2 right: the mouse keeps port 2
+    read_mouse("port 2 mode: mouse has priority over joystick 2", 2, 8'h00, 8'h00);
+    joy[1] = '0;
+    read_mouse("port 1 read as a mouse: joystick, F F F F", 1, 8'hFF, 8'hFF);
 
-    // Joystick on port 1 gives the port back
-    set_b(8'h0F);                                         // pin 8 low: joystick common
-    joy[0] = 6'b000001;                                   // right
-    expect_a("joystick back", 6'b110111);
+    // ---- Port 1: port 1 mouse (also while joystick 1 is used), port 2 joystick
+    mouse_mode = 2'd1;
+    read_mouse("port 1 mode: mouse at rest", 1, 8'h00, 8'h00);
+    joy[0] = 6'b000001;
+    move(4, -2);
+    read_mouse("port 1 mode: mouse has priority over joystick 1", 1, 8'hFE, 8'hFF);
     joy[0] = '0;
+    joy[1] = 6'b010000;                                  // fire 1 on joystick 2
+    expect_joy("port 1 mode: port 2 joystick", 2, 6'b101111);
+    joy[1] = '0;
 
-    // Mouse on port 2: port 1 stays joystick
-    mouse_port = 1;
-    move(4, 0);
-    expect_a("port 1 joystick (mouse on 2)", 6'b111111);
+    // ---- None: both ports joysticks, the mouse is ignored
+    mouse_mode = 2'd2;
+    move(10, 10);
+    expect_joy("none: port 1 joystick after a mouse move", 1, 6'b111111);
+    expect_joy("none: port 2 joystick", 2, 6'b111111);
+    read_mouse("none: port 1 read as a mouse gives F F F F", 1, 8'hFF, 8'hFF);
+    read_mouse("none: port 2 read as a mouse gives F F F F", 2, 8'hFF, 8'hFF);
+    joy[0] = 6'b000010;                                  // left
+    expect_joy("none: joystick 1", 1, 6'b111011);
+    joy[0] = '0;
 
     if (errors == 0) $display("PASS psg_mouse_tb");
     else             $display("FAILED psg_mouse_tb: %0d errors", errors);

@@ -24,7 +24,7 @@ module dev_psg (
     output MSX::sound_t    sound,
     input          [5:0]   joy[2],
     input         [24:0]   ps2_mouse,
-    input                  mouse_port,      // 0 = port 1, 1 = port 2
+    input            [1:0] mouse_mode,      // OSD Mouse: 0 port 2, 1 port 1, 2 none
     input                  tape_in,
     input                  rensha,          // Ren-Sha Turbo: trigger A reads as released
     input                  psg_echo,        // Yamanooto ECHO: a cartridge PSG also on A0h-A1h
@@ -39,10 +39,13 @@ module dev_psg (
     wire [7:0] psg_ioB[3];
     wire       io_en;
 
-    // PS/2 mouse (MSX-old_MiSTer): takes over its port when it moves, a joystick on that port
-    // gives it back. Pin 8 is the mouse strobe, not the joystick common.
+    // PS/2 mouse in the port chosen in the OSD: it holds that port (also without a mouse moving
+    // and over a joystick there), as a mouse plugged in; the other port is the joystick. Fixed,
+    // so the device a game detects at its start stays (no switching on mouse / joystick use).
+    // Pin 8 is the mouse strobe.
+    wire       mouse_on   = mouse_mode == 2'd0 || mouse_mode == 2'd1;
+    wire       mouse_port = mouse_mode == 2'd0;        // 1 = port 2
     wire [5:0] mouse_data;
-    logic      use_mouse = 1'b0, mouse_stb = 1'b0;
     ps2mouse mouse (
         .clk(cpu_bus.clk),
         .reset(cpu_bus.reset),
@@ -50,17 +53,9 @@ module dev_psg (
         .data(mouse_data),
         .ps2_mouse(ps2_mouse)
     );
-    always_ff @(posedge cpu_bus.clk) begin
-        mouse_stb <= ps2_mouse[24];
-        if (cpu_bus.reset || |joy[mouse_port])
-            use_mouse <= 1'b0;
-        else if (mouse_stb ^ ps2_mouse[24])
-            use_mouse <= 1'b1;
-    end
-
-    assign joy_a = use_mouse && ~mouse_port ? mouse_data :
+    assign joy_a = mouse_on && ~mouse_port ? mouse_data :
                    ioB[4] ? 6'b111111 : {~joy[0][5], ~joy[0][4], ~joy[0][0], ~joy[0][1], ~joy[0][2], ~joy[0][3]};
-    assign joy_b = use_mouse &&  mouse_port ? mouse_data :
+    assign joy_b = mouse_on &&  mouse_port ? mouse_data :
                    ioB[5] ? 6'b111111 : {~joy[1][5], ~joy[1][4], ~joy[1][0], ~joy[1][1], ~joy[1][2], ~joy[1][3]};
     // pin 7 (bit 5) / pin 6 (bit 4) as outputs: R15 bits 1 / 0 (port 1), 3 / 2 (port 2)
     assign joyA  = joy_a & {ioB[1], ioB[0], 4'b1111};
@@ -98,13 +93,24 @@ module dev_psg (
 
                 assign psg_data[i] = rd_reg && io_device[i].param[0] ? data_tmp[i] : '1;
 
+                // As openMSX ignorePortDirections (default, param bit 1 = 0; MSX-Engine machines):
+                // register 7 keeps port A input and port B output whatever is written.
+                // ignorePortDirections="false" (bit 1 = 1, discrete AY-3-8910): register 7 decides.
+                logic [3:0] reg_sel = '0;
+                always_ff @(posedge cpu_bus.clk)
+                    if (cpu_bus.reset) reg_sel <= '0;
+                    else if (cs_enable && cpu_bus.wr && cpu_bus.addr[1:0] == 2'b00) reg_sel <= cpu_bus.data[3:0];
+                wire       fix_dir = io_device[i].param[0] && ~io_device[i].param[1];
+                wire [7:0] din     = fix_dir && reg_sel == 4'd7 && cpu_bus.addr[1:0] == 2'b01 ?
+                                     {2'b10, cpu_bus.data[5:0]} : cpu_bus.data;
+
                 jt49_bus psg_i (
                         .rst_n(~cpu_bus.reset),
                         .clk(cpu_bus.clk),
                         .clk_en(clock_bus.ce_3m58_p),
                         .bdir(cs_enable && cpu_bus.wr && ~cpu_bus.addr[1]),
                         .bc1((cs_enable && cpu_bus.wr && ~cpu_bus.addr[1] && ~cpu_bus.addr[0]) || rd_reg),
-                        .din(cpu_bus.data),
+                        .din(din),
                         .sel(0),
                         .dout(data_tmp[i]),
                         .sound(audio_PSG[i]),

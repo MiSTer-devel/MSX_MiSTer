@@ -71,7 +71,7 @@ reset_sync rst_sync_sdram (.clk(clk_sdram), .arst(~locked_sdram),          .rst(
 //  [11]     OCM internal mapper size
 //  [12]     OCM reset after SD mount
 //  [13]     OCM joysticks swap
-//  [14]     mouse port
+//  [14]     free (was mouse port until 2026-12)
 //  [15]     OCM CPU speed
 //  [16]     OCM CPU type (R800: MULUB / MULUW)
 //  [20:17]  slot A cartridge type (not OCM)
@@ -99,7 +99,8 @@ reset_sync rst_sync_sdram (.clk(clk_sdram), .arst(~locked_sdram),          .rst(
 //           tape, 3 bit each (MSX::volume_t)
 //  [86:84]  Ren-Sha Turbo: off / speed 1-7
 //  [90:87]  keyboard: positional / PC layout (numbers of tools/CreateKeyMap/core/kbd_tables.py)
-// Free: [37:35], [39], [127:91]
+//  [92:91]  mouse: port 2 / port 1 / none (the port always holds the mouse)
+// Free: [14], [37:35], [39], [127:93]
 // status_menumask: [12:0] msx_system, [13] MT32-pi found, [14] toggles on its mode report,
 // [15] msx_system (Ren-Sha Turbo)
 // (the OSD is redrawn when the mask changes)
@@ -149,7 +150,7 @@ localparam CONF_STR = {
    "HBF5,CAS,Cas File,31700000;",
    "HBT9,Tape Rewind;",
    "-;",
-   "O[14],Mouse,Port 1,Port 2;",
+   "O[92:91],Mouse,Port 2,Port 1,None;",
    "hFO[86:84],Ren-Sha Turbo,Off,1,2,3,4,5,6,7;",
    "H3O[90:87],Keyboard,Positional,US,UK,German,French,Spanish,Czech,Czech QWERTY,Japanese;",
    "P2,MIDI;",
