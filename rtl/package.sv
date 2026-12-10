@@ -474,6 +474,7 @@ package MSX;
         logic     [1:0] r800_fast;      // R800 bus of msx_cpu: 2 speed of a real R800, 1 Z80 T states per clk, 0 at 10.7 MHz
         logic           osd_pause;      // OSD open and "Pause when OSD open" on
         logic     [2:0] rensha_speed;   // Ren-Sha Turbo: 0 off, 1-7 autofire speed
+        logic     [3:0] kbd_layout;     // keyboard: 0 positional, else PC layout number + 1
         volume_t        volume;         // OSD Audio page
     } user_config_t;    
     
@@ -569,11 +570,15 @@ package MSX;
         logic isFlashRomWriteEnabled;
     } mfrsd_config_t;
 
+    // Upload of the keyboard tables: the positional table (512 B) or, with chars, the
+    // character table of the machine (words of 16 bits, low byte first).
     typedef struct {
-       logic [8:0] addr;
-       logic [7:0] data;
-       logic       we;
-       logic       rq;
+       logic [10:0] addr;
+       logic  [7:0] data;
+       logic        we;
+       logic        rq;
+       logic        chars;
+       logic        chars_valid;    // the machine has a character table
     } kb_memory_t;
 
     typedef struct {
@@ -587,6 +592,8 @@ package MSX;
 
     // clk_core frequency in Hz (pll outclk_1). The only place it is defined.
     localparam int CLK_CORE_HZ = 21477270;
+    // Highest pack format level this core loads (machine pack header byte 5, createComp.py PACK_FORMAT)
+    localparam logic [7:0] PACK_FORMAT = 8'd0;
 
     // DDR3 areas of the OSD files, offset from 0x30000000 (ddram.sv). The HPS writes a file
     // whole at its address: the load addresses in CONF_STR (MSX.sv) must be these.

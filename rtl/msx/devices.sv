@@ -478,6 +478,7 @@ module devices  #(parameter sysCLK)
         .kb_upload_memory(kb_upload_memory),
         .ps2_key(ps2_key),
         .rensha(rensha),
+        .kbd_layout(msx_user_config.kbd_layout),
         .slot_config(slot_config),
         .keybeep(keybeep),
         .tape_motor_on(tape_motor_on),

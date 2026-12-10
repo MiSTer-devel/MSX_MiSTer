@@ -13,9 +13,9 @@ logic [10:0]      ps2_key = '0;
 logic  [3:0]      kb_row = '0;
 wire   [7:0]      kb_data;
 wire              pause;
-MSX::kb_memory_t  upload = '{addr: '0, data: '0, we: 1'b0, rq: 1'b0};
+MSX::kb_memory_t  upload = '{default: '0};
 
-keyboard dut (.clk(clk), .reset(reset), .ps2_key(ps2_key), .kb_row(kb_row), .kb_data(kb_data),
+keyboard dut (.clk(clk), .reset(reset), .ps2_key(ps2_key), .layout(4'd0), .kb_row(kb_row), .kb_data(kb_data),
               .upload_memory(upload), .pause(pause));
 
 int errors = 0;
@@ -24,7 +24,7 @@ task automatic expect1(input string what, input logic got, input logic exp);
 endtask
 
 task automatic key(input logic [9:0] k);            // one hps_io key event: the toggle bit flips
-    @(negedge clk); ps2_key = {~ps2_key[10], k}; repeat (3) @(negedge clk);
+    @(negedge clk); ps2_key = {~ps2_key[10], k}; repeat (8) @(negedge clk);
 endtask
 
 task automatic matrix_free(input string what);      // no key pressed in any row
@@ -38,7 +38,7 @@ initial begin
     // key table: all FFh (no key), 01Ch ('A') = row 2 bit 6
     @(negedge clk); upload.rq = 1;
     for (int a = 0; a < 512; a++) begin
-        upload.addr = 9'(a); upload.data = a == 'h01C ? 8'h26 : 8'hFF; upload.we = 1; @(negedge clk);
+        upload.addr = 11'(a); upload.data = a == 'h01C ? 8'h26 : 8'hFF; upload.we = 1; @(negedge clk);
     end
     upload.we = 0; upload.rq = 0;
     repeat (3) @(negedge clk); reset = 0;

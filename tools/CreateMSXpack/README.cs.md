@@ -475,7 +475,7 @@ Po kterékoli z těchto zpráv se stroj nespustí: jádro zůstane v resetu do d
 | Text OSD | Význam a oprava |
 |---|---|
 | BAD MSX CONF | Soubor načtený jako ROM PACK není pack počítače (například je to FW pack). |
-| NOT SUPPORTED CONF | Pack obsahuje neznámý záznam. Sestavte pack nástroji ze stejné verze, jako je jádro. |
+| NOT SUPPORTED CONF | Pack obsahuje neznámý záznam nebo potřebuje novější jádro (pack vytvořený novějšími nástroji, než je jádro). Aktualizujte jádro, nebo pack sestavte znovu. |
 | NOT SUPPORTED BLOCK | Pack obsahuje typ bloku, který toto jádro nezná (pack vytvořený novějšími nástroji než jádro). Aktualizujte jádro nebo pack sestavte znovu. |
 | BAD MSX FW CONF | Soubor načtený jako FW PACK není FW pack. |
 | NOT FW CONF | Slot cartridge potřebuje FW pack, ale žádný není načten (včetně volby **Empty** a obyčejné ROM), nebo při sestavení FW packu chyběla ROM MoonSoundu `yrw801.rom`. Načtěte nebo znovu sestavte FW pack. |

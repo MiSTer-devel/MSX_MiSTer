@@ -71,10 +71,13 @@ Documentation: [README](CreateCRC/README.md) | [README.cs](CreateCRC/README.cs.m
 
 ### CreateKeyMap
 
-Builds the 512-byte tables that translate PS/2 scancodes to the MSX keyboard matrix. They are
-embedded in the machine XML files; all machines currently use the `eu` table.
+Builds the keyboard tables: the 512-byte positional tables that translate PS/2 scancodes to the
+MSX keyboard matrix (all machines use the `eu` table), and the tables of the character mode (PC
+layouts in the core, one character table per machine keyboard). The machine tables are embedded in
+the machine XML files.
 
-Start (in `tools/CreateKeyMap`): `python createKeyMap.py`.
+Start (in `tools/CreateKeyMap`): `python createKeyMap.py`, then
+`python core/kbd_tables.py --xml ../CreateMSXpack/Computer`.
 Documentation: [README](CreateKeyMap/README.md) | [README.cs](CreateKeyMap/README.cs.md).
 
 ### vdptest

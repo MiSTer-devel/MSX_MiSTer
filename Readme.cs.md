@@ -107,6 +107,7 @@ Se SDRAM stačí modul 32 MB. Největší stroj (1chipMSX) potřebuje asi 8 MB, 
 | R800 speed | Real (rychlost skutečného R800) / T-states (počty taktů Z80, jeden na takt 21,5 MHz) / 10.7MHz (počty taktů Z80 na 10,7 MHz). Zobrazuje se s přepínačem firmwaru, používá ho turbo R; projeví se při příštím zapnutí R800. |
 | Mouse | Port 1 (výchozí) / Port 2: joystickový port, který myš PS/2 převezme, když se pohne; joystick na tom portu ho vrátí. |
 | Ren-Sha Turbo | Off (výchozí) / 1–7: automatická střelba mezerníkem a tlačítkem A obou joystickových portů, asi 15 až 63 stisků za sekundu. Jen u strojů, které tento přepínač mají: Panasonic FS-A1FX, FS-A1WX, FS-A1WSX, FS-A1ST, FS-A1GT, Sanyo PHC-35J, PHC-70FD, Sony HB-F1II, HB-F1XD, HB-F1XDmk2, HB-F1XDJ, HB-F1XV. |
+| Keyboard | Positional (výchozí): klávesa PC je klávesa MSX na stejném místě klávesnice. US / UK / German / French / Spanish / Czech / Czech QWERTY / Japanese: nastavte rozložení své klávesnice PC a klávesa píše znak, který je na ní natištěný, na každém stroji a včetně Shiftu, AltGr a mrtvých kláves, pokud stroj ten znak má. Levý Alt je GRAPH a F10 je CODE; dokud se některý z nich drží, jsou klávesy poziční, takže grafické a národní znaky stroje zůstávají dosažitelné. Stroje s C-BIOSem jsou vždy poziční. Na 1chipMSX se nezobrazuje. |
 | MIDI | **User Port**: MT32-pi (výchozí; [MT32-pi](https://github.com/dwhinham/mt32-pi) nebo jen MIDI OUT na pinu 1), MIDI In/Out (adaptér MIDI: OUT na pinu 1, IN na pinu 0), Off. Jakmile se MT32-pi najde, objeví se jeho volby: Use MT32-pi, Show Info (No / Yes: zpráva při změně jeho režimu / LCD-On / LCD-Auto: jeho displej v levém horním rohu obrazu, stále nebo 3 s po změně), výchozí Synth (Munt, FluidSynth), Munt ROM, SoundFont a Reset Hanging Notes. |
 | Video | Poměr stran, scandoubler (None, HQ2x, CRT 25/50/75 %), Vertical Crop, Scale (Normal, V-Integer, Narrower/Wider HV-Integer, HV-Integer), Border (platí pro VDP TMS i V99xx), Status LEDs (Off, On, Auto: popisky FDD, CAPS, KANA, PAUSE, TURBO a R800 dole v obraze, dokud LED svítí, v Auto jen 3 sekundy po změně některé LED). |
 | Audio | Hlasitost každého zdroje zvuku ve směsi: PSG, SCC, MSX-MUSIC, SFG (OPM), MoonSound, PCM (turbo R), DAC (Konami Synthesizer, Konami Ultimate Collection), Key click (cvakání kláves), Tape (páska). Kroky 0 dB (výchozí), −3, −6, −9, −12 dB, Off, +6, +3 dB; seznam od 0 dB klesá a přes Off přechází na zesílení. Zdroj, který stroj nemá, se neprojeví. Na 1chipMSX platí navíc hlasitosti nastavené jeho vlastním softwarem (porty 45h–46h). |
@@ -125,7 +126,7 @@ Když načtení selže, informační řádek OSD zobrazí jedno z těchto hláš
 | Hlášení | Význam |
 |---|---|
 | BAD MSX CONF | Soubor načtený jako ROM PACK není balíčkem stroje. |
-| NOT SUPPORTED CONF | Balíček obsahuje neznámý záznam – verze balíčku a jádra si neodpovídají. |
+| NOT SUPPORTED CONF | Balíček obsahuje neznámý záznam nebo potřebuje novější jádro – verze balíčku a jádra si neodpovídají. Aktualizujte jádro, nebo balíčky sestavte znovu. |
 | NOT SUPPORTED BLOCK | Balíček obsahuje neznámý typ bloku – verze balíčku a jádra si neodpovídají. |
 | BAD MSX FW CONF | Soubor načtený jako FW PACK není FW balíčkem. |
 | NOT FW CONF | FW balíček není načten, ale vybraná cartridge jej potřebuje (každý typ cartridge včetně obyčejné ROM), nebo v FW balíčku chybí ROM, kterou cartridge potřebuje (např. `yrw801.rom` pro MoonSound). |
@@ -250,7 +251,7 @@ OSD nabízí v **Slot1** a **Slot2** tyto typy:
 ## Podpora platformy MiSTerFPGA
 Jádro se integruje s MiSTerFPGA a podporuje tyto funkce platformy:
 - `Joystick` – dva joystickové porty MSX (čtyři směry a dvě tlačítka, v mapování tlačítek MiSTeru pojmenovaná Fire 1 / Fire 2) z prvních dvou joysticků MiSTeru; volba prohození joysticků existuje jen na 1chipMSX
-- `Klávesnice` – klávesnice PS/2, maticové rozložení pro každý stroj (`kbd_layout` v definici stroje, generuje [CreateKeyMap](tools/CreateKeyMap/README.cs.md)); klávesa Pause pozastaví stroj (CPU drženo, zvuk ztlumený, obraz na HDMI zamrzne; u turbo R ji jako na skutečném stroji čte BIOS z portu A7h), F11 = turbo na 1chipMSX
+- `Klávesnice` – klávesnice PS/2, pozičně nebo podle rozložení klávesnice PC (OSD **Keyboard**; tabulky každého stroje jsou v definici stroje, generuje [CreateKeyMap](tools/CreateKeyMap/README.cs.md)); oba Alty jsou GRAPH (pravý je u rozložení PC, která ho mají, AltGr), F10 je CODE, F11 je SELECT; klávesa Pause pozastaví stroj (CPU drženo, zvuk ztlumený, obraz na HDMI zamrzne; u turbo R ji jako na skutečném stroji čte BIOS z portu A7h), F11 = turbo na 1chipMSX
 - `Myš` – myš PS/2 jako myš MSX na všech strojích, v joystickovém portu 1 nebo 2 (OSD **Mouse**); port převezme, když se pohne, joystick na tom portu ho vrátí
 - `Kazeta` – přehrávání souborů `.CAS` (musí být zapnutý motor MSX) nebo skutečná páska přes analogový vstup MiSTeru (ADC); páska je slyšet. Výstup na pásku neexistuje.
 - `MIDI` – MIDI IN i MIDI OUT u YM2148 (stroje Yamaha) a MSX-MIDI, dvěma cestami:

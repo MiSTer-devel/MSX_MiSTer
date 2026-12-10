@@ -22,6 +22,7 @@ module dev_ppi (
     input  MSX::kb_memory_t kb_upload_memory,
     input            [10:0] ps2_key,
     input                   rensha,             // Ren-Sha Turbo: the space key reads as released
+    input             [3:0] kbd_layout,         // 0 positional, else PC layout number + 1
     output            [7:0] data,
     output            [7:0] slot_config,
     output                  tape_motor_on,
@@ -72,6 +73,7 @@ module dev_ppi (
         .reset(cpu_bus.reset),
         .clk(cpu_bus.clk),
         .ps2_key(ps2_key),
+        .layout(kbd_layout),
         .kb_row(ppi_out_c[3:0]),
         .kb_data(d_from_kb),
         .upload_memory(kb_upload_memory),

@@ -1,0 +1,2809 @@
+{
+ "layouts": {
+  "cz": {
+   "dead": {
+    "^": {
+     " ": "^",
+     "A": "\u00c2",
+     "E": "\u00ca",
+     "I": "\u00ce",
+     "O": "\u00d4",
+     "U": "\u00db",
+     "a": "\u00e2",
+     "e": "\u00ea",
+     "i": "\u00ee",
+     "o": "\u00f4",
+     "u": "\u00fb"
+    },
+    "`": {
+     " ": "`",
+     "A": "\u00c0",
+     "E": "\u00c8",
+     "I": "\u00cc",
+     "O": "\u00d2",
+     "U": "\u00d9",
+     "a": "\u00e0",
+     "e": "\u00e8",
+     "i": "\u00ec",
+     "o": "\u00f2",
+     "u": "\u00f9"
+    },
+    "\u00a8": {
+     " ": "\u00a8",
+     "A": "\u00c4",
+     "E": "\u00cb",
+     "I": "\u00cf",
+     "O": "\u00d6",
+     "U": "\u00dc",
+     "Y": "\u0178",
+     "a": "\u00e4",
+     "e": "\u00eb",
+     "i": "\u00ef",
+     "o": "\u00f6",
+     "u": "\u00fc",
+     "y": "\u00ff"
+    },
+    "\u00b0": {
+     " ": "\u00b0",
+     "A": "\u00c5",
+     "U": "\u016e",
+     "a": "\u00e5",
+     "u": "\u016f"
+    },
+    "\u00b4": {
+     " ": "\u00b4",
+     "A": "\u00c1",
+     "C": "\u0106",
+     "E": "\u00c9",
+     "I": "\u00cd",
+     "L": "\u0139",
+     "N": "\u0143",
+     "O": "\u00d3",
+     "R": "\u0154",
+     "S": "\u015a",
+     "U": "\u00da",
+     "Y": "\u00dd",
+     "Z": "\u0179",
+     "a": "\u00e1",
+     "c": "\u0107",
+     "e": "\u00e9",
+     "i": "\u00ed",
+     "l": "\u013a",
+     "n": "\u0144",
+     "o": "\u00f3",
+     "r": "\u0155",
+     "s": "\u015b",
+     "u": "\u00fa",
+     "y": "\u00fd",
+     "z": "\u017a"
+    },
+    "\u00b8": {
+     " ": "\u00b8",
+     "C": "\u00c7",
+     "G": "\u0122",
+     "K": "\u0136",
+     "L": "\u013b",
+     "N": "\u0145",
+     "R": "\u0156",
+     "S": "\u015e",
+     "T": "\u0162",
+     "c": "\u00e7",
+     "g": "\u0123",
+     "k": "\u0137",
+     "l": "\u013c",
+     "n": "\u0146",
+     "r": "\u0157",
+     "s": "\u015f",
+     "t": "\u0163"
+    },
+    "\u02c7": {
+     " ": "\u02c7",
+     "C": "\u010c",
+     "D": "\u010e",
+     "E": "\u011a",
+     "L": "\u013d",
+     "N": "\u0147",
+     "R": "\u0158",
+     "S": "\u0160",
+     "T": "\u0164",
+     "Z": "\u017d",
+     "c": "\u010d",
+     "d": "\u010f",
+     "e": "\u011b",
+     "l": "\u013e",
+     "n": "\u0148",
+     "r": "\u0159",
+     "s": "\u0161",
+     "t": "\u0165",
+     "z": "\u017e"
+    },
+    "\u02d8": {
+     " ": "\u02d8",
+     "A": "\u0102",
+     "G": "\u011e",
+     "a": "\u0103",
+     "g": "\u011f"
+    },
+    "\u02d9": {
+     " ": "\u00b7",
+     "E": "\u0116",
+     "I": "\u0130",
+     "Z": "\u017b",
+     "e": "\u0117",
+     "i": "\u0131",
+     "z": "\u017c"
+    },
+    "\u02db": {
+     " ": "\u02db",
+     "A": "\u0104",
+     "E": "\u0118",
+     "I": "\u012e",
+     "U": "\u0172",
+     "a": "\u0105",
+     "e": "\u0119",
+     "i": "\u012f",
+     "u": "\u0173"
+    },
+    "\u02dd": {
+     " ": "\u02dd",
+     "O": "\u0150",
+     "U": "\u0170",
+     "o": "\u0151",
+     "u": "\u0171"
+    }
+   },
+   "keys": {
+    "00E": {
+     "base": ";",
+     "iso": "E00",
+     "shift": {
+      "dead": "\u00b0"
+     }
+    },
+    "015": {
+     "altgr": "\\",
+     "base": "q",
+     "iso": "D01",
+     "shift": "Q"
+    },
+    "016": {
+     "altgr": "~",
+     "base": "+",
+     "iso": "E01",
+     "shift": "1"
+    },
+    "01A": {
+     "base": "y",
+     "iso": "B01",
+     "shift": "Y"
+    },
+    "01B": {
+     "altgr": "\u0111",
+     "base": "s",
+     "iso": "C02",
+     "shift": "S"
+    },
+    "01C": {
+     "base": "a",
+     "iso": "C01",
+     "shift": "A"
+    },
+    "01D": {
+     "altgr": "|",
+     "base": "w",
+     "iso": "D02",
+     "shift": "W"
+    },
+    "01E": {
+     "altgr": {
+      "dead": "\u02c7"
+     },
+     "base": "\u011b",
+     "iso": "E02",
+     "shift": "2"
+    },
+    "021": {
+     "altgr": "&",
+     "base": "c",
+     "iso": "B03",
+     "shift": "C"
+    },
+    "022": {
+     "altgr": "#",
+     "base": "x",
+     "iso": "B02",
+     "shift": "X"
+    },
+    "023": {
+     "altgr": "\u0110",
+     "base": "d",
+     "iso": "C03",
+     "shift": "D"
+    },
+    "024": {
+     "altgr": "\u20ac",
+     "base": "e",
+     "iso": "D03",
+     "shift": "E"
+    },
+    "025": {
+     "altgr": {
+      "dead": "\u02d8"
+     },
+     "base": "\u010d",
+     "iso": "E04",
+     "shift": "4"
+    },
+    "026": {
+     "altgr": {
+      "dead": "^"
+     },
+     "base": "\u0161",
+     "iso": "E03",
+     "shift": "3"
+    },
+    "029": {
+     "base": " ",
+     "iso": "A03",
+     "shift": " "
+    },
+    "02A": {
+     "altgr": "@",
+     "base": "v",
+     "iso": "B04",
+     "shift": "V"
+    },
+    "02B": {
+     "altgr": "[",
+     "base": "f",
+     "iso": "C04",
+     "shift": "F"
+    },
+    "02C": {
+     "base": "t",
+     "iso": "D05",
+     "shift": "T"
+    },
+    "02D": {
+     "base": "r",
+     "iso": "D04",
+     "shift": "R"
+    },
+    "02E": {
+     "altgr": {
+      "dead": "\u00b0"
+     },
+     "base": "\u0159",
+     "iso": "E05",
+     "shift": "5"
+    },
+    "031": {
+     "altgr": "}",
+     "base": "n",
+     "iso": "B06",
+     "shift": "N"
+    },
+    "032": {
+     "altgr": "{",
+     "base": "b",
+     "iso": "B05",
+     "shift": "B"
+    },
+    "033": {
+     "base": "h",
+     "iso": "C06",
+     "shift": "H"
+    },
+    "034": {
+     "altgr": "]",
+     "base": "g",
+     "iso": "C05",
+     "shift": "G"
+    },
+    "035": {
+     "base": "z",
+     "iso": "D06",
+     "shift": "Z"
+    },
+    "036": {
+     "altgr": {
+      "dead": "\u02db"
+     },
+     "base": "\u017e",
+     "iso": "E06",
+     "shift": "6"
+    },
+    "03A": {
+     "base": "m",
+     "iso": "B07",
+     "shift": "M"
+    },
+    "03B": {
+     "base": "j",
+     "iso": "C07",
+     "shift": "J"
+    },
+    "03C": {
+     "base": "u",
+     "iso": "D07",
+     "shift": "U"
+    },
+    "03D": {
+     "altgr": {
+      "dead": "`"
+     },
+     "base": "\u00fd",
+     "iso": "E07",
+     "shift": "7"
+    },
+    "03E": {
+     "altgr": {
+      "dead": "\u02d9"
+     },
+     "base": "\u00e1",
+     "iso": "E08",
+     "shift": "8"
+    },
+    "041": {
+     "altgr": "<",
+     "base": ",",
+     "iso": "B08",
+     "shift": "?"
+    },
+    "042": {
+     "altgr": "\u0142",
+     "base": "k",
+     "iso": "C08",
+     "shift": "K"
+    },
+    "043": {
+     "base": "i",
+     "iso": "D08",
+     "shift": "I"
+    },
+    "044": {
+     "base": "o",
+     "iso": "D09",
+     "shift": "O"
+    },
+    "045": {
+     "altgr": {
+      "dead": "\u02dd"
+     },
+     "base": "\u00e9",
+     "iso": "E10",
+     "shift": "0"
+    },
+    "046": {
+     "altgr": {
+      "dead": "\u00b4"
+     },
+     "base": "\u00ed",
+     "iso": "E09",
+     "shift": "9"
+    },
+    "049": {
+     "altgr": ">",
+     "base": ".",
+     "iso": "B09",
+     "shift": ":"
+    },
+    "04A": {
+     "altgr": "*",
+     "base": "-",
+     "iso": "B10",
+     "shift": "_"
+    },
+    "04B": {
+     "altgr": "\u0141",
+     "base": "l",
+     "iso": "C09",
+     "shift": "L"
+    },
+    "04C": {
+     "altgr": "$",
+     "base": "\u016f",
+     "iso": "C10",
+     "shift": "\""
+    },
+    "04D": {
+     "base": "p",
+     "iso": "D10",
+     "shift": "P"
+    },
+    "04E": {
+     "altgr": {
+      "dead": "\u00a8"
+     },
+     "base": "=",
+     "iso": "E11",
+     "shift": "%"
+    },
+    "052": {
+     "altgr": "\u00df",
+     "base": "\u00a7",
+     "iso": "C11",
+     "shift": "!"
+    },
+    "054": {
+     "altgr": "\u00f7",
+     "base": "\u00fa",
+     "iso": "D11",
+     "shift": "/"
+    },
+    "055": {
+     "altgr": {
+      "dead": "\u00b8"
+     },
+     "base": {
+      "dead": "\u00b4"
+     },
+     "iso": "E12",
+     "shift": {
+      "dead": "\u02c7"
+     }
+    },
+    "05B": {
+     "altgr": "\u00d7",
+     "base": ")",
+     "iso": "D12",
+     "shift": "("
+    },
+    "05D": {
+     "altgr": "\u00a4",
+     "base": {
+      "dead": "\u00a8"
+     },
+     "iso": "C12",
+     "shift": "'"
+    },
+    "061": {
+     "base": "\\",
+     "iso": "B00",
+     "shift": "|"
+    }
+   },
+   "name": "Czech (QWERTZ)",
+   "source": "CLDR 43 keyboards/windows/cs-t-k0-windows.xml"
+  },
+  "cz_qwerty": {
+   "dead": {
+    "^": {
+     " ": "^",
+     "A": "\u00c2",
+     "E": "\u00ca",
+     "I": "\u00ce",
+     "O": "\u00d4",
+     "U": "\u00db",
+     "a": "\u00e2",
+     "e": "\u00ea",
+     "i": "\u00ee",
+     "o": "\u00f4",
+     "u": "\u00fb"
+    },
+    "\u00a8": {
+     " ": "\u00a8",
+     "A": "\u00c4",
+     "E": "\u00cb",
+     "I": "\u00cf",
+     "O": "\u00d6",
+     "U": "\u00dc",
+     "Y": "\u0178",
+     "a": "\u00e4",
+     "e": "\u00eb",
+     "i": "\u00ef",
+     "o": "\u00f6",
+     "u": "\u00fc",
+     "y": "\u00ff"
+    },
+    "\u00b0": {
+     " ": "\u00b0",
+     "A": "\u00c5",
+     "U": "\u016e",
+     "a": "\u00e5",
+     "u": "\u016f"
+    },
+    "\u00b4": {
+     " ": "\u00b4",
+     "A": "\u00c1",
+     "C": "\u0106",
+     "E": "\u00c9",
+     "I": "\u00cd",
+     "L": "\u0139",
+     "N": "\u0143",
+     "O": "\u00d3",
+     "R": "\u0154",
+     "S": "\u015a",
+     "U": "\u00da",
+     "Y": "\u00dd",
+     "Z": "\u0179",
+     "a": "\u00e1",
+     "c": "\u0107",
+     "e": "\u00e9",
+     "i": "\u00ed",
+     "l": "\u013a",
+     "n": "\u0144",
+     "o": "\u00f3",
+     "r": "\u0155",
+     "s": "\u015b",
+     "u": "\u00fa",
+     "y": "\u00fd",
+     "z": "\u017a"
+    },
+    "\u02c7": {
+     " ": "\u02c7",
+     "C": "\u010c",
+     "D": "\u010e",
+     "E": "\u011a",
+     "L": "\u013d",
+     "N": "\u0147",
+     "R": "\u0158",
+     "S": "\u0160",
+     "T": "\u0164",
+     "Z": "\u017d",
+     "c": "\u010d",
+     "d": "\u010f",
+     "e": "\u011b",
+     "l": "\u013e",
+     "n": "\u0148",
+     "r": "\u0159",
+     "s": "\u0161",
+     "t": "\u0165",
+     "z": "\u017e"
+    },
+    "\u02dd": {
+     " ": "\u02dd",
+     "O": "\u0150",
+     "U": "\u0170",
+     "o": "\u0151",
+     "u": "\u0171"
+    }
+   },
+   "keys": {
+    "00E": {
+     "altgr": "`",
+     "base": ";",
+     "iso": "E00",
+     "shift": {
+      "dead": "\u00b0"
+     },
+     "shift_altgr": "~"
+    },
+    "015": {
+     "base": "q",
+     "iso": "D01",
+     "shift": "Q"
+    },
+    "016": {
+     "altgr": "!",
+     "base": "+",
+     "iso": "E01",
+     "shift": "1"
+    },
+    "01A": {
+     "base": "z",
+     "iso": "B01",
+     "shift": "Z"
+    },
+    "01B": {
+     "base": "s",
+     "iso": "C02",
+     "shift": "S"
+    },
+    "01C": {
+     "base": "a",
+     "iso": "C01",
+     "shift": "A"
+    },
+    "01D": {
+     "base": "w",
+     "iso": "D02",
+     "shift": "W"
+    },
+    "01E": {
+     "altgr": "@",
+     "base": "\u011b",
+     "iso": "E02",
+     "shift": "2"
+    },
+    "021": {
+     "base": "c",
+     "iso": "B03",
+     "shift": "C"
+    },
+    "022": {
+     "base": "x",
+     "iso": "B02",
+     "shift": "X"
+    },
+    "023": {
+     "base": "d",
+     "iso": "C03",
+     "shift": "D"
+    },
+    "024": {
+     "altgr": "\u20ac",
+     "base": "e",
+     "iso": "D03",
+     "shift": "E"
+    },
+    "025": {
+     "altgr": "$",
+     "base": "\u010d",
+     "iso": "E04",
+     "shift": "4"
+    },
+    "026": {
+     "altgr": "#",
+     "base": "\u0161",
+     "iso": "E03",
+     "shift": "3"
+    },
+    "029": {
+     "base": " ",
+     "iso": "A03",
+     "shift": " "
+    },
+    "02A": {
+     "base": "v",
+     "iso": "B04",
+     "shift": "V"
+    },
+    "02B": {
+     "base": "f",
+     "iso": "C04",
+     "shift": "F"
+    },
+    "02C": {
+     "base": "t",
+     "iso": "D05",
+     "shift": "T"
+    },
+    "02D": {
+     "base": "r",
+     "iso": "D04",
+     "shift": "R"
+    },
+    "02E": {
+     "altgr": "%",
+     "base": "\u0159",
+     "iso": "E05",
+     "shift": "5"
+    },
+    "031": {
+     "base": "n",
+     "iso": "B06",
+     "shift": "N"
+    },
+    "032": {
+     "base": "b",
+     "iso": "B05",
+     "shift": "B"
+    },
+    "033": {
+     "base": "h",
+     "iso": "C06",
+     "shift": "H"
+    },
+    "034": {
+     "base": "g",
+     "iso": "C05",
+     "shift": "G"
+    },
+    "035": {
+     "base": "y",
+     "iso": "D06",
+     "shift": "Y"
+    },
+    "036": {
+     "altgr": "^",
+     "base": "\u017e",
+     "iso": "E06",
+     "shift": "6"
+    },
+    "03A": {
+     "base": "m",
+     "iso": "B07",
+     "shift": "M"
+    },
+    "03B": {
+     "base": "j",
+     "iso": "C07",
+     "shift": "J"
+    },
+    "03C": {
+     "base": "u",
+     "iso": "D07",
+     "shift": "U"
+    },
+    "03D": {
+     "altgr": "&",
+     "base": "\u00fd",
+     "iso": "E07",
+     "shift": "7"
+    },
+    "03E": {
+     "altgr": "*",
+     "base": "\u00e1",
+     "iso": "E08",
+     "shift": "8"
+    },
+    "041": {
+     "altgr": "<",
+     "base": ",",
+     "iso": "B08",
+     "shift": "?",
+     "shift_altgr": "\u00d7"
+    },
+    "042": {
+     "base": "k",
+     "iso": "C08",
+     "shift": "K"
+    },
+    "043": {
+     "base": "i",
+     "iso": "D08",
+     "shift": "I"
+    },
+    "044": {
+     "base": "o",
+     "iso": "D09",
+     "shift": "O"
+    },
+    "045": {
+     "altgr": ")",
+     "base": "\u00e9",
+     "iso": "E10",
+     "shift": "0"
+    },
+    "046": {
+     "altgr": "(",
+     "base": "\u00ed",
+     "iso": "E09",
+     "shift": "9"
+    },
+    "049": {
+     "altgr": ">",
+     "base": ".",
+     "iso": "B09",
+     "shift": ":",
+     "shift_altgr": "\u00f7"
+    },
+    "04A": {
+     "altgr": "/",
+     "base": "-",
+     "iso": "B10",
+     "shift": "_",
+     "shift_altgr": "?"
+    },
+    "04B": {
+     "base": "l",
+     "iso": "C09",
+     "shift": "L"
+    },
+    "04C": {
+     "altgr": ";",
+     "base": "\u016f",
+     "iso": "C10",
+     "shift": "\"",
+     "shift_altgr": ":"
+    },
+    "04D": {
+     "base": "p",
+     "iso": "D10",
+     "shift": "P"
+    },
+    "04E": {
+     "altgr": "-",
+     "base": "=",
+     "iso": "E11",
+     "shift": "%",
+     "shift_altgr": "_"
+    },
+    "052": {
+     "altgr": "\u00a4",
+     "base": "\u00a7",
+     "iso": "C11",
+     "shift": "!",
+     "shift_altgr": {
+      "dead": "^"
+     }
+    },
+    "054": {
+     "altgr": "[",
+     "base": "\u00fa",
+     "iso": "D11",
+     "shift": "/",
+     "shift_altgr": "{"
+    },
+    "055": {
+     "altgr": "=",
+     "base": {
+      "dead": "\u00b4"
+     },
+     "iso": "E12",
+     "shift": {
+      "dead": "\u02c7"
+     },
+     "shift_altgr": "+"
+    },
+    "05B": {
+     "altgr": "]",
+     "base": ")",
+     "iso": "D12",
+     "shift": "(",
+     "shift_altgr": "}"
+    },
+    "05D": {
+     "altgr": "\\",
+     "base": {
+      "dead": "\u00a8"
+     },
+     "iso": "C12",
+     "shift": "'",
+     "shift_altgr": "|"
+    },
+    "061": {
+     "altgr": "\u00df",
+     "base": "\\",
+     "iso": "B00",
+     "shift": "|",
+     "shift_altgr": {
+      "dead": "\u02dd"
+     }
+    }
+   },
+   "name": "Czech (QWERTY)",
+   "source": "CLDR 43 keyboards/windows/cs-t-k0-windows-qwerty.xml"
+  },
+  "de": {
+   "dead": {
+    "^": {
+     " ": "^",
+     "A": "\u00c2",
+     "E": "\u00ca",
+     "I": "\u00ce",
+     "O": "\u00d4",
+     "U": "\u00db",
+     "a": "\u00e2",
+     "e": "\u00ea",
+     "i": "\u00ee",
+     "o": "\u00f4",
+     "u": "\u00fb"
+    },
+    "`": {
+     " ": "`",
+     "A": "\u00c0",
+     "E": "\u00c8",
+     "I": "\u00cc",
+     "O": "\u00d2",
+     "U": "\u00d9",
+     "a": "\u00e0",
+     "e": "\u00e8",
+     "i": "\u00ec",
+     "o": "\u00f2",
+     "u": "\u00f9"
+    },
+    "\u00b4": {
+     " ": "\u00b4",
+     "A": "\u00c1",
+     "E": "\u00c9",
+     "I": "\u00cd",
+     "O": "\u00d3",
+     "U": "\u00da",
+     "Y": "\u00dd",
+     "a": "\u00e1",
+     "e": "\u00e9",
+     "i": "\u00ed",
+     "o": "\u00f3",
+     "u": "\u00fa",
+     "y": "\u00fd"
+    }
+   },
+   "keys": {
+    "00E": {
+     "base": {
+      "dead": "^"
+     },
+     "iso": "E00",
+     "shift": "\u00b0"
+    },
+    "015": {
+     "altgr": "@",
+     "base": "q",
+     "iso": "D01",
+     "shift": "Q"
+    },
+    "016": {
+     "base": "1",
+     "iso": "E01",
+     "shift": "!"
+    },
+    "01A": {
+     "base": "y",
+     "iso": "B01",
+     "shift": "Y"
+    },
+    "01B": {
+     "base": "s",
+     "iso": "C02",
+     "shift": "S"
+    },
+    "01C": {
+     "base": "a",
+     "iso": "C01",
+     "shift": "A"
+    },
+    "01D": {
+     "base": "w",
+     "iso": "D02",
+     "shift": "W"
+    },
+    "01E": {
+     "altgr": "\u00b2",
+     "base": "2",
+     "iso": "E02",
+     "shift": "\""
+    },
+    "021": {
+     "base": "c",
+     "iso": "B03",
+     "shift": "C"
+    },
+    "022": {
+     "base": "x",
+     "iso": "B02",
+     "shift": "X"
+    },
+    "023": {
+     "base": "d",
+     "iso": "C03",
+     "shift": "D"
+    },
+    "024": {
+     "altgr": "\u20ac",
+     "base": "e",
+     "iso": "D03",
+     "shift": "E"
+    },
+    "025": {
+     "base": "4",
+     "iso": "E04",
+     "shift": "$"
+    },
+    "026": {
+     "altgr": "\u00b3",
+     "base": "3",
+     "iso": "E03",
+     "shift": "\u00a7"
+    },
+    "029": {
+     "base": " ",
+     "iso": "A03",
+     "shift": " "
+    },
+    "02A": {
+     "base": "v",
+     "iso": "B04",
+     "shift": "V"
+    },
+    "02B": {
+     "base": "f",
+     "iso": "C04",
+     "shift": "F"
+    },
+    "02C": {
+     "base": "t",
+     "iso": "D05",
+     "shift": "T"
+    },
+    "02D": {
+     "base": "r",
+     "iso": "D04",
+     "shift": "R"
+    },
+    "02E": {
+     "base": "5",
+     "iso": "E05",
+     "shift": "%"
+    },
+    "031": {
+     "base": "n",
+     "iso": "B06",
+     "shift": "N"
+    },
+    "032": {
+     "base": "b",
+     "iso": "B05",
+     "shift": "B"
+    },
+    "033": {
+     "base": "h",
+     "iso": "C06",
+     "shift": "H"
+    },
+    "034": {
+     "base": "g",
+     "iso": "C05",
+     "shift": "G"
+    },
+    "035": {
+     "base": "z",
+     "iso": "D06",
+     "shift": "Z"
+    },
+    "036": {
+     "base": "6",
+     "iso": "E06",
+     "shift": "&"
+    },
+    "03A": {
+     "altgr": "\u00b5",
+     "base": "m",
+     "iso": "B07",
+     "shift": "M"
+    },
+    "03B": {
+     "base": "j",
+     "iso": "C07",
+     "shift": "J"
+    },
+    "03C": {
+     "base": "u",
+     "iso": "D07",
+     "shift": "U"
+    },
+    "03D": {
+     "altgr": "{",
+     "base": "7",
+     "iso": "E07",
+     "shift": "/"
+    },
+    "03E": {
+     "altgr": "[",
+     "base": "8",
+     "iso": "E08",
+     "shift": "("
+    },
+    "041": {
+     "base": ",",
+     "iso": "B08",
+     "shift": ";"
+    },
+    "042": {
+     "base": "k",
+     "iso": "C08",
+     "shift": "K"
+    },
+    "043": {
+     "base": "i",
+     "iso": "D08",
+     "shift": "I"
+    },
+    "044": {
+     "base": "o",
+     "iso": "D09",
+     "shift": "O"
+    },
+    "045": {
+     "altgr": "}",
+     "base": "0",
+     "iso": "E10",
+     "shift": "="
+    },
+    "046": {
+     "altgr": "]",
+     "base": "9",
+     "iso": "E09",
+     "shift": ")"
+    },
+    "049": {
+     "base": ".",
+     "iso": "B09",
+     "shift": ":"
+    },
+    "04A": {
+     "base": "-",
+     "iso": "B10",
+     "shift": "_"
+    },
+    "04B": {
+     "base": "l",
+     "iso": "C09",
+     "shift": "L"
+    },
+    "04C": {
+     "base": "\u00f6",
+     "iso": "C10",
+     "shift": "\u00d6"
+    },
+    "04D": {
+     "base": "p",
+     "iso": "D10",
+     "shift": "P"
+    },
+    "04E": {
+     "altgr": "\\",
+     "base": "\u00df",
+     "iso": "E11",
+     "shift": "?",
+     "shift_altgr": "\u1e9e"
+    },
+    "052": {
+     "base": "\u00e4",
+     "iso": "C11",
+     "shift": "\u00c4"
+    },
+    "054": {
+     "base": "\u00fc",
+     "iso": "D11",
+     "shift": "\u00dc"
+    },
+    "055": {
+     "base": {
+      "dead": "\u00b4"
+     },
+     "iso": "E12",
+     "shift": {
+      "dead": "`"
+     }
+    },
+    "05B": {
+     "altgr": "~",
+     "base": "+",
+     "iso": "D12",
+     "shift": "*"
+    },
+    "05D": {
+     "base": "#",
+     "iso": "C12",
+     "shift": "'"
+    },
+    "061": {
+     "altgr": "|",
+     "base": "<",
+     "iso": "B00",
+     "shift": ">"
+    }
+   },
+   "name": "German",
+   "source": "CLDR 43 keyboards/windows/de-t-k0-windows.xml"
+  },
+  "es": {
+   "dead": {
+    "^": {
+     " ": "^",
+     "A": "\u00c2",
+     "E": "\u00ca",
+     "I": "\u00ce",
+     "O": "\u00d4",
+     "U": "\u00db",
+     "a": "\u00e2",
+     "e": "\u00ea",
+     "i": "\u00ee",
+     "o": "\u00f4",
+     "u": "\u00fb"
+    },
+    "`": {
+     " ": "`",
+     "A": "\u00c0",
+     "E": "\u00c8",
+     "I": "\u00cc",
+     "O": "\u00d2",
+     "U": "\u00d9",
+     "a": "\u00e0",
+     "e": "\u00e8",
+     "i": "\u00ec",
+     "o": "\u00f2",
+     "u": "\u00f9"
+    },
+    "~": {
+     " ": "~",
+     "A": "\u00c3",
+     "N": "\u00d1",
+     "O": "\u00d5",
+     "a": "\u00e3",
+     "n": "\u00f1",
+     "o": "\u00f5"
+    },
+    "\u00a8": {
+     " ": "\u00a8",
+     "A": "\u00c4",
+     "E": "\u00cb",
+     "I": "\u00cf",
+     "O": "\u00d6",
+     "U": "\u00dc",
+     "a": "\u00e4",
+     "e": "\u00eb",
+     "i": "\u00ef",
+     "o": "\u00f6",
+     "u": "\u00fc",
+     "y": "\u00ff"
+    },
+    "\u00b4": {
+     " ": "\u00b4",
+     "A": "\u00c1",
+     "E": "\u00c9",
+     "I": "\u00cd",
+     "O": "\u00d3",
+     "U": "\u00da",
+     "Y": "\u00dd",
+     "a": "\u00e1",
+     "e": "\u00e9",
+     "i": "\u00ed",
+     "o": "\u00f3",
+     "u": "\u00fa",
+     "y": "\u00fd"
+    }
+   },
+   "keys": {
+    "00E": {
+     "altgr": "\\",
+     "base": "\u00ba",
+     "iso": "E00",
+     "shift": "\u00aa"
+    },
+    "015": {
+     "base": "q",
+     "iso": "D01",
+     "shift": "Q"
+    },
+    "016": {
+     "altgr": "|",
+     "base": "1",
+     "iso": "E01",
+     "shift": "!"
+    },
+    "01A": {
+     "base": "z",
+     "iso": "B01",
+     "shift": "Z"
+    },
+    "01B": {
+     "base": "s",
+     "iso": "C02",
+     "shift": "S"
+    },
+    "01C": {
+     "base": "a",
+     "iso": "C01",
+     "shift": "A"
+    },
+    "01D": {
+     "base": "w",
+     "iso": "D02",
+     "shift": "W"
+    },
+    "01E": {
+     "altgr": "@",
+     "base": "2",
+     "iso": "E02",
+     "shift": "\""
+    },
+    "021": {
+     "base": "c",
+     "iso": "B03",
+     "shift": "C"
+    },
+    "022": {
+     "base": "x",
+     "iso": "B02",
+     "shift": "X"
+    },
+    "023": {
+     "base": "d",
+     "iso": "C03",
+     "shift": "D"
+    },
+    "024": {
+     "altgr": "\u20ac",
+     "base": "e",
+     "iso": "D03",
+     "shift": "E"
+    },
+    "025": {
+     "altgr": {
+      "dead": "~"
+     },
+     "base": "4",
+     "iso": "E04",
+     "shift": "$"
+    },
+    "026": {
+     "altgr": "#",
+     "base": "3",
+     "iso": "E03",
+     "shift": "\u00b7"
+    },
+    "029": {
+     "base": " ",
+     "iso": "A03",
+     "shift": " "
+    },
+    "02A": {
+     "base": "v",
+     "iso": "B04",
+     "shift": "V"
+    },
+    "02B": {
+     "base": "f",
+     "iso": "C04",
+     "shift": "F"
+    },
+    "02C": {
+     "base": "t",
+     "iso": "D05",
+     "shift": "T"
+    },
+    "02D": {
+     "base": "r",
+     "iso": "D04",
+     "shift": "R"
+    },
+    "02E": {
+     "altgr": "\u20ac",
+     "base": "5",
+     "iso": "E05",
+     "shift": "%"
+    },
+    "031": {
+     "base": "n",
+     "iso": "B06",
+     "shift": "N"
+    },
+    "032": {
+     "base": "b",
+     "iso": "B05",
+     "shift": "B"
+    },
+    "033": {
+     "base": "h",
+     "iso": "C06",
+     "shift": "H"
+    },
+    "034": {
+     "base": "g",
+     "iso": "C05",
+     "shift": "G"
+    },
+    "035": {
+     "base": "y",
+     "iso": "D06",
+     "shift": "Y"
+    },
+    "036": {
+     "altgr": "\u00ac",
+     "base": "6",
+     "iso": "E06",
+     "shift": "&"
+    },
+    "03A": {
+     "base": "m",
+     "iso": "B07",
+     "shift": "M"
+    },
+    "03B": {
+     "base": "j",
+     "iso": "C07",
+     "shift": "J"
+    },
+    "03C": {
+     "base": "u",
+     "iso": "D07",
+     "shift": "U"
+    },
+    "03D": {
+     "base": "7",
+     "iso": "E07",
+     "shift": "/"
+    },
+    "03E": {
+     "base": "8",
+     "iso": "E08",
+     "shift": "("
+    },
+    "041": {
+     "base": ",",
+     "iso": "B08",
+     "shift": ";"
+    },
+    "042": {
+     "base": "k",
+     "iso": "C08",
+     "shift": "K"
+    },
+    "043": {
+     "base": "i",
+     "iso": "D08",
+     "shift": "I"
+    },
+    "044": {
+     "base": "o",
+     "iso": "D09",
+     "shift": "O"
+    },
+    "045": {
+     "base": "0",
+     "iso": "E10",
+     "shift": "="
+    },
+    "046": {
+     "base": "9",
+     "iso": "E09",
+     "shift": ")"
+    },
+    "049": {
+     "base": ".",
+     "iso": "B09",
+     "shift": ":"
+    },
+    "04A": {
+     "base": "-",
+     "iso": "B10",
+     "shift": "_"
+    },
+    "04B": {
+     "base": "l",
+     "iso": "C09",
+     "shift": "L"
+    },
+    "04C": {
+     "base": "\u00f1",
+     "iso": "C10",
+     "shift": "\u00d1"
+    },
+    "04D": {
+     "base": "p",
+     "iso": "D10",
+     "shift": "P"
+    },
+    "04E": {
+     "base": "'",
+     "iso": "E11",
+     "shift": "?"
+    },
+    "052": {
+     "altgr": "{",
+     "base": {
+      "dead": "\u00b4"
+     },
+     "iso": "C11",
+     "shift": {
+      "dead": "\u00a8"
+     }
+    },
+    "054": {
+     "altgr": "[",
+     "base": {
+      "dead": "`"
+     },
+     "iso": "D11",
+     "shift": {
+      "dead": "^"
+     }
+    },
+    "055": {
+     "base": "\u00a1",
+     "iso": "E12",
+     "shift": "\u00bf"
+    },
+    "05B": {
+     "altgr": "]",
+     "base": "+",
+     "iso": "D12",
+     "shift": "*"
+    },
+    "05D": {
+     "altgr": "}",
+     "base": "\u00e7",
+     "iso": "C12",
+     "shift": "\u00c7"
+    },
+    "061": {
+     "base": "<",
+     "iso": "B00",
+     "shift": ">"
+    }
+   },
+   "name": "Spanish",
+   "source": "CLDR 43 keyboards/windows/es-t-k0-windows.xml"
+  },
+  "fr": {
+   "dead": {
+    "^": {
+     " ": "^",
+     "A": "\u00c2",
+     "E": "\u00ca",
+     "I": "\u00ce",
+     "O": "\u00d4",
+     "U": "\u00db",
+     "a": "\u00e2",
+     "e": "\u00ea",
+     "i": "\u00ee",
+     "o": "\u00f4",
+     "u": "\u00fb"
+    },
+    "`": {
+     " ": "`",
+     "A": "\u00c0",
+     "E": "\u00c8",
+     "I": "\u00cc",
+     "O": "\u00d2",
+     "U": "\u00d9",
+     "a": "\u00e0",
+     "e": "\u00e8",
+     "i": "\u00ec",
+     "o": "\u00f2",
+     "u": "\u00f9"
+    },
+    "~": {
+     " ": "~",
+     "A": "\u00c3",
+     "N": "\u00d1",
+     "O": "\u00d5",
+     "a": "\u00e3",
+     "n": "\u00f1",
+     "o": "\u00f5"
+    },
+    "\u00a8": {
+     " ": "\u00a8",
+     "A": "\u00c4",
+     "E": "\u00cb",
+     "I": "\u00cf",
+     "O": "\u00d6",
+     "U": "\u00dc",
+     "a": "\u00e4",
+     "e": "\u00eb",
+     "i": "\u00ef",
+     "o": "\u00f6",
+     "u": "\u00fc",
+     "y": "\u00ff"
+    }
+   },
+   "keys": {
+    "00E": {
+     "base": "\u00b2",
+     "iso": "E00"
+    },
+    "015": {
+     "base": "a",
+     "iso": "D01",
+     "shift": "A"
+    },
+    "016": {
+     "base": "&",
+     "iso": "E01",
+     "shift": "1"
+    },
+    "01A": {
+     "base": "w",
+     "iso": "B01",
+     "shift": "W"
+    },
+    "01B": {
+     "base": "s",
+     "iso": "C02",
+     "shift": "S"
+    },
+    "01C": {
+     "base": "q",
+     "iso": "C01",
+     "shift": "Q"
+    },
+    "01D": {
+     "base": "z",
+     "iso": "D02",
+     "shift": "Z"
+    },
+    "01E": {
+     "altgr": {
+      "dead": "~"
+     },
+     "base": "\u00e9",
+     "iso": "E02",
+     "shift": "2"
+    },
+    "021": {
+     "base": "c",
+     "iso": "B03",
+     "shift": "C"
+    },
+    "022": {
+     "base": "x",
+     "iso": "B02",
+     "shift": "X"
+    },
+    "023": {
+     "base": "d",
+     "iso": "C03",
+     "shift": "D"
+    },
+    "024": {
+     "altgr": "\u20ac",
+     "base": "e",
+     "iso": "D03",
+     "shift": "E"
+    },
+    "025": {
+     "altgr": "{",
+     "base": "'",
+     "iso": "E04",
+     "shift": "4"
+    },
+    "026": {
+     "altgr": "#",
+     "base": "\"",
+     "iso": "E03",
+     "shift": "3"
+    },
+    "029": {
+     "base": " ",
+     "iso": "A03",
+     "shift": " "
+    },
+    "02A": {
+     "base": "v",
+     "iso": "B04",
+     "shift": "V"
+    },
+    "02B": {
+     "base": "f",
+     "iso": "C04",
+     "shift": "F"
+    },
+    "02C": {
+     "base": "t",
+     "iso": "D05",
+     "shift": "T"
+    },
+    "02D": {
+     "base": "r",
+     "iso": "D04",
+     "shift": "R"
+    },
+    "02E": {
+     "altgr": "[",
+     "base": "(",
+     "iso": "E05",
+     "shift": "5"
+    },
+    "031": {
+     "base": "n",
+     "iso": "B06",
+     "shift": "N"
+    },
+    "032": {
+     "base": "b",
+     "iso": "B05",
+     "shift": "B"
+    },
+    "033": {
+     "base": "h",
+     "iso": "C06",
+     "shift": "H"
+    },
+    "034": {
+     "base": "g",
+     "iso": "C05",
+     "shift": "G"
+    },
+    "035": {
+     "base": "y",
+     "iso": "D06",
+     "shift": "Y"
+    },
+    "036": {
+     "altgr": "|",
+     "base": "-",
+     "iso": "E06",
+     "shift": "6"
+    },
+    "03A": {
+     "base": ",",
+     "iso": "B07",
+     "shift": "?"
+    },
+    "03B": {
+     "base": "j",
+     "iso": "C07",
+     "shift": "J"
+    },
+    "03C": {
+     "base": "u",
+     "iso": "D07",
+     "shift": "U"
+    },
+    "03D": {
+     "altgr": {
+      "dead": "`"
+     },
+     "base": "\u00e8",
+     "iso": "E07",
+     "shift": "7"
+    },
+    "03E": {
+     "altgr": "\\",
+     "base": "_",
+     "iso": "E08",
+     "shift": "8"
+    },
+    "041": {
+     "base": ";",
+     "iso": "B08",
+     "shift": "."
+    },
+    "042": {
+     "base": "k",
+     "iso": "C08",
+     "shift": "K"
+    },
+    "043": {
+     "base": "i",
+     "iso": "D08",
+     "shift": "I"
+    },
+    "044": {
+     "base": "o",
+     "iso": "D09",
+     "shift": "O"
+    },
+    "045": {
+     "altgr": "@",
+     "base": "\u00e0",
+     "iso": "E10",
+     "shift": "0"
+    },
+    "046": {
+     "altgr": "^",
+     "base": "\u00e7",
+     "iso": "E09",
+     "shift": "9"
+    },
+    "049": {
+     "base": ":",
+     "iso": "B09",
+     "shift": "/"
+    },
+    "04A": {
+     "base": "!",
+     "iso": "B10",
+     "shift": "\u00a7"
+    },
+    "04B": {
+     "base": "l",
+     "iso": "C09",
+     "shift": "L"
+    },
+    "04C": {
+     "base": "m",
+     "iso": "C10",
+     "shift": "M"
+    },
+    "04D": {
+     "base": "p",
+     "iso": "D10",
+     "shift": "P"
+    },
+    "04E": {
+     "altgr": "]",
+     "base": ")",
+     "iso": "E11",
+     "shift": "\u00b0"
+    },
+    "052": {
+     "base": "\u00f9",
+     "iso": "C11",
+     "shift": "%"
+    },
+    "054": {
+     "base": {
+      "dead": "^"
+     },
+     "iso": "D11",
+     "shift": {
+      "dead": "\u00a8"
+     }
+    },
+    "055": {
+     "altgr": "}",
+     "base": "=",
+     "iso": "E12",
+     "shift": "+"
+    },
+    "05B": {
+     "altgr": "\u00a4",
+     "base": "$",
+     "iso": "D12",
+     "shift": "\u00a3"
+    },
+    "05D": {
+     "base": "*",
+     "iso": "C12",
+     "shift": "\u00b5"
+    },
+    "061": {
+     "base": "<",
+     "iso": "B00",
+     "shift": ">"
+    }
+   },
+   "name": "French",
+   "source": "CLDR 43 keyboards/windows/fr-t-k0-windows.xml"
+  },
+  "jp": {
+   "dead": {},
+   "keys": {
+    "015": {
+     "base": "q",
+     "iso": "D01",
+     "shift": "Q"
+    },
+    "016": {
+     "base": "1",
+     "iso": "E01",
+     "shift": "!"
+    },
+    "01A": {
+     "base": "z",
+     "iso": "B01",
+     "shift": "Z"
+    },
+    "01B": {
+     "base": "s",
+     "iso": "C02",
+     "shift": "S"
+    },
+    "01C": {
+     "base": "a",
+     "iso": "C01",
+     "shift": "A"
+    },
+    "01D": {
+     "base": "w",
+     "iso": "D02",
+     "shift": "W"
+    },
+    "01E": {
+     "base": "2",
+     "iso": "E02",
+     "shift": "\""
+    },
+    "021": {
+     "base": "c",
+     "iso": "B03",
+     "shift": "C"
+    },
+    "022": {
+     "base": "x",
+     "iso": "B02",
+     "shift": "X"
+    },
+    "023": {
+     "base": "d",
+     "iso": "C03",
+     "shift": "D"
+    },
+    "024": {
+     "base": "e",
+     "iso": "D03",
+     "shift": "E"
+    },
+    "025": {
+     "base": "4",
+     "iso": "E04",
+     "shift": "$"
+    },
+    "026": {
+     "base": "3",
+     "iso": "E03",
+     "shift": "#"
+    },
+    "029": {
+     "base": " ",
+     "iso": "A03",
+     "shift": " "
+    },
+    "02A": {
+     "base": "v",
+     "iso": "B04",
+     "shift": "V"
+    },
+    "02B": {
+     "base": "f",
+     "iso": "C04",
+     "shift": "F"
+    },
+    "02C": {
+     "base": "t",
+     "iso": "D05",
+     "shift": "T"
+    },
+    "02D": {
+     "base": "r",
+     "iso": "D04",
+     "shift": "R"
+    },
+    "02E": {
+     "base": "5",
+     "iso": "E05",
+     "shift": "%"
+    },
+    "031": {
+     "base": "n",
+     "iso": "B06",
+     "shift": "N"
+    },
+    "032": {
+     "base": "b",
+     "iso": "B05",
+     "shift": "B"
+    },
+    "033": {
+     "base": "h",
+     "iso": "C06",
+     "shift": "H"
+    },
+    "034": {
+     "base": "g",
+     "iso": "C05",
+     "shift": "G"
+    },
+    "035": {
+     "base": "y",
+     "iso": "D06",
+     "shift": "Y"
+    },
+    "036": {
+     "base": "6",
+     "iso": "E06",
+     "shift": "&"
+    },
+    "03A": {
+     "base": "m",
+     "iso": "B07",
+     "shift": "M"
+    },
+    "03B": {
+     "base": "j",
+     "iso": "C07",
+     "shift": "J"
+    },
+    "03C": {
+     "base": "u",
+     "iso": "D07",
+     "shift": "U"
+    },
+    "03D": {
+     "base": "7",
+     "iso": "E07",
+     "shift": "'"
+    },
+    "03E": {
+     "base": "8",
+     "iso": "E08",
+     "shift": "("
+    },
+    "041": {
+     "base": ",",
+     "iso": "B08",
+     "shift": "<"
+    },
+    "042": {
+     "base": "k",
+     "iso": "C08",
+     "shift": "K"
+    },
+    "043": {
+     "base": "i",
+     "iso": "D08",
+     "shift": "I"
+    },
+    "044": {
+     "base": "o",
+     "iso": "D09",
+     "shift": "O"
+    },
+    "045": {
+     "base": "0",
+     "iso": "E10"
+    },
+    "046": {
+     "base": "9",
+     "iso": "E09",
+     "shift": ")"
+    },
+    "049": {
+     "base": ".",
+     "iso": "B09",
+     "shift": ">"
+    },
+    "04A": {
+     "base": "/",
+     "iso": "B10",
+     "shift": "?"
+    },
+    "04B": {
+     "base": "l",
+     "iso": "C09",
+     "shift": "L"
+    },
+    "04C": {
+     "base": ";",
+     "iso": "C10",
+     "shift": "+"
+    },
+    "04D": {
+     "base": "p",
+     "iso": "D10",
+     "shift": "P"
+    },
+    "04E": {
+     "base": "-",
+     "iso": "E11",
+     "shift": "="
+    },
+    "051": {
+     "base": "\\",
+     "iso": "B11",
+     "shift": "_"
+    },
+    "052": {
+     "base": ":",
+     "iso": "C11",
+     "shift": "*"
+    },
+    "054": {
+     "base": "@",
+     "iso": "D11",
+     "shift": "`"
+    },
+    "055": {
+     "base": "^",
+     "iso": "E12",
+     "shift": "~"
+    },
+    "05B": {
+     "base": "[",
+     "iso": "D12",
+     "shift": "{"
+    },
+    "05D": {
+     "base": "]",
+     "iso": "C12",
+     "shift": "}"
+    },
+    "06A": {
+     "base": "\u00a5",
+     "iso": "E13",
+     "shift": "|"
+    }
+   },
+   "name": "Japanese (106/109)",
+   "source": "xkb symbols/jp(OADG109A)"
+  },
+  "uk": {
+   "dead": {},
+   "keys": {
+    "00E": {
+     "altgr": "\u00a6",
+     "base": "`",
+     "iso": "E00",
+     "shift": "\u00ac"
+    },
+    "015": {
+     "base": "q",
+     "iso": "D01",
+     "shift": "Q"
+    },
+    "016": {
+     "base": "1",
+     "iso": "E01",
+     "shift": "!"
+    },
+    "01A": {
+     "base": "z",
+     "iso": "B01",
+     "shift": "Z"
+    },
+    "01B": {
+     "base": "s",
+     "iso": "C02",
+     "shift": "S"
+    },
+    "01C": {
+     "altgr": "\u00e1",
+     "base": "a",
+     "iso": "C01",
+     "shift": "A",
+     "shift_altgr": "\u00c1"
+    },
+    "01D": {
+     "base": "w",
+     "iso": "D02",
+     "shift": "W"
+    },
+    "01E": {
+     "base": "2",
+     "iso": "E02",
+     "shift": "\""
+    },
+    "021": {
+     "base": "c",
+     "iso": "B03",
+     "shift": "C"
+    },
+    "022": {
+     "base": "x",
+     "iso": "B02",
+     "shift": "X"
+    },
+    "023": {
+     "base": "d",
+     "iso": "C03",
+     "shift": "D"
+    },
+    "024": {
+     "altgr": "\u00e9",
+     "base": "e",
+     "iso": "D03",
+     "shift": "E",
+     "shift_altgr": "\u00c9"
+    },
+    "025": {
+     "altgr": "\u20ac",
+     "base": "4",
+     "iso": "E04",
+     "shift": "$"
+    },
+    "026": {
+     "base": "3",
+     "iso": "E03",
+     "shift": "\u00a3"
+    },
+    "029": {
+     "base": " ",
+     "iso": "A03",
+     "shift": " "
+    },
+    "02A": {
+     "base": "v",
+     "iso": "B04",
+     "shift": "V"
+    },
+    "02B": {
+     "base": "f",
+     "iso": "C04",
+     "shift": "F"
+    },
+    "02C": {
+     "base": "t",
+     "iso": "D05",
+     "shift": "T"
+    },
+    "02D": {
+     "base": "r",
+     "iso": "D04",
+     "shift": "R"
+    },
+    "02E": {
+     "base": "5",
+     "iso": "E05",
+     "shift": "%"
+    },
+    "031": {
+     "base": "n",
+     "iso": "B06",
+     "shift": "N"
+    },
+    "032": {
+     "base": "b",
+     "iso": "B05",
+     "shift": "B"
+    },
+    "033": {
+     "base": "h",
+     "iso": "C06",
+     "shift": "H"
+    },
+    "034": {
+     "base": "g",
+     "iso": "C05",
+     "shift": "G"
+    },
+    "035": {
+     "base": "y",
+     "iso": "D06",
+     "shift": "Y"
+    },
+    "036": {
+     "base": "6",
+     "iso": "E06",
+     "shift": "^"
+    },
+    "03A": {
+     "base": "m",
+     "iso": "B07",
+     "shift": "M"
+    },
+    "03B": {
+     "base": "j",
+     "iso": "C07",
+     "shift": "J"
+    },
+    "03C": {
+     "altgr": "\u00fa",
+     "base": "u",
+     "iso": "D07",
+     "shift": "U",
+     "shift_altgr": "\u00da"
+    },
+    "03D": {
+     "base": "7",
+     "iso": "E07",
+     "shift": "&"
+    },
+    "03E": {
+     "base": "8",
+     "iso": "E08",
+     "shift": "*"
+    },
+    "041": {
+     "base": ",",
+     "iso": "B08",
+     "shift": "<"
+    },
+    "042": {
+     "base": "k",
+     "iso": "C08",
+     "shift": "K"
+    },
+    "043": {
+     "altgr": "\u00ed",
+     "base": "i",
+     "iso": "D08",
+     "shift": "I",
+     "shift_altgr": "\u00cd"
+    },
+    "044": {
+     "altgr": "\u00f3",
+     "base": "o",
+     "iso": "D09",
+     "shift": "O",
+     "shift_altgr": "\u00d3"
+    },
+    "045": {
+     "base": "0",
+     "iso": "E10",
+     "shift": ")"
+    },
+    "046": {
+     "base": "9",
+     "iso": "E09",
+     "shift": "("
+    },
+    "049": {
+     "base": ".",
+     "iso": "B09",
+     "shift": ">"
+    },
+    "04A": {
+     "base": "/",
+     "iso": "B10",
+     "shift": "?"
+    },
+    "04B": {
+     "base": "l",
+     "iso": "C09",
+     "shift": "L"
+    },
+    "04C": {
+     "base": ";",
+     "iso": "C10",
+     "shift": ":"
+    },
+    "04D": {
+     "base": "p",
+     "iso": "D10",
+     "shift": "P"
+    },
+    "04E": {
+     "base": "-",
+     "iso": "E11",
+     "shift": "_"
+    },
+    "052": {
+     "base": "'",
+     "iso": "C11",
+     "shift": "@"
+    },
+    "054": {
+     "base": "[",
+     "iso": "D11",
+     "shift": "{"
+    },
+    "055": {
+     "base": "=",
+     "iso": "E12",
+     "shift": "+"
+    },
+    "05B": {
+     "base": "]",
+     "iso": "D12",
+     "shift": "}"
+    },
+    "05D": {
+     "altgr": "\\",
+     "base": "#",
+     "iso": "C12",
+     "shift": "~",
+     "shift_altgr": "|"
+    },
+    "061": {
+     "base": "\\",
+     "iso": "B00",
+     "shift": "|"
+    }
+   },
+   "name": "United Kingdom",
+   "source": "CLDR 43 keyboards/windows/en-GB-t-k0-windows.xml"
+  },
+  "us": {
+   "dead": {},
+   "keys": {
+    "00E": {
+     "base": "`",
+     "iso": "E00",
+     "shift": "~"
+    },
+    "015": {
+     "base": "q",
+     "iso": "D01",
+     "shift": "Q"
+    },
+    "016": {
+     "base": "1",
+     "iso": "E01",
+     "shift": "!"
+    },
+    "01A": {
+     "base": "z",
+     "iso": "B01",
+     "shift": "Z"
+    },
+    "01B": {
+     "base": "s",
+     "iso": "C02",
+     "shift": "S"
+    },
+    "01C": {
+     "base": "a",
+     "iso": "C01",
+     "shift": "A"
+    },
+    "01D": {
+     "base": "w",
+     "iso": "D02",
+     "shift": "W"
+    },
+    "01E": {
+     "base": "2",
+     "iso": "E02",
+     "shift": "@"
+    },
+    "021": {
+     "base": "c",
+     "iso": "B03",
+     "shift": "C"
+    },
+    "022": {
+     "base": "x",
+     "iso": "B02",
+     "shift": "X"
+    },
+    "023": {
+     "base": "d",
+     "iso": "C03",
+     "shift": "D"
+    },
+    "024": {
+     "base": "e",
+     "iso": "D03",
+     "shift": "E"
+    },
+    "025": {
+     "base": "4",
+     "iso": "E04",
+     "shift": "$"
+    },
+    "026": {
+     "base": "3",
+     "iso": "E03",
+     "shift": "#"
+    },
+    "029": {
+     "base": " ",
+     "iso": "A03",
+     "shift": " "
+    },
+    "02A": {
+     "base": "v",
+     "iso": "B04",
+     "shift": "V"
+    },
+    "02B": {
+     "base": "f",
+     "iso": "C04",
+     "shift": "F"
+    },
+    "02C": {
+     "base": "t",
+     "iso": "D05",
+     "shift": "T"
+    },
+    "02D": {
+     "base": "r",
+     "iso": "D04",
+     "shift": "R"
+    },
+    "02E": {
+     "base": "5",
+     "iso": "E05",
+     "shift": "%"
+    },
+    "031": {
+     "base": "n",
+     "iso": "B06",
+     "shift": "N"
+    },
+    "032": {
+     "base": "b",
+     "iso": "B05",
+     "shift": "B"
+    },
+    "033": {
+     "base": "h",
+     "iso": "C06",
+     "shift": "H"
+    },
+    "034": {
+     "base": "g",
+     "iso": "C05",
+     "shift": "G"
+    },
+    "035": {
+     "base": "y",
+     "iso": "D06",
+     "shift": "Y"
+    },
+    "036": {
+     "base": "6",
+     "iso": "E06",
+     "shift": "^"
+    },
+    "03A": {
+     "base": "m",
+     "iso": "B07",
+     "shift": "M"
+    },
+    "03B": {
+     "base": "j",
+     "iso": "C07",
+     "shift": "J"
+    },
+    "03C": {
+     "base": "u",
+     "iso": "D07",
+     "shift": "U"
+    },
+    "03D": {
+     "base": "7",
+     "iso": "E07",
+     "shift": "&"
+    },
+    "03E": {
+     "base": "8",
+     "iso": "E08",
+     "shift": "*"
+    },
+    "041": {
+     "base": ",",
+     "iso": "B08",
+     "shift": "<"
+    },
+    "042": {
+     "base": "k",
+     "iso": "C08",
+     "shift": "K"
+    },
+    "043": {
+     "base": "i",
+     "iso": "D08",
+     "shift": "I"
+    },
+    "044": {
+     "base": "o",
+     "iso": "D09",
+     "shift": "O"
+    },
+    "045": {
+     "base": "0",
+     "iso": "E10",
+     "shift": ")"
+    },
+    "046": {
+     "base": "9",
+     "iso": "E09",
+     "shift": "("
+    },
+    "049": {
+     "base": ".",
+     "iso": "B09",
+     "shift": ">"
+    },
+    "04A": {
+     "base": "/",
+     "iso": "B10",
+     "shift": "?"
+    },
+    "04B": {
+     "base": "l",
+     "iso": "C09",
+     "shift": "L"
+    },
+    "04C": {
+     "base": ";",
+     "iso": "C10",
+     "shift": ":"
+    },
+    "04D": {
+     "base": "p",
+     "iso": "D10",
+     "shift": "P"
+    },
+    "04E": {
+     "base": "-",
+     "iso": "E11",
+     "shift": "_"
+    },
+    "052": {
+     "base": "'",
+     "iso": "C11",
+     "shift": "\""
+    },
+    "054": {
+     "base": "[",
+     "iso": "D11",
+     "shift": "{"
+    },
+    "055": {
+     "base": "=",
+     "iso": "E12",
+     "shift": "+"
+    },
+    "05B": {
+     "base": "]",
+     "iso": "D12",
+     "shift": "}"
+    },
+    "05D": {
+     "base": "\\",
+     "iso": "C12",
+     "shift": "|"
+    },
+    "061": {
+     "base": "\\",
+     "iso": "B00",
+     "shift": "|"
+    }
+   },
+   "name": "US",
+   "source": "CLDR 43 keyboards/windows/en-t-k0-windows.xml"
+  }
+ },
+ "positions": {
+  "A03": {
+   "ps2": "029",
+   "xkb": "SPCE"
+  },
+  "B00": {
+   "ps2": "061",
+   "xkb": "LSGT"
+  },
+  "B01": {
+   "ps2": "01A",
+   "xkb": "AB01"
+  },
+  "B02": {
+   "ps2": "022",
+   "xkb": "AB02"
+  },
+  "B03": {
+   "ps2": "021",
+   "xkb": "AB03"
+  },
+  "B04": {
+   "ps2": "02A",
+   "xkb": "AB04"
+  },
+  "B05": {
+   "ps2": "032",
+   "xkb": "AB05"
+  },
+  "B06": {
+   "ps2": "031",
+   "xkb": "AB06"
+  },
+  "B07": {
+   "ps2": "03A",
+   "xkb": "AB07"
+  },
+  "B08": {
+   "ps2": "041",
+   "xkb": "AB08"
+  },
+  "B09": {
+   "ps2": "049",
+   "xkb": "AB09"
+  },
+  "B10": {
+   "ps2": "04A",
+   "xkb": "AB10"
+  },
+  "B11": {
+   "ps2": "051",
+   "xkb": "AB11"
+  },
+  "C01": {
+   "ps2": "01C",
+   "xkb": "AC01"
+  },
+  "C02": {
+   "ps2": "01B",
+   "xkb": "AC02"
+  },
+  "C03": {
+   "ps2": "023",
+   "xkb": "AC03"
+  },
+  "C04": {
+   "ps2": "02B",
+   "xkb": "AC04"
+  },
+  "C05": {
+   "ps2": "034",
+   "xkb": "AC05"
+  },
+  "C06": {
+   "ps2": "033",
+   "xkb": "AC06"
+  },
+  "C07": {
+   "ps2": "03B",
+   "xkb": "AC07"
+  },
+  "C08": {
+   "ps2": "042",
+   "xkb": "AC08"
+  },
+  "C09": {
+   "ps2": "04B",
+   "xkb": "AC09"
+  },
+  "C10": {
+   "ps2": "04C",
+   "xkb": "AC10"
+  },
+  "C11": {
+   "ps2": "052",
+   "xkb": "AC11"
+  },
+  "C12": {
+   "ps2": "05D",
+   "xkb": "BKSL"
+  },
+  "D01": {
+   "ps2": "015",
+   "xkb": "AD01"
+  },
+  "D02": {
+   "ps2": "01D",
+   "xkb": "AD02"
+  },
+  "D03": {
+   "ps2": "024",
+   "xkb": "AD03"
+  },
+  "D04": {
+   "ps2": "02D",
+   "xkb": "AD04"
+  },
+  "D05": {
+   "ps2": "02C",
+   "xkb": "AD05"
+  },
+  "D06": {
+   "ps2": "035",
+   "xkb": "AD06"
+  },
+  "D07": {
+   "ps2": "03C",
+   "xkb": "AD07"
+  },
+  "D08": {
+   "ps2": "043",
+   "xkb": "AD08"
+  },
+  "D09": {
+   "ps2": "044",
+   "xkb": "AD09"
+  },
+  "D10": {
+   "ps2": "04D",
+   "xkb": "AD10"
+  },
+  "D11": {
+   "ps2": "054",
+   "xkb": "AD11"
+  },
+  "D12": {
+   "ps2": "05B",
+   "xkb": "AD12"
+  },
+  "E00": {
+   "ps2": "00E",
+   "xkb": "TLDE"
+  },
+  "E01": {
+   "ps2": "016",
+   "xkb": "AE01"
+  },
+  "E02": {
+   "ps2": "01E",
+   "xkb": "AE02"
+  },
+  "E03": {
+   "ps2": "026",
+   "xkb": "AE03"
+  },
+  "E04": {
+   "ps2": "025",
+   "xkb": "AE04"
+  },
+  "E05": {
+   "ps2": "02E",
+   "xkb": "AE05"
+  },
+  "E06": {
+   "ps2": "036",
+   "xkb": "AE06"
+  },
+  "E07": {
+   "ps2": "03D",
+   "xkb": "AE07"
+  },
+  "E08": {
+   "ps2": "03E",
+   "xkb": "AE08"
+  },
+  "E09": {
+   "ps2": "046",
+   "xkb": "AE09"
+  },
+  "E10": {
+   "ps2": "045",
+   "xkb": "AE10"
+  },
+  "E11": {
+   "ps2": "04E",
+   "xkb": "AE11"
+  },
+  "E12": {
+   "ps2": "055",
+   "xkb": "AE12"
+  },
+  "E13": {
+   "ps2": "06A",
+   "xkb": "AE13"
+  }
+ }
+}

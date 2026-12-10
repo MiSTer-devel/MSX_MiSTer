@@ -18,14 +18,14 @@ ROM/ (by SHA1)      ├─ createDev.py  ─> MSX/CART_FW_EN.msx / _JP.msx (head
 CreateCRC: vampier.db (CRC32 -> FW ID)                                          ─ Load DB MAPPERS ────┘
 ```
 
-- `createComp.py` converts a machine XML (`<msxConfig>`) into a binary list of 8-byte records (blocks, devices, keyboard layout); each ROM block and KANJI device record is followed directly by its data. The core loader `memory_upload.sv` reads it and fills its slot, memory and device tables.
+- `createComp.py` converts a machine XML (`<msxConfig>`) into a binary list of 8-byte records (blocks, devices, keyboard tables); each ROM block and KANJI device record is followed directly by its data. The core loader `memory_upload.sv` reads it and fills its slot, memory and device tables.
 - `createDev.py` converts `Extension/*.xml` (`<fwConfig>`) into a table of cartridge configurations indexed by an ID (the "FW ID"). When a cartridge slot is filled, the loader looks up the configuration for the chosen cartridge. For a ROM file, the CRC32 is looked up in the mapper DB and the DB gives the FW ID.
 - `tools.py` holds the shared helpers: SHA1 scan of the ROM folder, number parsing, JSON loading and device parameter encoding.
 - The JSON tables hold the numeric IDs. **They must match the RTL enums exactly.**
 
 | JSON table | RTL enum (`rtl/package.sv`) | Content |
 |---|---|---|
-| `conf.json` | `conf_t` | record types (BLOCK 0, DEVICE 1, KEYBOARD_LAYOUT 2, CARTRIGE 3, END 7) |
+| `conf.json` | `conf_t` | record types (BLOCK 0, DEVICE 1, KEYBOARD_LAYOUT 2, CARTRIGE 3, ID 5, END 7) |
 | `block.json` | `block_t` | block types 0-11 |
 | `device.json` | `device_t` (5 bit) | device names 0-28 (MEM_MAPPER = `DEV_MSX2_RAM`, TMS99xx = `DEV_VDP_TMS`, V99xx = `DEV_VDP_V99xx`) |
 | `mapper.json` | `mapper_typ_t` (6 bit) | mapper names 0-53 (the spellings `GENRIC_16KB`/`GENRIC_8KB` are as in the RTL) |
@@ -49,6 +49,7 @@ Root element `<msxConfig>`. Numbers can be decimal or `0x` hex (machine XML only
 | `<device>` | device name | top-level I/O device, see 2.2 |
 | `<id>` | text, up to 32 characters | name of the SRAM save file of the machine (`saves/MSX/machine/<id>.sav`). Optional: without it the name of the XML file is used. ID records right after the header |
 | `<kbd_layout>` | base64 | 512-byte key map from [../CreateKeyMap/README.md](../CreateKeyMap/README.md), becomes the KEYBOARD_LAYOUT record. Every current machine embeds `key_map_eu.bin` |
+| `<kbd_chars>` | base64 | character table of the machine keyboard (character to matrix position and SHIFT / GRAPH / CODE), an even number of bytes up to 2048, becomes KEYBOARD_LAYOUT records of kind 1 (see 5.1). Optional: without it the OSD **Keyboard** layouts are not available and the machine stays positional. Both elements are written by `kbd_tables.py --xml`, see [../CreateKeyMap/README.md](../CreateKeyMap/README.md#character-mode) |
 | `<primary slot="0..3">` | slot tree | primary slot, see 2.3 |
 
 Other root text elements are stored and ignored (comments in the XMLs mention `type` and `video_standard`; they have no effect).
@@ -159,6 +160,7 @@ Derived from `Computer/Philips/Philips_NMS_8245.xml`.
   <device mask="0xF8" port="0xA8">PPI</device>
   <device mask="0xFE" port="0xB4">RTC</device>
   <kbd_layout>BASE64 OF key_map_eu.bin (684 chars)</kbd_layout>
+  <kbd_chars>BASE64 OF THE CHARACTER TABLE</kbd_chars>
   <primary slot="0">                     <!-- not expanded: one secondary slot 0 -->
     <secondary slot="0">
       <block start="0" count="2">        <!-- pages 0-1 = 0000h-7FFFh -->
@@ -269,7 +271,7 @@ The OSD item value is converted to `cart_typ_t` in `rtl/msx_config.sv`, and the 
 ### 4.1 New machine model (no new hardware)
 
 1. Copy the closest XML in `Computer/<Vendor>/`. openMSX `share/machines/<name>.xml` is the reference the existing files follow.
-2. Fill the devices, the slot tree and the ROM SHA1s (`sha1sum` of the dumps). Embed a key map in `<kbd_layout>` (base64 of a `.bin` from CreateKeyMap).
+2. Fill the devices, the slot tree and the ROM SHA1s (`sha1sum` of the dumps). The keyboard tables `<kbd_layout>` and `<kbd_chars>` are filled in by CreateKeyMap: read the BIOS key table of the new machine and run `kbd_tables.py --xml` ([../CreateKeyMap/README.md](../CreateKeyMap/README.md#after-adding-a-machine)).
 3. Respect the core limits in 2.3 and 2.5.
 4. Build only this machine and watch the console:
    ```
@@ -306,12 +308,15 @@ The OSD item value is converted to `cart_typ_t` in `rtl/msx_config.sv`, and the 
 
 ### 5.1 Machine pack (`MSx`)
 
-- Header, 8 bytes: `'M' 'S' 'x' conf engine 0 0 0`, where `conf = cpu<<6 | (wait_count & 7)<<3 | (cpu_frequency & 7)` and `engine` bit 0 = CMOS Z80, bit 1 = wait state on the VDP ports (from `<engine>`).
-- Records are 8 bytes, the first byte is the record type. Order: ID records, top-level devices without `shared_slot`, all `<primary>` slots in XML order, top-level devices with `shared_slot`, the keyboard layout. There is no END record: the end of the file ends the pack.
+- Header, 8 bytes: `'M' 'S' 'x' conf engine format 0 0`, where `conf = cpu<<6 | (wait_count & 7)<<3 | (cpu_frequency & 7)`, `engine` bit 0 = CMOS Z80, bit 1 = wait state on the VDP ports (from `<engine>`), and `format` is the pack format level (0, see 5.3).
+- Records are 8 bytes, the first byte is the record type. Order: ID records, top-level devices without `shared_slot`, all `<primary>` slots in XML order, top-level devices with `shared_slot`, the keyboard tables (the character table, then the positional one). There is no END record: the end of the file ends the pack.
 - ID: `05 offset c0 c1 c2 c3 c4 c5`, 6 characters of the machine ID from `offset`, zero padded. A core older than this record stops with NOT SUPPORTED CONF.
 - BLOCK record: `00 addr type p0 p1 p2 p3 p4` with `addr = slot<<6 | subslot<<4 | start_page<<2 | (count-1)`.
 - DEVICE record (top level): `01 dev_id port mask param size16k shared_ref shared_off`. If `size16k` > 0 and there is no `shared_ref`, the ROM data follows. `shared_ref = 0x80 | slot<<4 | subslot<<2 | block`.
-- KEYBOARD_LAYOUT: `02 00 00 00 00 00 00 00` followed by the 512-byte table.
+- KEYBOARD_LAYOUT: `02 kind part parts 00 00 00 00` followed by 512 bytes of a keyboard table.
+  - kind 0: the positional table (`<kbd_layout>`); `part` and `parts` are 0.
+  - kind 1: the character table of the machine (`<kbd_chars>`, 16-bit words, low byte first), cut into `parts` records (1 to 4) of 512 bytes; `part` counts from 0, the last one is padded with zeros.
+  - A core without the character mode ignores bytes 1 to 7 and loads every record as the positional table. The positional table is therefore the last keyboard record of the pack, and the same pack works on both cores. A core with the character mode skips a kind it does not know.
 
 | Block type | Name | Parameters (createComp) |
 |---|---|---|
@@ -335,6 +340,21 @@ The OSD item value is converted to `cart_typ_t` in `rtl/msx_config.sv`, and the 
 - A configuration is a list of 6-byte records `type addr block_type p1 p2 p3`, ended by `07 00 00 00 00 00`. The slot bits of `addr` are 0, the core ORs in the cartridge slot.
 - The ROM table is a uint32 LE offset per distinct ROM (one entry per ROM block), followed by the ROM images padded with FF to 16 kB.
 - The name table follows the ROM images. It is for Main_MiSTer (`docs/MSX/Configuration.txt`, section 9), not for the core: `'N' 'A' 'M' '1'`, then three lists, the mappers (`mapper.json`), the devices (`device.json`) and the FW configurations (`cart_device.json`, 256 entries). Each list is a uint16 LE count and that many NUL-terminated ASCII names, indexed by number; an unused number has an empty name.
+
+### 5.3 Compatibility of definitions, tools, packs and cores
+
+The parts reach a user at different times: the core through the MiSTer updater, the tools and the definitions through update_msx_packs (always from the head of `main`, also between two core releases), the packs when the user builds them again. A change must therefore work with an older and a newer neighbour, and only what cannot work is refused.
+
+| Combination | Rule |
+|---|---|
+| new definitions, older `createComp.py` | It ignores top-level elements and attributes it does not know, and leaves out a device it does not know with a message; the pack is built. New optional data go into a new element or attribute, the meaning of an existing one does not change. |
+| older definitions, new `createComp.py` | Every newer element is optional. |
+| new pack, older core | New data go where an older core does not look: header bytes 5 to 7, bytes 1 to 7 of a KEYBOARD_LAYOUT record, or a KEYBOARD_LAYOUT record of a new kind placed before the positional table. A new record type or block type stops an older core with NOT SUPPORTED CONF / NOT SUPPORTED BLOCK; use one only when the machine cannot work without it. |
+| older pack, new core | Everything newer is optional: a pack without a character table gives a positional keyboard. |
+
+**Format level** (header byte 5, `PACK_FORMAT` in `createComp.py`, `MSX::PACK_FORMAT` in `rtl/package.sv`): the lowest level a core must know to load the pack. A core refuses a pack of a higher level with NOT SUPPORTED CONF, which makes the user update the core. Raise both constants together, and only for a change an older core must not load; whatever an older core ignores keeps the level. Cores up to Release 20261205 do not look at the byte; they stop only on an unknown record or block type.
+
+Checks: `rtl/tb/run_kbd_upload.sh` with `OLD=<git rev>` loads the packs into the loader and the keyboard of an older core (no error, the positional table in place). An older tool on the current definitions: take `tools/CreateMSXpack` of an older revision (`git archive <rev> tools/CreateMSXpack`), run its `createComp.py --xml-dir <current Computer>` and compare the packs with those of the current tool.
 
 ## 6. Pitfalls
 
