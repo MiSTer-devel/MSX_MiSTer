@@ -323,6 +323,22 @@ class CreateCompTest(unittest.TestCase):
         recs = [pack[i:i + 8] for i in range(8, len(pack), 8)]
         self.assertTrue(bytes([1, 28, 0, 0, 0, 0, 0, 0]) in recs)       # DEVICE: no port, no mask
 
+    def test_psg_port_directions(self):
+        """ignorePortDirections (as openMSX): missing or "true" keeps param bit 1 = 0, the core
+        default; "false" (discrete AY-3-8910) sets it."""
+        self.add_roms(CBIOS_ROMS)
+        cases = {'PsgDefault': ('', 0x01), 'PsgTrue': (' ignorePortDirections="true"', 0x01),
+                 'PsgFalse': (' ignorePortDirections="false"', 0x03)}
+        for name, (attr, _) in cases.items():
+            psg = f'  <device mask="0xF8" port="0xA0" system="true"{attr}>PSG</device>\n  <primary'
+            self.add_xml(name, VRAM_XML.replace('  <primary', psg, 1) % ('V9938', ''))
+        self.run_tool()
+        for name, (_, param) in cases.items():
+            with open(self.pack(name), 'rb') as f:
+                pack = f.read()
+            recs = [pack[i:i + 8] for i in range(8, len(pack), 8)]
+            self.assertTrue(bytes([1, 11, 0xA0, 0xF8, param, 0, 0, 0]) in recs, name)
+
     def test_shared_sram(self):
         self.add_roms(CBIOS_ROMS)
         self.add_xml('Shared', SHARED_SRAM_XML)

@@ -7,7 +7,7 @@
   <wait_count>1</wait_count>       <!-- 0 - 3 -->  
   <cpu_frequency>0</cpu_frequency> <!-- 0-3.58, 1-5.39, 2-10.7-->  
   <device mask="0xFC" port="0x98" VDP_ID="V9938">V99xx</device>
-  <device mask="0xF8" port="0xA0" system="true">PSG</device>
+  <device mask="0xF8" port="0xA0" system="true" ignorePortDirections="false">PSG</device>
   <device mask="0xF8" port="0xA8">PPI</device>
   <device mask="0xFE" port="0xB4">RTC</device>
   <device mask="0xFE" port="0xD8" ROM_SHA1="db03211b7db46899df41db2b1dfbec972109a967">KANJI</device>

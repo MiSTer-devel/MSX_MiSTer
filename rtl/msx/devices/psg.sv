@@ -93,13 +93,24 @@ module dev_psg (
 
                 assign psg_data[i] = rd_reg && io_device[i].param[0] ? data_tmp[i] : '1;
 
+                // As openMSX ignorePortDirections (default, param bit 1 = 0; MSX-Engine machines):
+                // register 7 keeps port A input and port B output whatever is written.
+                // ignorePortDirections="false" (bit 1 = 1, discrete AY-3-8910): register 7 decides.
+                logic [3:0] reg_sel = '0;
+                always_ff @(posedge cpu_bus.clk)
+                    if (cpu_bus.reset) reg_sel <= '0;
+                    else if (cs_enable && cpu_bus.wr && cpu_bus.addr[1:0] == 2'b00) reg_sel <= cpu_bus.data[3:0];
+                wire       fix_dir = io_device[i].param[0] && ~io_device[i].param[1];
+                wire [7:0] din     = fix_dir && reg_sel == 4'd7 && cpu_bus.addr[1:0] == 2'b01 ?
+                                     {2'b10, cpu_bus.data[5:0]} : cpu_bus.data;
+
                 jt49_bus psg_i (
                         .rst_n(~cpu_bus.reset),
                         .clk(cpu_bus.clk),
                         .clk_en(clock_bus.ce_3m58_p),
                         .bdir(cs_enable && cpu_bus.wr && ~cpu_bus.addr[1]),
                         .bc1((cs_enable && cpu_bus.wr && ~cpu_bus.addr[1] && ~cpu_bus.addr[0]) || rd_reg),
-                        .din(cpu_bus.data),
+                        .din(din),
                         .sel(0),
                         .dout(data_tmp[i]),
                         .sound(audio_PSG[i]),

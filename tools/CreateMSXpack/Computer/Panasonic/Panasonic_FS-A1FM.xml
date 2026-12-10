@@ -8,7 +8,7 @@
   <cpu_frequency>0</cpu_frequency> <!-- 0-3.58, 1-5.37, 2-10.7, 3-7.16 MHz -->  
   <engine>T9769</engine>           <!-- MSX-Engine with a CMOS Z80, one more wait state on the VDP ports -->
   <device mask="0xFC" port="0x98" VDP_ID="V9938">V99xx</device>
-  <device mask="0xF8" port="0xA0" system="true">PSG</device>
+  <device mask="0xF8" port="0xA0" system="true" ignorePortDirections="true">PSG</device>
   <device mask="0xF8" port="0xA8">PPI</device>
   <device mask="0xFE" port="0xB4">RTC</device>
   <device mask="0xFC" port="0xD8" ROM_SHA1="5e872d5853698731a0ed22fb72dbcdfd59cd19c3" level_2_via="interlocked_write_read">KANJI</device>
