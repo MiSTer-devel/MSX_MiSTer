@@ -130,6 +130,7 @@ wire   [2:0] nv_present;
 wire  [15:0] nv_sectors[3];
 wire   [7:0] nv_gen, nv_ack_gen;
 wire         nv_ack_wr, nv_hello, nv_hps_ok, nv_upload_ok, nv_hold, nv_pause, nv_saved;
+wire         nv_wait;                    // nv_pause as /WAIT for the CPU (system_memory)
 wire  [10:0] nv_dev_addr;
 wire   [1:0] nv_dev_sel;
 wire         nv_dev_we;
@@ -213,7 +214,7 @@ msx #(.sysCLK(sysCLK)) MSX
    .tape_in(msx_user_config.cas_audio_src == CAS_AUDIO_FILE ? CAS_dout : tape_adc),
    .rtc_time(rtc),
    .msx_user_config(msx_user_config),
-   .nv_pause(nv_pause),
+   .nv_pause(nv_wait),
    .sram_wr(sram_wr),
    .led_turbo(led_turbo),
    .led_pause(led_pause),
@@ -367,7 +368,10 @@ system_memory #(.BRAM_WIDTH(MSX::BRAM_WIDTH)) system_memory(
    .memory_bus_sdram_ch3(memory_bus_sdram_ch3),
    .wave_bus(wave_bus),
    .wave_bus_sdram_ch4(wave_bus_sdram_ch4),
-   .upload(upload)
+   .upload(upload),
+   .cpu_held(nv_pause),
+   .cpu_phase(cpu_phase),
+   .cpu_wait(nv_wait)
 );
 
 // VDP video RAM
