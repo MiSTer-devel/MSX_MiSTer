@@ -32,7 +32,8 @@ module keyboard #(
    input            [3:0] kb_row,
    output logic     [7:0] kb_data,
    input MSX::kb_memory_t upload_memory,
-   output logic           pause = 1'b0    // toggled by the Pause key, cleared by reset
+   output logic           pause = 1'b0,   // toggled by the Pause key, cleared by reset
+   input                  kana            // KANA LED of the machine: kana are typed by position
 );
 
 // ---- key events ---------------------------------------------------------------------------
@@ -117,6 +118,7 @@ logic  [7:0] tkey;
 logic  [4:0] layout_q = 5'h1F;
 logic [11:0] blk = 12'd0;                       // layout block in the ROM, 0 = none
 logic        lay_altgr;
+logic        lay_jis;                           // JIS PC keyboard
 logic  [9:0] ncomp;
 logic        shift_l = 1'b0, shift_r = 1'b0, altgr = 1'b0;
 logic        last_v = 1'b0;                     // last key pressed, to drop its autorepeat
@@ -132,6 +134,8 @@ logic [21:0] tmr, held = 22'd0;
 
 wire         char_mode = layout != 4'd0 && blk != 12'd0 && upload_memory.chars_valid;
 wire         char_key  = ev_code[8:7] == 2'b00 || ev_code == 9'h14A;
+// C12 of a JIS keyboard (5Dh, ] mu) is the MSX key ] (21h); the table maps 5Dh to 14h for ANSI / ISO
+wire   [7:0] pos_key   = layout != 4'd0 && blk != 12'd0 && lay_jis && ev_code == 9'h05D ? 8'h21 : map_key;
 wire   [6:0] code7     = ev_code[8] ? 7'h7F : ev_code[6:0];            // keypad slash E0 4A
 wire   [3:0] hit       = {slot_v[3] && slot_code[3] == ev_code, slot_v[2] && slot_code[2] == ev_code,
                           slot_v[1] && slot_code[1] == ev_code, slot_v[0] && slot_code[0] == ev_code};
@@ -174,6 +178,7 @@ always_ff @(posedge clk) begin
       end
       S_DIR2: begin
          lay_altgr <= rom_q[15];
+         lay_jis   <= rom_q[14];
          ncomp     <= rom_q[9:0];
          state     <= S_IDLE;
       end
@@ -198,8 +203,8 @@ always_ff @(posedge clk) begin
             state <= S_POS;
          else if (!ev_down)
             state <= hit != 4'd0 ? S_UP : S_POS;
-         else if (!row_pos[6][2] || !row_pos[6][4])
-            state <= S_POS;                                 // GRAPH or CODE held: the user picks the key
+         else if (!row_pos[6][2] || !row_pos[6][4] || kana)
+            state <= S_POS;                                 // GRAPH or CODE held, or kana: the user picks the key
          else begin
             rom_a <= 12'd32 + {5'd0, code7};
             ret   <= S_SLOT;
@@ -208,8 +213,8 @@ always_ff @(posedge clk) begin
       end
 
       S_POS: begin
-         row_pos[map_key[7:4]] <= ev_down ? row_pos[map_key[7:4]] & ~(8'd1 << map_key[3:0])
-                                          : row_pos[map_key[7:4]] |  (8'd1 << map_key[3:0]);
+         row_pos[pos_key[7:4]] <= ev_down ? row_pos[pos_key[7:4]] & ~(8'd1 << pos_key[3:0])
+                                          : row_pos[pos_key[7:4]] |  (8'd1 << pos_key[3:0]);
          state <= S_IDLE;
       end
 

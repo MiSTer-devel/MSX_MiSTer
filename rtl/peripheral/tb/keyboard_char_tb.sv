@@ -22,13 +22,14 @@ always #50 clk = ~clk;
 logic [10:0]      ps2_key = '0;
 logic  [3:0]      layout = '0;
 logic  [3:0]      kb_row = '0;
+logic             kana = 0;
 wire   [7:0]      kb_data;
 wire              pause;
 MSX::kb_memory_t  upload = '{default: '0};
 
 keyboard #(.T_MOD(T_MOD), .T_HOLD(T_HOLD)) dut
     (.clk(clk), .reset(1'b0), .ps2_key(ps2_key), .layout(layout), .kb_row(kb_row), .kb_data(kb_data),
-     .upload_memory(upload), .pause(pause));
+     .upload_memory(upload), .pause(pause), .kana(kana));
 
 // ---- the matrix, every clock -----------------------------------------------------------------
 logic [127:0] snap, cur = '1;
@@ -277,6 +278,21 @@ task automatic directed();
             if (cur !== '1) fail($sformatf("JIS key %h: matrix not free", jis_code[i]));
         end
         @(negedge clk); #30; layout = lay; idle(SETTLE);
+    end
+
+    // kana on (KANA LED): every key positional; a JIS PC layout (directory bit 14) puts C12 (5Dh)
+    // on the MSX key ] (21h), the others keep the positional table
+    begin
+        logic jis = dut.pc_rom.mem[{7'd0, layout - 4'd1, 1'b1}][14];
+        @(negedge clk); #30; kana = 1;
+        ev(9'h012, 1); ev(9'h01E, 1); idle(SETTLE);
+        if (cur !== ~(key_bit(postab[9'h01E]) | key_bit(8'h60))) fail($sformatf("kana: Shift+2 %h", ~cur));
+        ev(9'h01E, 0); ev(9'h012, 0); idle(SETTLE);
+        ev(9'h05D, 1); idle(SETTLE);
+        if (cur !== ~key_bit(jis ? 8'h21 : postab[9'h05D])) fail($sformatf("kana: key 5Dh %h (JIS %b)", ~cur, jis));
+        ev(9'h05D, 0); idle(SETTLE);
+        if (cur !== '1) fail("kana: matrix not free");
+        @(negedge clk); #30; kana = 0; idle(SETTLE);
     end
 
     // a machine without a character table is positional

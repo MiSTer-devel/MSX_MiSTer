@@ -1,6 +1,7 @@
 // dev_psg kana layout jumper: register 14 bit 6 = 1 for a JIS keyboard, 0 for 50on, as openMSX
 // MSXPSG keyboardlayout. The machine PSG (param bit 0) carries it in param bit 2
 // (keyboardlayout="JIS"); absent = 50on. A cartridge PSG (param bit 0 = 0) does not change it.
+// OSD Kana layout overrides the machine: 0 machine, 1 JIS, 2 50on.
 // Run: wsl.exe -- bash rtl/msx/devices/tb/run_psg_kana.sh      (PSG=<file>: another psg.sv)
 module psg_kana_tb;
 
@@ -14,9 +15,10 @@ MSX::io_device_t io_device[3];
 MSX::sound_t     sound;
 wire  [7:0] data;
 logic [5:0] joy[2];
+logic [1:0] kana_layout = 2'd0;
 
 dev_psg dut (.cpu_bus(cpu_bus), .clock_bus(clock_bus), .io_device(io_device), .sound(sound),
-             .joy(joy), .joy_swap(1'b0), .ps2_mouse(25'd0), .mouse_mode(2'd2),
+             .joy(joy), .joy_swap(1'b0), .kana_layout(kana_layout), .ps2_mouse(25'd0), .mouse_mode(2'd2),
              .tape_in(1'b0), .rensha(1'b0), .psg_echo(1'b0), .data(data));
 
 logic [15:0] addr = '0;
@@ -72,6 +74,14 @@ initial begin
     check("JIS, machine PSG at position 1",       1, 8'h05, 1, 8'h00, 1'b1);
     check("50on, cartridge PSG param bit 2 set",  0, 8'h01, 1, 8'h04, 1'b0);
     check("JIS, cartridge PSG next to it",        0, 8'h05, 1, 8'h00, 1'b1);
+    kana_layout = 2'd1;
+    check("OSD JIS on a 50on machine",            0, 8'h01, 0, 8'h00, 1'b1);
+    check("OSD JIS on a JIS machine",             0, 8'h05, 0, 8'h00, 1'b1);
+    kana_layout = 2'd2;
+    check("OSD 50on on a JIS machine",            0, 8'h05, 0, 8'h00, 1'b0);
+    check("OSD 50on on a 50on machine",           0, 8'h01, 0, 8'h00, 1'b0);
+    kana_layout = 2'd3;
+    check("OSD value 3 = machine",                0, 8'h05, 0, 8'h00, 1'b1);
 
     if (errors == 0) $display("PASS psg_kana_tb");
     else             $display("FAILED psg_kana_tb: %0d errors", errors);

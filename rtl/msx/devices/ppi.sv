@@ -23,6 +23,7 @@ module dev_ppi (
     input            [10:0] ps2_key,
     input                   rensha,             // Ren-Sha Turbo: the space key reads as released
     input             [3:0] kbd_layout,         // 0 positional, else PC layout number + 1
+    input                   kana,               // KANA LED (PSG port B bit 7)
     output            [7:0] data,
     output            [7:0] slot_config,
     output                  tape_motor_on,
@@ -77,7 +78,8 @@ module dev_ppi (
         .kb_row(ppi_out_c[3:0]),
         .kb_data(d_from_kb),
         .upload_memory(kb_upload_memory),
-        .pause(pause_key)
+        .pause(pause_key),
+        .kana(kana)
     );
 
 endmodule

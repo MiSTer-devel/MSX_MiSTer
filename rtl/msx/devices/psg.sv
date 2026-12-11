@@ -24,6 +24,7 @@ module dev_psg (
     output MSX::sound_t    sound,
     input          [5:0]   joy[2],
     input                  joy_swap,        // OSD Joysticks Swap: MiSTer joystick 1 to port 2, 2 to port 1
+    input            [1:0] kana_layout,     // OSD Kana layout: 0 (3) machine, 1 JIS, 2 50on
     input         [24:0]   ps2_mouse,
     input            [1:0] mouse_mode,      // OSD Mouse: 0 port 2, 1 port 1, 2 none
     input                  tape_in,
@@ -82,7 +83,9 @@ module dev_psg (
                     (io_device[1].enable && io_device[1].param[0] && io_device[1].param[2]) ||
                     (io_device[2].enable && io_device[2].param[0] && io_device[2].param[2]);
 
-    assign ioA   = {tape_in, kana_jis, (ioB[6] ? joyB : joyA) | {1'b0, rensha, 4'd0}};
+    wire kana_bit = kana_layout == 2'd1 ? 1'b1 : kana_layout == 2'd2 ? 1'b0 : kana_jis;
+
+    assign ioA   = {tape_in, kana_bit, (ioB[6] ? joyB : joyA) | {1'b0, rensha, 4'd0}};
     assign kana_led = ~ioB[7];
 
     assign io_en = cpu_bus.iorq && ~cpu_bus.m1;

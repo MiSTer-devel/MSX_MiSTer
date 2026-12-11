@@ -87,6 +87,9 @@ The keys of a Japanese PC keyboard are in `key_map_eu.bin` too: ろ (`0x51`) is 
 Machines with the YES / NO keys (`has_yesno_keys`, as openMSX: Panasonic FS-A1WX, FS-A1WSX,
 FS-A1ST, FS-A1GT, Aucnet NIA-2001) get in their `<kbd_layout>` also 変換 (`0x64`) = YES and
 無変換 (`0x67`) = NO (row 11, columns 1 and 3); `kbd_tables.py --xml` adds them.
+The key ] (む) of a JIS keyboard, C12, sends `0x5d` like `\` of ANSI / ISO, which the table maps
+to ¥ (row 1, column 4). A PC layout marked JIS (directory bit 14, the Japanese layout) makes the
+core use the MSX ] (row 2, column 1) for it whenever the key goes positional.
 
 ## Adding a new keyboard layout
 
@@ -124,7 +127,8 @@ Shift+2 on a Czech keyboard therefore types `2` on every machine, AltGr+V types 
 key followed by a letter types the accented letter when the machine has it. Keys that are not
 characters (cursors, function keys, Enter, Ctrl, Caps Lock, ...) stay positional. The left Alt is
 GRAPH and F10 is CODE in both modes; while one of them is held, the character keys are positional,
-so the graphic and the national characters of the machine remain reachable. The right Alt is AltGr
+so the graphic and the national characters of the machine remain reachable. The same while the
+kana are on (KANA LED of the machine): kana are typed by position. The right Alt is AltGr
 on the layouts that have it, GRAPH on the others. A machine without a machine table (C-BIOS, the
 1chipMSX) stays positional.
 

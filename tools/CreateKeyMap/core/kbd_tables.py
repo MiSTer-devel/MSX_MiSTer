@@ -22,7 +22,8 @@ Everything is a 16-bit word, little endian in the .bin files.
 PC layout ROM
   0..31     directory, two words per layout number 0..15:
               +0  address of the layout block, 0 = no such layout
-              +1  bit 15 = the layout uses AltGr, bits 9..0 = number of compose entries
+              +1  bit 15 = the layout uses AltGr, bit 14 = JIS keyboard (C12 is the MSX key ] while
+                  the keys are positional), bits 9..0 = number of compose entries
   32..159   slot of the PS/2 set-2 code 00h..7Fh (ps2_key[6:0], used when ps2_key[8:7] = 0):
               FFFFh = not a character key, bit 6 = keypad slot (bits 3..0), else key slot (bits 5..0).
               Code 7Fh stands for the keypad slash (E0 4A).
@@ -165,10 +166,11 @@ def build_pc(pc):
         comp.sort()
         assert len(comp) < 0x400 and len({k for k, r in comp}) == len(comp)
         rom[DIR + 2 * n] = len(rom)
-        rom[DIR + 2 * n + 1] = (0x8000 if altgr else 0) | len(comp)
+        jis = '051' in L['keys']                         # the key ro (B11) only exists on a JIS keyboard
+        rom[DIR + 2 * n + 1] = (0x8000 if altgr else 0) | (0x4000 if jis else 0) | len(comp)
         rom += block + [w for e in comp for w in e]
         info.append({'number': n, 'osd_value': n + 1, 'id': lid, 'name': L['name'], 'altgr': altgr,
-                     'dead_keys': sorted(dead, key=dead.get), 'compose': len(comp), 'address': rom[DIR + 2 * n]})
+                     'jis': jis, 'dead_keys': sorted(dead, key=dead.get), 'compose': len(comp), 'address': rom[DIR + 2 * n]})
     return rom, info
 
 

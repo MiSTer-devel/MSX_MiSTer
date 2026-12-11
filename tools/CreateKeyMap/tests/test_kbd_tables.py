@@ -1,4 +1,5 @@
 # Tests of core/kbd_tables.py. Run: python -m unittest discover -s tests
+import json
 import os
 import sys
 import unittest
@@ -27,6 +28,15 @@ class MachinePosmapTest(unittest.TestCase):
         # ro -> _ (ro), yen -> yen, katakana/hiragana -> CODE (kana)
         self.assertEqual((self.posmap[0x51], self.posmap[0x6A], self.posmap[0x13]), (0x25, 0x14, 0x64))
         self.assertEqual((self.posmap[0x64], self.posmap[0x67]), (0xFF, 0xFF))
+
+
+class PcLayoutTest(unittest.TestCase):
+    def test_jis_flag(self):
+        # directory bit 14: only the Japanese (106/109) layout is a JIS keyboard
+        pc = json.load(open(os.path.join(HERE, '..', 'pc', 'pc_layouts.json'), encoding='utf-8'))
+        rom, info = kbd_tables.build_pc(pc)
+        jis = {L['id']: bool(rom[kbd_tables.DIR + 2 * L['number'] + 1] & 0x4000) for L in info}
+        self.assertEqual([k for k, v in jis.items() if v], ['jp'])
 
 
 if __name__ == '__main__':

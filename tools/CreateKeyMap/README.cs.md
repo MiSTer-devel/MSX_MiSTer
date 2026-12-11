@@ -87,6 +87,9 @@ sloupec 5), ¥ (`0x6a`) MSX ¥ (řádek 1, sloupec 4), カタカナ/ひらがな
 s klávesami YES / NO (`has_yesno_keys`, jako openMSX: Panasonic FS-A1WX, FS-A1WSX, FS-A1ST,
 FS-A1GT, Aucnet NIA-2001) mají ve svém `<kbd_layout>` navíc 変換 (`0x64`) = YES a 無変換 (`0x67`)
 = NO (řádek 11, sloupce 1 a 3); doplní je `kbd_tables.py --xml`.
+Klávesa ] (む) klávesnice JIS, C12, posílá `0x5d` jako `\` u ANSI / ISO, a tu tabulka posílá na ¥
+(řádek 1, sloupec 4). Rozložení PC označené JIS (bit 14 adresáře, rozložení Japanese) způsobí, že
+jádro pro ni použije MSX ] (řádek 2, sloupec 1), kdykoli klávesa jde pozičně.
 
 ## Přidání nového rozložení klávesnice
 
@@ -123,7 +126,7 @@ klávesnici tedy na každém stroji napíše `2`, AltGr+V napíše `@` a mrtvá 
 písmeno s diakritikou, pokud ho stroj má. Klávesy, které nejsou znaky (kurzory, funkční klávesy,
 Enter, Ctrl, Caps Lock, ...), zůstávají poziční. Levý Alt je GRAPH a F10 je CODE v obou režimech;
 dokud se některý z nich drží, jsou znakové klávesy poziční, takže grafické a národní znaky stroje
-zůstávají dosažitelné. Pravý Alt je AltGr u rozložení, která ho mají, u ostatních GRAPH. Stroj bez
+zůstávají dosažitelné. Stejně tak, dokud je zapnutá kana (LED KANA stroje): kana se píše pozičně. Pravý Alt je AltGr u rozložení, která ho mají, u ostatních GRAPH. Stroj bez
 tabulky stroje (C-BIOS, 1chipMSX) zůstává poziční.
 
 ### Složky

@@ -475,6 +475,7 @@ package MSX;
         logic           osd_pause;      // OSD open and "Pause when OSD open" on
         logic     [2:0] rensha_speed;   // Ren-Sha Turbo: 0 off, 1-7 autofire speed
         logic     [3:0] kbd_layout;     // keyboard: 0 positional, else PC layout number + 1
+        logic     [1:0] kana_layout;    // OSD Kana layout: 0 machine, 1 JIS, 2 50on
         volume_t        volume;         // OSD Audio page
     } user_config_t;    
     
