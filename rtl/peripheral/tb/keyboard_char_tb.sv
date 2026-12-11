@@ -13,6 +13,8 @@
 module keyboard_char_tb;
 
 localparam int T_MOD = 40, T_HOLD = 300;
+localparam logic [8:0] jis_code[3] = '{9'h051, 9'h06A, 9'h013};
+localparam logic [7:0] jis_pos[3]  = '{8'h25, 8'h14, 8'h64};
 
 logic clk = 0;
 always #50 clk = ~clk;
@@ -267,6 +269,13 @@ task automatic directed();
         if (cur !== ~(key_bit(postab[a_code]) | key_bit(8'h60))) fail($sformatf("positional mode: %h", ~cur));
         ev(a_code, 0); ev(9'h012, 0); idle(SETTLE);
         if (cur !== '1) fail("positional mode: matrix not free");
+        // JIS keys of a Japanese PC keyboard: ro -> _ (ro), yen -> yen, katakana/hiragana -> CODE (kana)
+        foreach (jis_code[i]) begin
+            ev(jis_code[i], 1); idle(SETTLE);
+            if (cur !== ~key_bit(jis_pos[i])) fail($sformatf("JIS key %h: %h", jis_code[i], ~cur));
+            ev(jis_code[i], 0); idle(SETTLE);
+            if (cur !== '1) fail($sformatf("JIS key %h: matrix not free", jis_code[i]));
+        end
         @(negedge clk); #30; layout = lay; idle(SETTLE);
     end
 

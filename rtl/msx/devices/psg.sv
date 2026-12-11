@@ -77,7 +77,12 @@ module dev_psg (
                    (io_device[1].param[0] ? psg_ioB[1]  : '1) &
                    (io_device[2].param[0] ? psg_ioB[2]  : '1); 
 
-    assign ioA   = {tape_in, 1'b0, (ioB[6] ? joyB : joyA) | {1'b0, rensha, 4'd0}};
+    // kana layout jumper (openMSX keyboardlayout): machine PSG param bit 2 = JIS, read as bit 6
+    wire kana_jis = (io_device[0].enable && io_device[0].param[0] && io_device[0].param[2]) ||
+                    (io_device[1].enable && io_device[1].param[0] && io_device[1].param[2]) ||
+                    (io_device[2].enable && io_device[2].param[0] && io_device[2].param[2]);
+
+    assign ioA   = {tape_in, kana_jis, (ioB[6] ? joyB : joyA) | {1'b0, rensha, 4'd0}};
     assign kana_led = ~ioB[7];
 
     assign io_en = cpu_bus.iorq && ~cpu_bus.m1;

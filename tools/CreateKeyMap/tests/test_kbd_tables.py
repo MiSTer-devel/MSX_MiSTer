@@ -1,0 +1,33 @@
+# Tests of core/kbd_tables.py. Run: python -m unittest discover -s tests
+import os
+import sys
+import unittest
+
+sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..', 'core'))
+import kbd_tables  # noqa: E402
+
+HERE = os.path.dirname(__file__)
+
+
+class MachinePosmapTest(unittest.TestCase):
+    def setUp(self):
+        self.posmap = open(os.path.join(HERE, '..', 'key_map_eu.bin'), 'rb').read()
+
+    def test_yesno_keys(self):
+        # henkan -> YES (row 11 bit 1), muhenkan -> NO (row 11 bit 3), as openMSX
+        t = kbd_tables.machine_posmap(self.posmap, {'has_yesno_keys': True})
+        self.assertEqual((t[0x64], t[0x67]), (0xB1, 0xB3))
+        self.assertEqual([i for i in range(512) if t[i] != self.posmap[i]], [0x64, 0x67])
+
+    def test_no_yesno_keys(self):
+        self.assertEqual(kbd_tables.machine_posmap(self.posmap, {'has_yesno_keys': False}), self.posmap)
+        self.assertEqual(kbd_tables.machine_posmap(self.posmap, None), self.posmap)
+
+    def test_jis_keys(self):
+        # ro -> _ (ro), yen -> yen, katakana/hiragana -> CODE (kana)
+        self.assertEqual((self.posmap[0x51], self.posmap[0x6A], self.posmap[0x13]), (0x25, 0x14, 0x64))
+        self.assertEqual((self.posmap[0x64], self.posmap[0x67]), (0xFF, 0xFF))
+
+
+if __name__ == '__main__':
+    unittest.main()

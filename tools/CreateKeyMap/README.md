@@ -82,6 +82,12 @@ The `.bin` files are therefore **not copied to the SD card**. All machine XMLs e
 (`rtl/peripheral/kbd.mif`, written by `core/kbd_tables.py`). After you change a table you must
 update `<kbd_layout>` and rebuild the packs.
 
+The keys of a Japanese PC keyboard are in `key_map_eu.bin` too: ろ (`0x51`) is the MSX ろ / _
+(row 2, column 5), ¥ (`0x6a`) the MSX ¥ (row 1, column 4), カタカナ/ひらがな (`0x13`) is CODE (かな).
+Machines with the YES / NO keys (`has_yesno_keys`, as openMSX: Panasonic FS-A1WX, FS-A1WSX,
+FS-A1ST, FS-A1GT, Aucnet NIA-2001) get in their `<kbd_layout>` also 変換 (`0x64`) = YES and
+無変換 (`0x67`) = NO (row 11, columns 1 and 3); `kbd_tables.py --xml` adds them.
+
 ## Adding a new keyboard layout
 
 1. Copy `map/eu.json` to `map/<name>.json`.
@@ -147,11 +153,11 @@ python core/kbd_tables.py --xml ../CreateMSXpack/Computer
 Only the last step is needed after a change of the positional table or of a machine XML; the first
 three only when machines or PC layouts are added. `kbd_tables.py` reads its tables back through the
 same lookups the core makes and checks every machine entry against the keys measured in the BIOS;
-it stops on a difference.
+it stops on a difference. Unit tests: `python -m unittest discover -s tests`.
 
 | Option of `kbd_tables.py` | Meaning |
 |---|---|
-| `--xml DIR` | write `<kbd_layout>` (from `key_map_eu.bin`) and `<kbd_chars>` into every machine XML under `DIR`; the machine is found by the file name |
+| `--xml DIR` | write `<kbd_layout>` (from `key_map_eu.bin`, YES / NO added where the machine has them) and `<kbd_chars>` into every machine XML under `DIR`; the machine is found by the file name |
 | `--report` | print how many characters of every layout each group of machines can type |
 | `--tb DIR` | memory images and expected results for `rtl/peripheral/tb/keyboard_char_tb.sv` |
 | `--out DIR`, `--mif FILE`, `--posmif FILE` | where the binary tables and the two `.mif` files go |

@@ -73,5 +73,10 @@
     "LEFT": "0x16b",
     "UP": "0x175",
     "DOWN": "0x172",
-    "RIGHT": "0x174"
+    "RIGHT": "0x174",
+    "JIS_RO": "0x51",
+    "JIS_YEN": "0x6a",
+    "JIS_KANA": "0x13",
+    "JIS_HENKAN": "0x64",
+    "JIS_MUHENKAN": "0x67"
 }

@@ -82,6 +82,12 @@ stejná tabulka je obsahem RAM klávesnice po zapnutí (`rtl/peripheral/kbd.mif`
 `core/kbd_tables.py`). Po změně tabulky musíš aktualizovat `<kbd_layout>` a znovu postavit
 balíčky.
 
+Klávesy japonské klávesnice PC jsou také v `key_map_eu.bin`: ろ (`0x51`) je MSX ろ / _ (řádek 2,
+sloupec 5), ¥ (`0x6a`) MSX ¥ (řádek 1, sloupec 4), カタカナ/ひらがな (`0x13`) je CODE (かな). Stroje
+s klávesami YES / NO (`has_yesno_keys`, jako openMSX: Panasonic FS-A1WX, FS-A1WSX, FS-A1ST,
+FS-A1GT, Aucnet NIA-2001) mají ve svém `<kbd_layout>` navíc 変換 (`0x64`) = YES a 無変換 (`0x67`)
+= NO (řádek 11, sloupce 1 a 3); doplní je `kbd_tables.py --xml`.
+
 ## Přidání nového rozložení klávesnice
 
 1. Zkopíruj `map/eu.json` do `map/<name>.json`.
@@ -144,11 +150,11 @@ python core/kbd_tables.py --xml ../CreateMSXpack/Computer
 
 Po změně poziční tabulky nebo XML stroje stačí poslední krok; první tři jsou potřeba jen při
 přidání strojů nebo rozložení PC. `kbd_tables.py` své tabulky čte zpět stejnými vyhledáními, jaká
-dělá jádro, a každý záznam stroje kontroluje proti klávesám změřeným v BIOSu; při rozdílu skončí.
+dělá jádro, a každý záznam stroje kontroluje proti klávesám změřeným v BIOSu; při rozdílu skončí. Testy: `python -m unittest discover -s tests`.
 
 | Volba `kbd_tables.py` | Význam |
 |---|---|
-| `--xml DIR` | zapíše `<kbd_layout>` (z `key_map_eu.bin`) a `<kbd_chars>` do každého XML stroje pod `DIR`; stroj se hledá podle jména souboru |
+| `--xml DIR` | zapíše `<kbd_layout>` (z `key_map_eu.bin`, u strojů s YES / NO i s nimi) a `<kbd_chars>` do každého XML stroje pod `DIR`; stroj se hledá podle jména souboru |
 | `--report` | vypíše, kolik znaků každého rozložení která skupina strojů napíše |
 | `--tb DIR` | obsahy pamětí a očekávané výsledky pro `rtl/peripheral/tb/keyboard_char_tb.sv` |
 | `--out DIR`, `--mif FILE`, `--posmif FILE` | kam se zapíšou binární tabulky a oba soubory `.mif` |

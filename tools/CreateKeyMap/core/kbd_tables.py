@@ -335,9 +335,21 @@ def write_pos_mif(path, table):
         f.write('END;\n')
 
 
+YESNO_KEYS = {0x64: 0xB1, 0x67: 0xB3}      # henkan -> YES, muhenkan -> NO (row 11, as openMSX)
+
+
+def machine_posmap(posmap, machine):
+    """Positional table of one machine: row 11 only where the machine has the YES/NO keys."""
+    if not machine or not machine['has_yesno_keys']:
+        return posmap
+    t = bytearray(posmap)
+    for code, pos in YESNO_KEYS.items():
+        t[code] = pos
+    return bytes(t)
+
+
 def update_xml(path, posmap, images, machines):
     """<kbd_layout> and <kbd_chars> of every machine XML under path; the file name is the machine."""
-    layout = base64.b64encode(posmap).decode()
     changed, without = 0, []
     for root, dirs, files in os.walk(path):
         for fn in sorted(f for f in files if f.endswith('.xml')):
@@ -349,6 +361,7 @@ def update_xml(path, posmap, images, machines):
             if not m:
                 print(f'  {fn}: no <kbd_layout>, left as it is')
                 continue
+            layout = base64.b64encode(machine_posmap(posmap, machines.get(fn[:-4]))).decode()
             new = f'{m.group(1)}<kbd_layout>{layout}</kbd_layout>{nl}'
             if fn[:-4] in machines:
                 table = base64.b64encode(words(images[machines[fn[:-4]]['image']])).decode()
