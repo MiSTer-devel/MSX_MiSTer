@@ -20,7 +20,7 @@ logic [5:0] joy[2];
 logic [24:0] ps2_mouse = '0;
 
 dev_psg dut (.cpu_bus(cpu_bus), .clock_bus(clock_bus), .io_device(io_device), .sound(sound),
-             .joy(joy), .joy_swap(1'b0), .ps2_mouse(ps2_mouse), .mouse_mode(2'd1),
+             .joy(joy), .joy_swap(1'b0), .kana_layout(2'd0), .ps2_mouse(ps2_mouse), .mouse_mode(2'd1),
              .tape_in(1'b0), .rensha(1'b0), .psg_echo(1'b0), .kana_led(kana_led), .data(data));
 
 logic [15:0] addr = '0;

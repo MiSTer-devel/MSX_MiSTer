@@ -266,6 +266,7 @@
    "compose": 0,
    "dead_keys": [],
    "id": "us",
+   "jis": false,
    "name": "US",
    "number": 0,
    "osd_value": 1
@@ -276,6 +277,7 @@
    "compose": 0,
    "dead_keys": [],
    "id": "uk",
+   "jis": false,
    "name": "United Kingdom",
    "number": 1,
    "osd_value": 2
@@ -290,6 +292,7 @@
     "\u00b4"
    ],
    "id": "de",
+   "jis": false,
    "name": "German",
    "number": 2,
    "osd_value": 3
@@ -305,6 +308,7 @@
     "\u00a8"
    ],
    "id": "fr",
+   "jis": false,
    "name": "French",
    "number": 3,
    "osd_value": 4
@@ -321,6 +325,7 @@
     "\u00b4"
    ],
    "id": "es",
+   "jis": false,
    "name": "Spanish",
    "number": 4,
    "osd_value": 5
@@ -343,6 +348,7 @@
     "\u02dd"
    ],
    "id": "cz",
+   "jis": false,
    "name": "Czech (QWERTZ)",
    "number": 5,
    "osd_value": 6
@@ -360,6 +366,7 @@
     "\u02dd"
    ],
    "id": "cz_qwerty",
+   "jis": false,
    "name": "Czech (QWERTY)",
    "number": 6,
    "osd_value": 7
@@ -370,6 +377,7 @@
    "compose": 0,
    "dead_keys": [],
    "id": "jp",
+   "jis": true,
    "name": "Japanese (106/109)",
    "number": 7,
    "osd_value": 8

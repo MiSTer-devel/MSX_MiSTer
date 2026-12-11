@@ -16,7 +16,7 @@ wire              pause;
 MSX::kb_memory_t  upload = '{default: '0};
 
 keyboard dut (.clk(clk), .reset(reset), .ps2_key(ps2_key), .layout(4'd0), .kb_row(kb_row), .kb_data(kb_data),
-              .upload_memory(upload), .pause(pause));
+              .upload_memory(upload), .pause(pause), .kana(1'b0));
 
 int errors = 0;
 task automatic expect1(input string what, input logic got, input logic exp);

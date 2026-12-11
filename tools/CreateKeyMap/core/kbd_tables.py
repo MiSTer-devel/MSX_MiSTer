@@ -22,7 +22,8 @@ Everything is a 16-bit word, little endian in the .bin files.
 PC layout ROM
   0..31     directory, two words per layout number 0..15:
               +0  address of the layout block, 0 = no such layout
-              +1  bit 15 = the layout uses AltGr, bits 9..0 = number of compose entries
+              +1  bit 15 = the layout uses AltGr, bit 14 = JIS keyboard (C12 is the MSX key ] while
+                  the keys are positional), bits 9..0 = number of compose entries
   32..159   slot of the PS/2 set-2 code 00h..7Fh (ps2_key[6:0], used when ps2_key[8:7] = 0):
               FFFFh = not a character key, bit 6 = keypad slot (bits 3..0), else key slot (bits 5..0).
               Code 7Fh stands for the keypad slash (E0 4A).
@@ -165,10 +166,11 @@ def build_pc(pc):
         comp.sort()
         assert len(comp) < 0x400 and len({k for k, r in comp}) == len(comp)
         rom[DIR + 2 * n] = len(rom)
-        rom[DIR + 2 * n + 1] = (0x8000 if altgr else 0) | len(comp)
+        jis = '051' in L['keys']                         # the key ro (B11) only exists on a JIS keyboard
+        rom[DIR + 2 * n + 1] = (0x8000 if altgr else 0) | (0x4000 if jis else 0) | len(comp)
         rom += block + [w for e in comp for w in e]
         info.append({'number': n, 'osd_value': n + 1, 'id': lid, 'name': L['name'], 'altgr': altgr,
-                     'dead_keys': sorted(dead, key=dead.get), 'compose': len(comp), 'address': rom[DIR + 2 * n]})
+                     'jis': jis, 'dead_keys': sorted(dead, key=dead.get), 'compose': len(comp), 'address': rom[DIR + 2 * n]})
     return rom, info
 
 
@@ -335,9 +337,21 @@ def write_pos_mif(path, table):
         f.write('END;\n')
 
 
+YESNO_KEYS = {0x64: 0xB1, 0x67: 0xB3}      # henkan -> YES, muhenkan -> NO (row 11, as openMSX)
+
+
+def machine_posmap(posmap, machine):
+    """Positional table of one machine: row 11 only where the machine has the YES/NO keys."""
+    if not machine or not machine['has_yesno_keys']:
+        return posmap
+    t = bytearray(posmap)
+    for code, pos in YESNO_KEYS.items():
+        t[code] = pos
+    return bytes(t)
+
+
 def update_xml(path, posmap, images, machines):
     """<kbd_layout> and <kbd_chars> of every machine XML under path; the file name is the machine."""
-    layout = base64.b64encode(posmap).decode()
     changed, without = 0, []
     for root, dirs, files in os.walk(path):
         for fn in sorted(f for f in files if f.endswith('.xml')):
@@ -349,6 +363,7 @@ def update_xml(path, posmap, images, machines):
             if not m:
                 print(f'  {fn}: no <kbd_layout>, left as it is')
                 continue
+            layout = base64.b64encode(machine_posmap(posmap, machines.get(fn[:-4]))).decode()
             new = f'{m.group(1)}<kbd_layout>{layout}</kbd_layout>{nl}'
             if fn[:-4] in machines:
                 table = base64.b64encode(words(images[machines[fn[:-4]]['image']])).decode()

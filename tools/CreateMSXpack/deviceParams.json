@@ -121,6 +121,14 @@
             "max": null,
             "default": 0,
             "value_offset": 1
+        },
+        "keyboardlayout": {
+            "param_type": "enum",
+            "enums": ["50on", "JIS"],
+            "min": null,
+            "max": null,
+            "default": 0,
+            "value_offset": 2
         }
     },
     "PPI": {

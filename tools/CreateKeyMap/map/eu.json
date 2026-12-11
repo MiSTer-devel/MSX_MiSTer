@@ -121,6 +121,9 @@
         "NUM_-": "0xa5",
         "NUM_OPT1": "0x90",
         "NUM_OPT2": "0x91",
-        "NUM_OPT3": "0x92"
+        "NUM_OPT3": "0x92",
+        "JIS_RO": "0x25",
+        "JIS_YEN": "0x14",
+        "JIS_KANA": "0x64"
     }
 }

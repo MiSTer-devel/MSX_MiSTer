@@ -21,7 +21,7 @@ logic  [1:0] mouse_mode = 2'd0;
 logic        joy_swap = 1'b0;
 
 dev_psg dut (.cpu_bus(cpu_bus), .clock_bus(clock_bus), .io_device(io_device), .sound(sound),
-             .joy(joy), .joy_swap(joy_swap), .ps2_mouse(ps2_mouse), .mouse_mode(mouse_mode),
+             .joy(joy), .joy_swap(joy_swap), .kana_layout(2'd0), .ps2_mouse(ps2_mouse), .mouse_mode(mouse_mode),
              .tape_in(1'b0), .rensha(1'b0), .data(data));
 
 logic [15:0] addr = '0;

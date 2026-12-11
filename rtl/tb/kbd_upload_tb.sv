@@ -95,10 +95,10 @@ assign mem.q           = 8'hFF;
 wire [7:0] kb_data;
 `ifdef OLD_CORE
 keyboard kb (.clk(clk), .reset(1'b0), .ps2_key(11'd0), .kb_row(4'd0), .kb_data(kb_data),
-             .upload_memory(kb_upload_memory), .pause());
+             .upload_memory(kb_upload_memory), .pause(), .kana(1'b0));
 `else
 keyboard kb (.clk(clk), .reset(1'b0), .ps2_key(11'd0), .layout(4'd0), .kb_row(4'd0), .kb_data(kb_data),
-             .upload_memory(kb_upload_memory), .pause());
+             .upload_memory(kb_upload_memory), .pause(), .kana(1'b0));
 `endif
 
 int idle = 0;

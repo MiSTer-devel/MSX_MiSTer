@@ -339,6 +339,22 @@ class CreateCompTest(unittest.TestCase):
             recs = [pack[i:i + 8] for i in range(8, len(pack), 8)]
             self.assertTrue(bytes([1, 11, 0xA0, 0xF8, param, 0, 0, 0]) in recs, name)
 
+    def test_psg_keyboard_layout(self):
+        """keyboardlayout (as openMSX): missing or "50on" keeps param bit 2 = 0, the core
+        default; "JIS" sets it (register 14 bit 6)."""
+        self.add_roms(CBIOS_ROMS)
+        cases = {'Kbd50on': (' keyboardlayout="50on"', 0x01), 'KbdJis': (' keyboardlayout="JIS"', 0x05),
+                 'KbdJisAy': (' ignorePortDirections="false" keyboardlayout="JIS"', 0x07)}
+        for name, (attr, _) in cases.items():
+            psg = f'  <device mask="0xF8" port="0xA0" system="true"{attr}>PSG</device>\n  <primary'
+            self.add_xml(name, VRAM_XML.replace('  <primary', psg, 1) % ('V9938', ''))
+        self.run_tool()
+        for name, (_, param) in cases.items():
+            with open(self.pack(name), 'rb') as f:
+                pack = f.read()
+            recs = [pack[i:i + 8] for i in range(8, len(pack), 8)]
+            self.assertTrue(bytes([1, 11, 0xA0, 0xF8, param, 0, 0, 0]) in recs, name)
+
     def test_shared_sram(self):
         self.add_roms(CBIOS_ROMS)
         self.add_xml('Shared', SHARED_SRAM_XML)
