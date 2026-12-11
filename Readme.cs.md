@@ -126,7 +126,8 @@ Se SDRAM stačí modul 32 MB. Největší stroj (1chipMSX) potřebuje asi 8 MB, 
 
 - **かな:** F10 (CODE) je klávesa かな japonských strojů, stejně jako klávesa カタカナ/ひらがな japonské klávesnice PC. Stisk kanu zapne nebo vypne; ukazuje to LED KANA (Video → Status LEDs). Dokud je kana zapnutá, jsou všechny klávesy poziční, i když je v Keyboard vybrané rozložení PC: kana je na klávese PC v místě své klávesy MSX.
 - **Rozložení kany:** každý japonský stroj má rozložení kany své skutečné klávesnice, JIS (pořadí jako na japonské klávesnici PC) nebo 50音 (pořadí あいうえお), stejně jako v openMSX. BIOS ho čte z propojky klávesnice stroje; nastavuje ho definice stroje (`keyboardlayout` u PSG). Volba OSD **Kana layout** ho přebije: JIS na stroji s 50音 dá každou kanu tam, kde je natištěná na japonské klávesnici PC, takže není potřeba papírový plánek klávesnice stroje.
-- **Japonská klávesnice PC (106/109):** nastavte Keyboard na Japanese. ろ je klávesa MSX ろ / _, ¥ je MSX ¥, ] (む) je MSX ] (む), カタカナ/ひらがな je かな. Na strojích s klávesami YES / NO (Panasonic FS-A1WX, FS-A1WSX, turbo R a Aucnet NIA-2001) je 無変換 取消 (NO) a 変換 実行 (YES).
+- **Japonská klávesnice PC (106/109):** nastavte Keyboard na Japanese. ろ je klávesa MSX ろ / _, ¥ je MSX ¥, ] (む) je MSX ] (む), カタカナ/ひらがな je かな.
+- **YES / NO** (実行 / 取消, jen na Panasonic FS-A1WX, FS-A1WSX, turbo R a Aucnet NIA-2001): YES je 変換, pravá klávesa Win nebo klávesa Menu; NO je 無変換 nebo levá klávesa Win (klávesy Win jako v openMSX).
 - **Na jiných klávesnicích PC** (režim Positional) je ¥ klávesa `\` a ろ / _ je F9 (na mezinárodních strojích je F9 jejich mrtvá klávesa).
 
 ### Chybová hlášení OSD

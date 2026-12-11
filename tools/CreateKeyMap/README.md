@@ -85,8 +85,9 @@ update `<kbd_layout>` and rebuild the packs.
 The keys of a Japanese PC keyboard are in `key_map_eu.bin` too: ろ (`0x51`) is the MSX ろ / _
 (row 2, column 5), ¥ (`0x6a`) the MSX ¥ (row 1, column 4), カタカナ/ひらがな (`0x13`) is CODE (かな).
 Machines with the YES / NO keys (`has_yesno_keys`, as openMSX: Panasonic FS-A1WX, FS-A1WSX,
-FS-A1ST, FS-A1GT, Aucnet NIA-2001) get in their `<kbd_layout>` also 変換 (`0x64`) = YES and
-無変換 (`0x67`) = NO (row 11, columns 1 and 3); `kbd_tables.py --xml` adds them.
+FS-A1ST, FS-A1GT, Aucnet NIA-2001) get in their `<kbd_layout>` also YES = 変換 (`0x64`), right
+Win (`0x127`), Menu (`0x12f`) and NO = 無変換 (`0x67`), left Win (`0x11f`) (row 11, columns 1 and
+3; the Win keys as openMSX); `kbd_tables.py --xml` adds them.
 The key ] (む) of a JIS keyboard, C12, sends `0x5d` like `\` of ANSI / ISO, which the table maps
 to ¥ (row 1, column 4). A PC layout marked JIS (directory bit 14, the Japanese layout) makes the
 core use the MSX ] (row 2, column 1) for it whenever the key goes positional.

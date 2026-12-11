@@ -337,7 +337,8 @@ def write_pos_mif(path, table):
         f.write('END;\n')
 
 
-YESNO_KEYS = {0x64: 0xB1, 0x67: 0xB3}      # henkan -> YES, muhenkan -> NO (row 11, as openMSX)
+# row 11: henkan, right Win, Menu -> YES; muhenkan, left Win -> NO (the Win keys as openMSX)
+YESNO_KEYS = {0x64: 0xB1, 0x127: 0xB1, 0x12F: 0xB1, 0x67: 0xB3, 0x11F: 0xB3}
 
 
 def machine_posmap(posmap, machine):

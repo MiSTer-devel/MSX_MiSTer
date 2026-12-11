@@ -126,7 +126,8 @@ With SDRAM, a 32 MB module is enough. The largest machine (1chipMSX) needs about
 
 - **かな:** F10 (CODE) is the かな key of the Japanese machines, and so is the カタカナ/ひらがな key of a Japanese PC keyboard. A press switches the kana on or off; the KANA LED shows it (Video → Status LEDs). While the kana are on, every key is positional, also with a PC layout chosen in Keyboard: a kana is on the PC key at the place of its MSX key.
 - **Kana layout:** every Japanese machine has the kana layout of its real keyboard, JIS (the order of a Japanese PC keyboard) or 50音 (あいうえお order), as in openMSX. The BIOS reads it from the keyboard jumper of the machine; the machine definition sets it (`keyboardlayout` of the PSG). OSD **Kana layout** overrides it: JIS on a 50音 machine puts every kana where a Japanese PC keyboard has it printed, so the paper layout of the machine is not needed.
-- **Japanese PC keyboard (106/109):** set Keyboard to Japanese. ろ is the MSX key ろ / _, ¥ is the MSX ¥, ] (む) is the MSX ] (む), カタカナ/ひらがな is かな. On the machines with the YES / NO keys (Panasonic FS-A1WX, FS-A1WSX, the turbo R and the Aucnet NIA-2001) 無変換 is 取消 (NO) and 変換 is 実行 (YES).
+- **Japanese PC keyboard (106/109):** set Keyboard to Japanese. ろ is the MSX key ろ / _, ¥ is the MSX ¥, ] (む) is the MSX ] (む), カタカナ/ひらがな is かな.
+- **YES / NO** (実行 / 取消, only on the Panasonic FS-A1WX, FS-A1WSX, the turbo R and the Aucnet NIA-2001): YES is 変換, the right Win key or the Menu key; NO is 無変換 or the left Win key (the Win keys as in openMSX).
 - **On other PC keyboards** (Positional mode) ¥ is the key `\` and ろ / _ is F9 (on the international machines F9 is their dead key).
 
 ### OSD error messages
