@@ -98,6 +98,26 @@ class CreateDevNamesTest(unittest.TestCase):
 
 
 
+    def test_short_rom_slice_preserves_next_rom_offset(self):
+        os.chdir(self.tmp)
+        prefix = b'm' * (16384 + 7)
+        next_rom = b's' * 16384
+        for filename, data in [('flash.rom', prefix), ('next.rom', next_rom)]:
+            with open(filename, 'wb') as file:
+                file.write(data)
+        config = {
+            'FLASH': [{'SHA1': 'flash', 'file_size': 3 * 16384, 'file_skip_bytes': 0}],
+            'NEXT': [{'SHA1': 'next', 'file_size': 0, 'file_skip_bytes': 0}],
+        }
+        roms = self.createDev.prepare_roms(config, {'flash': 'flash.rom', 'next': 'next.rom'})
+        next_offset = roms['0#0#next']['start']
+        with open('ROM.bin', 'rb') as file:
+            packed = file.read()
+        self.assertEqual(next_offset, 3 * 16384)
+        self.assertEqual(packed[:next_offset], prefix.ljust(next_offset, b'\xff'))
+        self.assertEqual(packed[next_offset:], next_rom)
+
+
 class CreateDevBlockTest(unittest.TestCase):
     """A <block> may carry several <device> elements (KUC: SCC and DAC, Yamanooto: SCC and PSG)."""
     def setUp(self):

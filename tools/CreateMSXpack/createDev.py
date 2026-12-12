@@ -194,8 +194,8 @@ def prepare_roms(config: dict, files_with_sha1: dict) -> dict:
                                 data = source_file.read(file_size)
 
                                 rom_file.write(data)
-                                current_size = len(data)
-                                padding_needed = ((current_size + 16383) // 16384) * 16384 - current_size
+                                # Keep the next ROM at the offset reserved in the ROM table.
+                                padding_needed = file_blocks * 16384 - len(data)
                                 if padding_needed > 0:
                                     rom_file.write(b'\xff' * padding_needed)
 
