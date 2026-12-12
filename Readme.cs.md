@@ -38,7 +38,7 @@ Jádro potřebuje **alespoň balíček stroje** (ROM PACK). Zbytek závisí na t
 
 | Soubor | Potřeba? | Poznámky |
 |---|---|---|
-| Balíček stroje `<model>.msx` | **Ano** | Bez něj nic neběží. Vytvoří ho update_msx_packs z ROM stroje (`createComp.py`). Stroje C-BIOS (MSX, MSX2, MSX2+) a 1chipMSX lze vytvořit bez komerčních ROM, jejich ROM jsou součástí repozitáře. |
+| Balíček stroje `<model>.msx` | **Ano** | Bez něj nic neběží. Vytvoří ho update_msx_packs z ROM stroje (`createComp.py`). Stroje C-BIOS (MSX, MSX2, MSX2+) a 1chipMSX lze vytvořit bez komerčních ROM, jejich ROM jsou součástí repozitáře; hotové balíčky jsou v `tools/CreateMSXpack/MSX/C-BIOS/`. |
 | FW balíček `CART_FW_EN.msx` nebo `CART_FW_JP.msx` | Pro **jakoukoli cartridge** | Potřeba pro každý typ cartridge, **včetně obyčejné ROM**. Obsahuje ROM cartridge (BIOS FM-PAC, `GM2.ROM`, `VY0010.ROM`, `mfrsd.ROM`, `yrw801.rom`, ...). Vytvoří ho update_msx_packs (`createDev.py`). Balíčky EN a JP se liší jen ROM FM-PAC. Cartridge, jejíž ROM v balíčku chybí, se do něj nezahrne. |
 | Databáze mapperů `vampier.db` | Volitelná | Potřeba pro ROM větší než 64 KB a pro ROM se speciálním mapperem. ROM do 64 KB běží bez ní jako obyčejná ROM. Vytvoří ji update_msx_packs z aktuální databáze ROM; hotový soubor: `tools/CreateCRC/vampier.db`. |
 | Obrazy ROM `.ROM`, disků `.DSK`, pásek `.CAS` | Volitelné | `.DSK` musí být surový obraz 720K, 640K, 360K nebo 320K. |

@@ -38,7 +38,7 @@ The core needs **at least a machine pack** (ROM PACK). Everything else depends o
 
 | File | Needed? | Notes |
 |---|---|---|
-| Machine pack `<model>.msx` | **Yes** | Nothing runs without it. Built from the machine ROMs by update_msx_packs (`createComp.py`). The C-BIOS machines (MSX, MSX2, MSX2+) and the 1chipMSX can be built without commercial ROMs, their ROMs are part of the repository. |
+| Machine pack `<model>.msx` | **Yes** | Nothing runs without it. Built from the machine ROMs by update_msx_packs (`createComp.py`). The C-BIOS machines (MSX, MSX2, MSX2+) and the 1chipMSX can be built without commercial ROMs, their ROMs are part of the repository; ready-made packs are in `tools/CreateMSXpack/MSX/C-BIOS/`. |
 | FW pack `CART_FW_EN.msx` or `CART_FW_JP.msx` | For **any cartridge** | Needed for every cartridge type, **including a plain ROM**. It holds the ROMs of the cartridges (FM-PAC BIOS, `GM2.ROM`, `VY0010.ROM`, `mfrsd.ROM`, `yrw801.rom`, ...). Built by update_msx_packs (`createDev.py`). The EN and JP packs differ only in the FM-PAC ROM. A cartridge whose ROM is missing in the pack is left out of it. |
 | Mapper database `vampier.db` | Optional | Needed for ROMs larger than 64 KB and for ROMs on a special mapper. A ROM up to 64 KB runs as plain ROM without it. Built by update_msx_packs from the current ROM database; ready-made file: `tools/CreateCRC/vampier.db`. |
 | ROM images `.ROM`, disk images `.DSK`, tape images `.CAS` | Optional | `.DSK` must be a raw image of 720K, 640K, 360K or 320K. |

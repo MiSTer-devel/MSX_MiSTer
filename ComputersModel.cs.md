@@ -16,7 +16,7 @@ Jádro není svázáno s jedním počítačem: každý stroj níže je definice 
 
 166 z nich vzniklo v listopadu a prosinci 2026 převodem popisů strojů z openMSX (`share/machines`).
 
-**Obrazy ROM nejsou součástí.** ROM si dodáte sami a balíčky si sestavíte nástrojem [CreateMSXpack](tools/CreateMSXpack/README.cs.md) (viz též [Nástroje](tools/README.cs.md)). Bez vlastních ROM lze sestavit jen stroje C-BIOS a 1chipMSX. **1chipMSX** navíc potřebuje `OCM-BIOS.DAT` jako první soubor v obrazu SD karty (VHD) s FAT16.
+**Obrazy ROM nejsou součástí.** ROM si dodáte sami a balíčky si sestavíte nástrojem [CreateMSXpack](tools/CreateMSXpack/README.cs.md) (viz též [Nástroje](tools/README.cs.md)). Bez vlastních ROM lze sestavit jen stroje C-BIOS a 1chipMSX; balíčky C-BIOS jsou hotové v `tools/CreateMSXpack/MSX/C-BIOS/`. **1chipMSX** navíc potřebuje `OCM-BIOS.DAT` jako první soubor v obrazu SD karty (VHD) s FAT16.
 
 Poznámky k tabulkám:
 - Modely jsou odkazovány na [msx.org](https://www.msx.org/). Odkaz označený **†** vede na stránku, která model pokrývá jako variantu (stránka celé rodiny). Modely bez odkazu stránku na msx.org nemají (stroje s C-BIOS, Expert Turbo a PHC-SPC).

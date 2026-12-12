@@ -17,7 +17,7 @@ The core is not tied to one computer: each machine below is a definition (an XML
 166 of them were converted from the openMSX machine descriptions (`share/machines`) in November
 and December 2026.
 
-**ROM dumps are not included.** You supply the ROM files and build the packs yourself with [CreateMSXpack](tools/CreateMSXpack/README.md) (see also [Tools](tools/README.md)). Only the C-BIOS machines and the 1chipMSX can be built without your own ROMs. The **1chipMSX** also needs `OCM-BIOS.DAT` as the first file of a FAT16 SD card image (VHD).
+**ROM dumps are not included.** You supply the ROM files and build the packs yourself with [CreateMSXpack](tools/CreateMSXpack/README.md) (see also [Tools](tools/README.md)). Only the C-BIOS machines and the 1chipMSX can be built without your own ROMs; the C-BIOS packs are ready-made in `tools/CreateMSXpack/MSX/C-BIOS/`. The **1chipMSX** also needs `OCM-BIOS.DAT` as the first file of a FAT16 SD card image (VHD).
 
 Notes on the tables:
 - Models are linked to [msx.org](https://www.msx.org/). A link marked **†** leads to a page that covers the model as a variant (family page). Models without a link have no msx.org page (the C-BIOS machines, Expert Turbo and PHC-SPC).
