@@ -21,13 +21,13 @@ For full functionality, the core also relies on an **extension module configurat
 The third configuration file is a **CRC32-based ROM database** (the *DB MAPPERS*), which maps known ROM checksums to their correct mapper types. This allows the core to automatically select the appropriate ROM mapper for each loaded image.
 
 ## Supported MSX Models
-**[Supported MSX models](ComputersModel.md)** – 234 machine definitions from 37 manufacturers:
+**[Supported MSX models](ComputersModel.md)** – 256 machine definitions from 37 manufacturers:
 
 | Generation | Machines |
 |---|---|
-| MSX1 | 135 (124 with a TMS99xx VDP, 11 with a V9938 and an MSX1 BIOS) |
-| MSX2 | 86 |
-| MSX2+ | 9 |
+| MSX1 | 142 (131 with a TMS99xx VDP, 11 with a V9938 and an MSX1 BIOS) |
+| MSX2 | 93 |
+| MSX2+ | 17 |
 | MSX turbo R | 3 (Panasonic FS-A1ST, FS-A1GT, Aucnet NIA-2001) |
 | 1chipMSX / OCM (MSX2+ class) | 1 |
 
@@ -38,7 +38,7 @@ The core needs **at least a machine pack** (ROM PACK). Everything else depends o
 
 | File | Needed? | Notes |
 |---|---|---|
-| Machine pack `<model>.msx` | **Yes** | Nothing runs without it. Built from the machine ROMs by update_msx_packs (`createComp.py`). The C-BIOS machines (MSX, MSX2) and the 1chipMSX can be built without commercial ROMs, their ROMs are part of the repository. |
+| Machine pack `<model>.msx` | **Yes** | Nothing runs without it. Built from the machine ROMs by update_msx_packs (`createComp.py`). The C-BIOS machines (MSX, MSX2, MSX2+) and the 1chipMSX can be built without commercial ROMs, their ROMs are part of the repository. |
 | FW pack `CART_FW_EN.msx` or `CART_FW_JP.msx` | For **any cartridge** | Needed for every cartridge type, **including a plain ROM**. It holds the ROMs of the cartridges (FM-PAC BIOS, `GM2.ROM`, `VY0010.ROM`, `mfrsd.ROM`, `yrw801.rom`, ...). Built by update_msx_packs (`createDev.py`). The EN and JP packs differ only in the FM-PAC ROM. A cartridge whose ROM is missing in the pack is left out of it. |
 | Mapper database `vampier.db` | Optional | Needed for ROMs larger than 64 KB and for ROMs on a special mapper. A ROM up to 64 KB runs as plain ROM without it. Built by update_msx_packs from the current ROM database; ready-made file: `tools/CreateCRC/vampier.db`. |
 | ROM images `.ROM`, disk images `.DSK`, tape images `.CAS` | Optional | `.DSK` must be a raw image of 720K, 640K, 360K or 320K. |
@@ -72,7 +72,7 @@ In short: install **Python 3**, put the ROM binaries into the `ROM` directory of
 The core also runs **without the SDRAM add-on board**, but only for smaller configurations. It has 256 KB of memory inside the FPGA. Everything the machine needs is stored there first: its ROMs, its RAM, then the cartridges in slots A and B. Only what does not fit goes to the SDRAM.
 
 **Works without SDRAM:**
-- **191 of the 234 machines**: almost all MSX1 machines and most MSX2 machines with 64 or 128 KB of RAM (e.g. Philips VG 8020, NMS 8245/8250, VG 8235, Sony HB-F1, HB-F9P).
+- **213 of the 256 machines**: almost all MSX1 machines and most MSX2 machines with 64 or 128 KB of RAM (e.g. Philips VG 8020, NMS 8245/8250, VG 8235, Sony HB-F1, HB-F9P).
 - Cartridges, as long as they fit into the rest of the 256 KB. The rest is about **160 KB** on a typical MSX1 (64 KB RAM) and about **64 KB** on a typical MSX2 (128 KB RAM). A cartridge takes the size of its ROM, plus its SRAM or RAM: FM-PAC 72 KB, Game Master 2 136 KB, SCC+ 128 KB.
 
 **Needs SDRAM:**
@@ -108,7 +108,7 @@ With SDRAM, a 32 MB module is enough. The largest machine (1chipMSX) needs about
 | Mouse | None (default) / Port 2 / Port 1: the joystick port that holds the PS/2 mouse, as a mouse plugged in there; the joystick of that port is not used. With None both ports are joysticks. |
 | Joysticks Swap | No (default) / Yes: the first MiSTer joystick goes to MSX port 2, the second to port 1 (for games that read the joystick only in port 2). The mouse keeps the port chosen in Mouse. |
 | Ren-Sha Turbo | Off (default) / 1–7: auto fire of the space key and of trigger A of both joystick ports, about 15 to 63 presses per second. Only on machines that have this switch: Panasonic FS-A1FX, FS-A1WX, FS-A1WSX, FS-A1ST, FS-A1GT, Sanyo PHC-35J, PHC-70FD, Sony HB-F1II, HB-F1XD, HB-F1XDmk2, HB-F1XDJ, HB-F1XV. |
-| Keyboard | Positional (default): a PC key is the MSX key at the same place of the keyboard. US / UK / German / French / Spanish / Czech / Czech QWERTY / Japanese: set it to the layout of your PC keyboard and a key types the character printed on it, on every machine and with Shift, AltGr and dead keys, as far as the machine has that character. The left Alt is GRAPH and F10 is CODE; while one of them is held, the keys are positional, so the graphic and national characters of the machine stay reachable. The C-BIOS machines are always positional. Japanese keys and kana: see [Keyboard of the Japanese machines](#keyboard-of-the-japanese-machines). Not shown on the 1chipMSX. |
+| Keyboard | Positional (default): a PC key is the MSX key at the same place of the keyboard. US / UK / German / French / Spanish / Czech / Czech QWERTY / Japanese: set it to the layout of your PC keyboard and a key types the character printed on it, on every machine and with Shift, AltGr and dead keys, as far as the machine has that character. The left Alt is GRAPH and F10 is CODE; while one of them is held, the keys are positional, so the graphic and national characters of the machine stay reachable. Japanese keys and kana: see [Keyboard of the Japanese machines](#keyboard-of-the-japanese-machines). Not shown on the 1chipMSX. |
 | Kana layout | Machine (default) / JIS / 50on: the kana layout of the Japanese machines, see [Keyboard of the Japanese machines](#keyboard-of-the-japanese-machines). Machine is the layout of the real keyboard; JIS types the kana as printed on a Japanese PC keyboard on any Japanese machine. Not shown on the 1chipMSX. |
 | MIDI | **User Port**: MT32-pi (default; a [MT32-pi](https://github.com/dwhinham/mt32-pi) or just MIDI OUT on pin 1), MIDI In/Out (MIDI adapter: OUT on pin 1, IN on pin 0), Off. Once a MT32-pi is found, its options appear: Use MT32-pi, Show Info (No / Yes: a message when its mode changes / LCD-On / LCD-Auto: its display in the top left corner of the picture, always or for 3 s after a change), the default Synth (Munt, FluidSynth), Munt ROM, SoundFont, and Reset Hanging Notes. |
 | Video | Aspect ratio, scandoubler (None, HQ2x, CRT 25/50/75 %), Vertical Crop, Scale (Normal, V-Integer, Narrower/Wider HV-Integer, HV-Integer), Border (applies to the TMS and V99xx VDP), Status LEDs (Off, On, Auto: the labels FDD, CAPS, KANA, PAUSE, TURBO and R800 at the bottom of the picture while the LED is lit, in Auto only for 3 seconds after an LED changes). |

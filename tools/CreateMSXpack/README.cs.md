@@ -54,7 +54,7 @@ Všechny jsou volitelné. Chybějící ROM vypne nebo rozbije jen příslušnou 
 
 <a id="appendix-a-rom-images-per-machine"></a>
 
-Názvy jsou ty, které používá openMSX. 37 počítačů potřebuje navíc ROM s fontem KANJI (označeno „KANJI font ROM“). 305 obrazů ROM pro 234 počítačů.
+Názvy jsou ty, které používá openMSX. 37 počítačů potřebuje navíc ROM s fontem KANJI (označeno „KANJI font ROM“). 318 obrazů ROM pro 256 počítačů.
 
 | SHA1 | Název(y) souboru v XML | Počítače |
 |---|---|---|
@@ -74,11 +74,24 @@ Názvy jsou ty, které používá openMSX. 37 počítačů potřebuje navíc ROM
 | `d51eb5bdce84c23d3279b99e282ba1605f2bb80b` | nia-2001_firmware.rom | Aucnet_NIA-2001 |
 | `e998f0c441f4f1800ef44e42cd1659150206cf79` | perfect_msx1_basic-bios1.rom, vg8020-20_basic-bios1.rom | Bawareth_Perfect_MSX1, Philips_VG_8020-20 |
 | `29a9169b605b5881e4a15fcfd65209a4e8679285` | perfect_msx1_arabic.rom | Bawareth_Perfect_MSX1 |
-| `2f997e8a57528518c82ab3693fdae243dbbcc508` | cbios_main_msx1.rom | MSX - C-BIOS |
-| `9fbbe400dbaf186aeba42e170d9424b032412c42` | cbios_logo_msx1.rom | MSX - C-BIOS |
-| `f929bd1d720b0ef7092c9add8accd0d56fc9c8a3` | cbios_main_msx2.rom | MSX2 - C-BIOS |
-| `d4e5b98ce23573669fb44447582d656e390791c0` | cbios_logo_msx2.rom | MSX2 - C-BIOS |
-| `2fcb40413e7d373f0f2dbdc815ce18746ddf3684` | cbios_sub.rom | MSX2 - C-BIOS |
+| `ff2f38b1884dbf70c10c4fbea9d3a58a9450bc34` | cbios_main_msx1_br.rom | MSX - C-BIOS BR, MSX - C-BIOS BR Disk |
+| `2450618b486ab3bc3b28bb9ca7af96d6ef4562d4` | cbios_logo_msx1.rom | MSX - C-BIOS, MSX - C-BIOS BR, MSX - C-BIOS BR Disk, MSX - C-BIOS Disk, MSX - C-BIOS EU, MSX - C-BIOS EU Disk, MSX - C-BIOS JP, MSX - C-BIOS JP Disk |
+| `d2e7c4ec699d3bbc7622525a768013c485482adf` | cbios_disk.rom | MSX - C-BIOS BR Disk, MSX - C-BIOS Disk, MSX - C-BIOS EU Disk, MSX - C-BIOS JP Disk, MSX2 - C-BIOS BR Disk, MSX2 - C-BIOS Disk, MSX2 - C-BIOS EU Disk, MSX2 - C-BIOS JP Disk, MSX2+ - C-BIOS BR Disk, MSX2+ - C-BIOS Disk, MSX2+ - C-BIOS EU Disk, MSX2+ - C-BIOS JP Disk |
+| `3d11865fda1fa5a2b3a2857f44e6174c901cb875` | cbios_main_msx1.rom | MSX - C-BIOS, MSX - C-BIOS Disk |
+| `5e72868f33861717df59393d129eeeb8659a341d` | cbios_main_msx1_eu.rom | MSX - C-BIOS EU, MSX - C-BIOS EU Disk |
+| `b78cc5f4191310dba2c8c155015a767cd4c7dc0e` | cbios_main_msx1_jp.rom | MSX - C-BIOS JP, MSX - C-BIOS JP Disk |
+| `cd92fc1a28e876520056274a6aeec25c1c38b8c0` | cbios_main_msx2_br.rom | MSX2 - C-BIOS BR, MSX2 - C-BIOS BR Disk |
+| `06dadbd31adf814dbb748379ec4c27a8148666e3` | cbios_logo_msx2.rom | MSX2 - C-BIOS, MSX2 - C-BIOS BR, MSX2 - C-BIOS BR Disk, MSX2 - C-BIOS Disk, MSX2 - C-BIOS EU, MSX2 - C-BIOS EU Disk, MSX2 - C-BIOS JP, MSX2 - C-BIOS JP Disk |
+| `4f9191f7464e4ed98d9baaf7bb3bdf6d13bda23e` | cbios_sub.rom | MSX2 - C-BIOS, MSX2 - C-BIOS BR, MSX2 - C-BIOS BR Disk, MSX2 - C-BIOS Disk, MSX2 - C-BIOS EU, MSX2 - C-BIOS EU Disk, MSX2 - C-BIOS JP, MSX2 - C-BIOS JP Disk, MSX2+ - C-BIOS, MSX2+ - C-BIOS BR, MSX2+ - C-BIOS BR Disk, MSX2+ - C-BIOS Disk, MSX2+ - C-BIOS EU, MSX2+ - C-BIOS EU Disk, MSX2+ - C-BIOS JP, MSX2+ - C-BIOS JP Disk |
+| `437dd262dd09254a88f3922a2ffc0c1beec42e78` | cbios_main_msx2.rom | MSX2 - C-BIOS, MSX2 - C-BIOS Disk |
+| `25d60a3a3c89a07949405e30f37c8566ecac6073` | cbios_main_msx2_eu.rom | MSX2 - C-BIOS EU, MSX2 - C-BIOS EU Disk |
+| `606d46c58c4bfc7a80dbafe66671d1dce5cf6239` | cbios_main_msx2_jp.rom | MSX2 - C-BIOS JP, MSX2 - C-BIOS JP Disk |
+| `8e8ddc460c6fd316bdfd02b2091bb7a0502e02b0` | cbios_main_msx2+_br.rom | MSX2+ - C-BIOS BR, MSX2+ - C-BIOS BR Disk |
+| `e90683a63d3a55b232bcbd256949a443233eb9c3` | cbios_logo_msx2+.rom | MSX2+ - C-BIOS, MSX2+ - C-BIOS BR, MSX2+ - C-BIOS BR Disk, MSX2+ - C-BIOS Disk, MSX2+ - C-BIOS EU, MSX2+ - C-BIOS EU Disk, MSX2+ - C-BIOS JP, MSX2+ - C-BIOS JP Disk |
+| `5c5eb001e6a1fe29edb7abd428a3967bb388e5db` | cbios_music.rom | MSX2+ - C-BIOS, MSX2+ - C-BIOS BR, MSX2+ - C-BIOS BR Disk, MSX2+ - C-BIOS Disk, MSX2+ - C-BIOS EU, MSX2+ - C-BIOS EU Disk, MSX2+ - C-BIOS JP, MSX2+ - C-BIOS JP Disk |
+| `c9c0b933972035142696d838d831f6594e49e134` | cbios_main_msx2+.rom | MSX2+ - C-BIOS, MSX2+ - C-BIOS Disk |
+| `0fcf0c5f8fe53e84b317588eedfb6f487ee958ad` | cbios_main_msx2+_eu.rom | MSX2+ - C-BIOS EU, MSX2+ - C-BIOS EU Disk |
+| `da48b5bd0320de39cfd1f2eda5154b0f7b4e5081` | cbios_main_msx2+_jp.rom | MSX2+ - C-BIOS JP, MSX2+ - C-BIOS JP Disk |
 | `c5bfa85f7315fb11928b27a721a908c93b7d3fbf` | 2+FM cks-B414h.ROM | CIEL_Expert-Turbo |
 | `302afb5d8be26c758309ca3df611ae69cced2821` | HX22-IC2.BIN, cf-2000_basic-bios1.rom, cx11_basic-bios1.rom, cx5f_basic-bios1.rom, fm-x_basic-bios1.rom, hb-101_basic-bios1.rom, hb-10_basic-bios1.rom, hb-701_basic-bios1.rom, hb-75_basic-bios1.rom, hc-7_basic-bios1.rom, hx-10d_basic-bios1.rom, mb-h1_basic-bios1.rom, mb-h21_basic-bios1.rom, mb-h50_basic-bios1.rom, mbh2bios.rom, ml-8000_basic-bios1.rom, ml-f110_basic-bios1.rom, ml-f120_basic-bios1.rom, mpc-10_basic-bios1.rom, mpc-10mkii_basic-bios1.rom, mpc-6_basic-bios1.rom, mpc1_basic-bios1.rom, mpc3_basic-bios1.rom, mx-10_basic-bios1.rom, pct-55_basic-bios1.rom, phc-30n_basic-bios1.rom, pv-16_basic-bios1.rom, pv-7_basic-bios1.rom, px-7_basic-bios1.rom, px-v60_basic-bios1.rom, sony_hb201_basic-bios1.rom, v-10_basic-bios1.rom, v-20jp_basic-bios1.rom, v20bios.rom, yis-503_basic-bios1.rom | Canon V-20, Canon_V-10, Canon_V-20_JP, Casio_MX-10, Casio_PV-16, Casio_PV-7, Fujitsu_FM-X, General_Paxon_PCT-55, Hitachi MB-H2, Hitachi_MB-H1, Hitachi_MB-H21, Hitachi_MB-H50, Mitsubishi_ML-8000, Mitsubishi_ML-F110, Mitsubishi_ML-F120, National_CF-2000, Pioneer_PX-7, Pioneer_PX-V60, Sanyo_MPC-1, Sanyo_MPC-10, Sanyo_MPC-10mkII, Sanyo_MPC-3, Sanyo_MPC-6, Sanyo_PHC-30N, Sony_HB-10, Sony_HB-101, Sony_HB-201, Sony_HB-701, Sony_HB-701FD, Sony_HB-75, Toshiba_HX-10D, Toshiba_HX-22, Victor_HC-7, Yamaha_CX11, Yamaha_CX5F, Yamaha_YIS-503 |
 | `8963fc041975f31dc2ab1019cfdd4967999de53e` | cx5m_basic-bios1.rom, hb-55p_basic-bios1.rom, hb-75p_basic-bios1.rom, hc-7gb_basic-bios1.rom, ml-f80_basic-bios1.rom, mpc100_basic-bios1.rom, px-7uk_basic-bios1.rom, spc-800_basic-bios1.rom, v20ebios.u20, yc-64_basic-bios1.rom, yis-503f_basic-bios1.rom | Canon V-20E, Fenner_SPC-800, JVC_HC-7GB, Mitsubishi_ML-F80, Pioneer_PX-7UK, Sanyo_MPC-100, Sony_HB-55P, Sony_HB-75P, Yamaha_CX5M, Yamaha_YIS-503F, Yashica_YC-64 |

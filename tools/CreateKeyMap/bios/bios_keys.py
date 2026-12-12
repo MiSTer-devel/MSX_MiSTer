@@ -7,7 +7,10 @@ interrupt handler writes to the keyboard buffer. The result is bios_keys.json. T
 every machine is identified there by its hash; the bitmaps go to bios_fonts.json, which is ROM
 content and stays out of the repository (only key_unicode.py --check reads it).
 
-  python bios_keys.py --openmsx <openmsx.exe> --roms <system ROM folder> [--work DIR] [--jobs N]
+  python bios_keys.py --openmsx <openmsx.exe> --roms <system ROM folder>... [--machines DIR]... [--work DIR] [--jobs N]
+
+The C-BIOS machines need the openMSX configurations of the C-BIOS release (configs/openMSX) in
+--machines and its ROMs in --roms.
 """
 import argparse, collections, glob, hashlib, json, os, re, shutil, subprocess, sys
 from concurrent.futures import ThreadPoolExecutor
@@ -42,8 +45,13 @@ OVERRIDE = {
     'Yamaha_CX5MII_128': ('Yamaha_CX5MII-128', {}, [], []),
     'Sony_HB-T600': ('Sony_HB-T600', {}, ['773df70f'], []),     # modem ROM is not in the collection
 }
-# No BIOS of an MSX maker to read: C-BIOS, and the 1chipMSX whose BIOS comes from the SD card
-SKIP = {'MSX - C-BIOS', 'MSX2 - C-BIOS', '1chipMSX'}
+# C-BIOS: 'MSX2+ - C-BIOS JP Disk' -> C-BIOS_MSX2+_JP_DISK
+for _g, _o in (('MSX', 'MSX1'), ('MSX2', 'MSX2'), ('MSX2+', 'MSX2+')):
+    for _r in ('', ' EU', ' JP', ' BR'):
+        for _d in ('', ' Disk'):
+            OVERRIDE[f'{_g} - C-BIOS{_r}{_d}'] = ('C-BIOS_' + _o + _r.replace(' ', '_') + _d.upper().replace(' ', '_'), {}, [], [])
+# The 1chipMSX BIOS comes from the SD card
+SKIP = {'1chipMSX'}
 
 
 def prepare(args, share):
@@ -52,7 +60,8 @@ def prepare(args, share):
     os.makedirs(mdir, exist_ok=True)
     roms = os.path.join(args.work, 'user', 'systemroms')
     if not os.path.isdir(roms):
-        shutil.copytree(args.roms, roms)
+        for i, r in enumerate(args.roms):
+            shutil.copytree(r, os.path.join(roms, str(i)))
     rom = bytearray(b'\xff' * 0x4000)                   # parking cartridge: INIT = EI / HALT / JR
     rom[0:16] = b'AB' + bytes([0x10, 0x40]) + bytes(12)
     rom[0x10:0x14] = bytes([0xFB, 0x76, 0x18, 0xFC])
@@ -60,10 +69,13 @@ def prepare(args, share):
     lst = []
     for f in sorted(glob.glob(os.path.join(CORE, '*', '*.xml'))):
         name = os.path.basename(f)[:-4]
-        if name in SKIP:
+        if name in SKIP or not re.search(args.only, name):
             continue
         tpl, rep, drop, txt = OVERRIDE.get(name, (name, {}, [], []))
-        x = open(os.path.join(share, 'machines', tpl + '.xml'), encoding='utf-8').read()
+        src = [p for p in (os.path.join(d, tpl + '.xml') for d in args.machines + [os.path.join(share, 'machines')])
+               if os.path.exists(p)]
+        assert src, (name, tpl)
+        x = open(src[0], encoding='utf-8').read()
         for a, b in list(rep.items()) + txt:
             assert a in x, (name, a)
             x = x.replace(a, b)
@@ -138,12 +150,16 @@ def parse(p):
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument('--openmsx', required=True, help='openmsx executable')
-    ap.add_argument('--roms', required=True, help='folder with the system ROMs (searched by SHA1)')
+    ap.add_argument('--roms', required=True, action='append', help='folder with the system ROMs (searched by SHA1), repeatable')
+    ap.add_argument('--machines', default=[], action='append',
+                    help='folder with openMSX machine configurations, searched before share/machines, repeatable')
     ap.add_argument('--work', default=os.path.join(HERE, 'work'), help='working folder (default: ./work)')
     ap.add_argument('--jobs', type=int, default=8)
+    ap.add_argument('--only', default='', help='regex: only the core machines it matches (a test run)')
     ap.add_argument('--out', default=os.path.join(HERE, 'bios_keys.json'))
     args = ap.parse_args()
     args.work = os.path.abspath(args.work)
+    args.machines = [os.path.abspath(d) for d in args.machines]
     share = os.path.join(os.path.dirname(os.path.abspath(args.openmsx)), 'share')
     lst = prepare(args, share)
     os.makedirs(os.path.join(args.work, 'out'), exist_ok=True)

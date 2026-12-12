@@ -1,26 +1,29 @@
 <?xml version="1.0" ?>
+<!-- C-BIOS MSX1 (MSX), converted from the openMSX configuration of the C-BIOS 0.34 release.
+     Not in the core: PrinterPort. -->
 <msxConfig>
   <cpu>Z80</cpu>                   <!-- Z80 --> 
   <wait_count>1</wait_count>       <!-- 0 - 3 -->  
-  <cpu_frequency>0</cpu_frequency> <!-- 0-3.58, 1-5.37, 2-10.7, 3-7.16 MHz -->
-  <device mask="0xFE" port="0x98" MODE="PAL">TMS99xx</device>
-  <device mask="0xF8" port="0xA0" system="true">PSG</device>
+  <cpu_frequency>0</cpu_frequency> <!-- 0-3.58, 1-5.37, 2-10.7, 3-7.16 MHz -->  
+  <device mask="0xFE" port="0x98" MODE="NTSC">TMS99xx</device>
+  <device mask="0xF8" port="0xA0" system="true" ignorePortDirections="true">PSG</device>
   <device mask="0xF8" port="0xA8">PPI</device>
   <kbd_layout>/yX/cWdlZv//ZP//cHMh//9iYGRhRgH///9XUCZUAv//MFUxMgQD//+AUzNRRwX//0MnNTRWBv///0I3UgcQ//8iQDZEABH//yMkQRdFEv//JSD/FRP//2Ngdxb/FP//////////df///xT//////////////3L/dv//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////Yv//Yf//////////////////////////////////////////////////////////////////////////////////////////////////////////////////hIH///+Cg4b/h4X///////90//////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////////8=</kbd_layout>
+  <kbd_chars>AQBhAAAAAAAAAAAAAAAAAAAA//////////////////8gAIAAIQABASIAIAEjAAMBJAAEASUABQEmAAcBJwAgACgAEQEpAAABKgAQASsAEwEsACIALQASAC4AIwAvACQAMAAAADEAAQAyAAIAMwADADQABAA1AAUANgAGADcABwA4ABAAOQARADoAFwE7ABcAPAAiAT0AEwA+ACMBPwAkAUAAAgFBACYBQgAnAUMAMAFEADEBRQAyAUYAMwFHADQBSAA1AUkANgFKADcBSwBAAUwAQQFNAEIBTgBDAU8ARAFQAEUBUQBGAVIARwFTAFABVABRAVUAUgFWAFMBVwBUAVgAVQFZAFYBWgBXAVsAFQBcABQAXQAWAF4ABgFfABIBYAAhAGEAJgBiACcAYwAwAGQAMQBlADIAZgAzAGcANABoADUAaQA2AGoANwBrAEAAbABBAG0AQgBuAEMAbwBEAHAARQBxAEYAcgBHAHMAUAB0AFEAdQBSAHYAUwB3AFQAeABVAHkAVgB6AFcAewAVAXwAFAF9ABYBfgAhAaUAFACpIBQA</kbd_chars>
   <primary slot="0">
     <secondary slot="0">
-      <block start="0" count="2">
-        <memory SHA1="2f997e8a57528518c82ab3693fdae243dbbcc508" filename = "cbios_main_msx1.rom">ROM</memory>
+      <block start="0" count="2">  <!-- C-BIOS Main ROM -->
+        <memory SHA1="3d11865fda1fa5a2b3a2857f44e6174c901cb875" filename="cbios_main_msx1.rom">ROM</memory>
       </block>
-      <block start="1" count="1">
-        <memory SHA1="9fbbe400dbaf186aeba42e170d9424b032412c42" filename = "cbios_logo_msx1.rom">ROM</memory>
+      <block start="2" count="1">  <!-- C-BIOS Logo ROM -->
+        <memory SHA1="2450618b486ab3bc3b28bb9ca7af96d6ef4562d4" filename="cbios_logo_msx1.rom">ROM</memory>
       </block>
     </secondary>
   </primary>
   <primary slot="3">
     <secondary slot="0">
-      <block start="0">
-        <memory pattern="3">RAM</memory>
+      <block start="0">  <!-- Main RAM -->
+        <memory size="65536" pattern="3">RAM</memory>
       </block>
     </secondary>
   </primary>

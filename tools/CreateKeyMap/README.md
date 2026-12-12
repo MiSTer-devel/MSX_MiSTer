@@ -130,8 +130,8 @@ characters (cursors, function keys, Enter, Ctrl, Caps Lock, ...) stay positional
 GRAPH and F10 is CODE in both modes; while one of them is held, the character keys are positional,
 so the graphic and the national characters of the machine remain reachable. The same while the
 kana are on (KANA LED of the machine): kana are typed by position. The right Alt is AltGr
-on the layouts that have it, GRAPH on the others. A machine without a machine table (C-BIOS, the
-1chipMSX) stays positional.
+on the layouts that have it, GRAPH on the others. The 1chipMSX has no machine table (its BIOS
+comes from the SD card) and stays positional.
 
 ### Folders
 
@@ -149,11 +149,14 @@ layout sources. The table formats are described at the top of `core/kbd_tables.p
 
 ```
 cd tools/CreateKeyMap
-python bios/bios_keys.py --openmsx <openmsx.exe> --roms <system ROM folder>
+python bios/bios_keys.py --openmsx <openmsx.exe> --roms <system ROM folder> --roms <C-BIOS>/roms --machines <C-BIOS>/configs/openMSX
 python bios/key_unicode.py --charsets <openMSX share/unicodemaps/character_set_mappings>
 python pc/pc_layouts.py --cldr <folder> --fetch --xkb <xkb folder> --keysymdef <keysymdef.h>
 python core/kbd_tables.py --xml ../CreateMSXpack/Computer
 ```
+
+`<C-BIOS>` is the unpacked C-BIOS release; the C-BIOS machines are read with its openMSX
+configurations and ROMs. `--roms` and `--machines` can be repeated.
 
 Only the last step is needed after a change of the positional table or of a machine XML; the first
 three only when machines or PC layouts are added. `kbd_tables.py` reads its tables back through the

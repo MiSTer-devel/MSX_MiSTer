@@ -5,6 +5,7 @@ Run from tools/CreateMSXpack:  py -m unittest discover tests
 import base64
 import hashlib
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -15,7 +16,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 TOOL_DIR = os.path.dirname(HERE)
 CBIOS_XML = os.path.join(TOOL_DIR, 'Computer', 'C-BIOS', 'MSX - C-BIOS.xml')
 CBIOS_ROMS = ('cbios_main_msx1.rom', 'cbios_logo_msx1.rom')
-LOGO_SHA1 = '9fbbe400dbaf186aeba42e170d9424b032412c42'
+LOGO_SHA1 = '2450618b486ab3bc3b28bb9ca7af96d6ef4562d4'
 
 # Machine XML with a device ROM (ROM_SHA1) that no ROM folder has
 DEVICE_ROM_XML = """<?xml version="1.0" ?>
@@ -24,7 +25,7 @@ DEVICE_ROM_XML = """<?xml version="1.0" ?>
   <device port="0xD8" mask="0xFE" ROM_SHA1="0000000000000000000000000000000000000000">KANJI</device>
   <primary slot="0">
     <block start="0" count="2">
-      <memory SHA1="2f997e8a57528518c82ab3693fdae243dbbcc508" filename="cbios_main_msx1.rom">ROM</memory>
+      <memory SHA1="3d11865fda1fa5a2b3a2857f44e6174c901cb875" filename="cbios_main_msx1.rom">ROM</memory>
     </block>
   </primary>
 </msxConfig>
@@ -36,12 +37,12 @@ TWO_REFS_XML = """<?xml version="1.0" ?>
   <device mask="0xFE" port="0x98" MODE="PAL">TMS99xx</device>
   <primary slot="0">
     <block start="0" count="2">
-      <memory SHA1="2f997e8a57528518c82ab3693fdae243dbbcc508" filename="cbios_main_msx1.rom">ROM</memory>
+      <memory SHA1="3d11865fda1fa5a2b3a2857f44e6174c901cb875" filename="cbios_main_msx1.rom">ROM</memory>
     </block>
   </primary>
   <primary slot="3">
     <block start="1" count="1">
-      <memory SHA1="9fbbe400dbaf186aeba42e170d9424b032412c42" filename="cbios_logo_msx1.rom">ROM</memory>
+      <memory SHA1="2450618b486ab3bc3b28bb9ca7af96d6ef4562d4" filename="cbios_logo_msx1.rom">ROM</memory>
       <device style="National" fdd_count="1">WD2793</device>
     </block>
     <block start="2" count="1">
@@ -59,7 +60,7 @@ SMALL_ROM_XML = """<?xml version="1.0" ?>
   <device mask="0xFE" port="0x98" MODE="PAL">TMS99xx</device>
   <primary slot="0">
     <block start="0" count="2">
-      <memory SHA1="2f997e8a57528518c82ab3693fdae243dbbcc508" filename="cbios_main_msx1.rom">ROM</memory>
+      <memory SHA1="3d11865fda1fa5a2b3a2857f44e6174c901cb875" filename="cbios_main_msx1.rom">ROM</memory>
     </block>
   </primary>
   <primary slot="3">
@@ -76,7 +77,7 @@ RAM_FILL_XML = """<?xml version="1.0" ?>
   <device mask="0xFE" port="0x98" MODE="PAL">TMS99xx</device>
   <primary slot="0">
     <block start="0" count="2">
-      <memory SHA1="2f997e8a57528518c82ab3693fdae243dbbcc508" filename="cbios_main_msx1.rom">ROM</memory>
+      <memory SHA1="3d11865fda1fa5a2b3a2857f44e6174c901cb875" filename="cbios_main_msx1.rom">ROM</memory>
     </block>
   </primary>
   <primary slot="1">
@@ -102,7 +103,7 @@ VRAM_XML = """<?xml version="1.0" ?>
   <device mask="0xFC" port="0x98" VDP_ID="%s"%s>V99xx</device>
   <primary slot="0">
     <block start="0" count="2">
-      <memory SHA1="2f997e8a57528518c82ab3693fdae243dbbcc508" filename="cbios_main_msx1.rom">ROM</memory>
+      <memory SHA1="3d11865fda1fa5a2b3a2857f44e6174c901cb875" filename="cbios_main_msx1.rom">ROM</memory>
     </block>
   </primary>
 </msxConfig>
@@ -110,7 +111,7 @@ VRAM_XML = """<?xml version="1.0" ?>
 
 XREF_FDC = """  <primary slot="3">
     <block start="1" count="1">
-      <memory SHA1="2f997e8a57528518c82ab3693fdae243dbbcc508" filename="cbios_main_msx1.rom" size="16384">ROM</memory>
+      <memory SHA1="3d11865fda1fa5a2b3a2857f44e6174c901cb875" filename="cbios_main_msx1.rom" size="16384">ROM</memory>
       <device style="Victor" fdd_count="1">WD2793</device>
     </block>
   </primary>
@@ -118,7 +119,7 @@ XREF_FDC = """  <primary slot="3">
 XREF_SYS = """  <primary slot="0">
     <secondary slot="1">
       <block start="1" count="1">
-        <memory SHA1="2f997e8a57528518c82ab3693fdae243dbbcc508" filename="cbios_main_msx1.rom" size="16384">ROM</memory>
+        <memory SHA1="3d11865fda1fa5a2b3a2857f44e6174c901cb875" filename="cbios_main_msx1.rom" size="16384">ROM</memory>
         <ref to_block="1" slot="3" subslot="0">DEVICE</ref>
       </block>
     </secondary>
@@ -137,13 +138,13 @@ SHARED_SRAM_XML = """<?xml version="1.0" ?>
   <device mask="0xFE" port="0x98" MODE="PAL">TMS99xx</device>
   <primary slot="0">
     <block start="0" count="2">
-      <memory SHA1="2f997e8a57528518c82ab3693fdae243dbbcc508" filename="cbios_main_msx1.rom">ROM</memory>
+      <memory SHA1="3d11865fda1fa5a2b3a2857f44e6174c901cb875" filename="cbios_main_msx1.rom">ROM</memory>
     </block>
   </primary>
   <primary slot="3">
     <secondary slot="1">
       <block start="1" count="1">
-        <memory SHA1="2f997e8a57528518c82ab3693fdae243dbbcc508" filename="cbios_main_msx1.rom" size="16384">ROM</memory>
+        <memory SHA1="3d11865fda1fa5a2b3a2857f44e6174c901cb875" filename="cbios_main_msx1.rom" size="16384">ROM</memory>
         <mapper>FSA1FM1</mapper>
         <sram>8192</sram>
       </block>
@@ -373,7 +374,9 @@ class CreateCompTest(unittest.TestCase):
         """The character table goes before the positional one, in records an older core takes
         for the positional table; an element the tool does not know changes nothing."""
         self.add_roms(CBIOS_ROMS)
-        self.add_xml('Good')
+        with open(CBIOS_XML, encoding='utf-8') as f:
+            xml = re.sub(r'<kbd_chars>[^<]*</kbd_chars>', '', f.read())
+        self.add_xml('Good', xml)
         self.run_tool()
         with open(self.pack('Good'), 'rb') as f:
             plain = f.read()
@@ -381,8 +384,6 @@ class CreateCompTest(unittest.TestCase):
         self.assertEqual(plain[-520:-512], bytes([2, 0, 0, 0, 0, 0, 0, 0]))
 
         table = bytes(range(256)) * 2 + bytes(range(88))                # 600 bytes: two parts
-        with open(CBIOS_XML, encoding='utf-8') as f:
-            xml = f.read()
         extra = '<kbd_chars>%s</kbd_chars><future_element x="1">data</future_element>' % base64.b64encode(table).decode()
         self.add_xml('Good', xml.replace('<kbd_layout>', extra + '<kbd_layout>'))
         self.run_tool()

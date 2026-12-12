@@ -4,20 +4,20 @@
 
 Back to the [Readme](Readme.md).
 
-The core is not tied to one computer: each machine below is a definition (an XML file in `tools/CreateMSXpack/Computer/`) that is turned into a ROM PACK (`.msx`). There are **234 definitions** from 37 manufacturers:
+The core is not tied to one computer: each machine below is a definition (an XML file in `tools/CreateMSXpack/Computer/`) that is turned into a ROM PACK (`.msx`). There are **256 definitions** from 37 manufacturers:
 
 | Generation | Count |
 |---|---|
-| MSX1 | 135 (124 with a TMS99xx VDP, 11 with a V9938 and an MSX1 BIOS) |
-| MSX2 | 86 |
-| MSX2+ | 9 |
+| MSX1 | 142 (131 with a TMS99xx VDP, 11 with a V9938 and an MSX1 BIOS) |
+| MSX2 | 93 |
+| MSX2+ | 17 |
 | MSX turbo R | 3 |
 | 1chipMSX / OCM (MSX2+ class) | 1 |
 
 166 of them were converted from the openMSX machine descriptions (`share/machines`) in November
 and December 2026.
 
-**ROM dumps are not included.** You supply the ROM files and build the packs yourself with [CreateMSXpack](tools/CreateMSXpack/README.md) (see also [Tools](tools/README.md)). Only the two C-BIOS machines and the 1chipMSX can be built without your own ROMs. The **1chipMSX** also needs `OCM-BIOS.DAT` as the first file of a FAT16 SD card image (VHD).
+**ROM dumps are not included.** You supply the ROM files and build the packs yourself with [CreateMSXpack](tools/CreateMSXpack/README.md) (see also [Tools](tools/README.md)). Only the C-BIOS machines and the 1chipMSX can be built without your own ROMs. The **1chipMSX** also needs `OCM-BIOS.DAT` as the first file of a FAT16 SD card image (VHD).
 
 Notes on the tables:
 - Models are linked to [msx.org](https://www.msx.org/). A link marked **†** leads to a page that covers the model as a variant (family page). Models without a link have no msx.org page (the C-BIOS machines, Expert Turbo and PHC-SPC).
@@ -47,10 +47,34 @@ Notes on the tables:
 | [Perfect MSX1](https://www.msx.org/wiki/Bawareth_Perfect_MSX1) | MSX1 | Arabic MSX1 based on the Daewoo CPC-200. | 64 KB RAM |
 
 ## C-BIOS (open-source firmware, not a real product)
+Generic machines running the free [C-BIOS](https://cbios.github.io/) 0.34; the ROMs ship in the repository. The Disk variants add the C-BIOS disk ROM, which boots MSX-DOS 1.
+
 | Model | Gen | Description | Key built-in hardware |
 |---|---|---|---|
-| MSX - C-BIOS | MSX1 | Generic MSX1 running the free C-BIOS; the ROMs ship in the repository. | 64 KB RAM |
-| MSX2 - C-BIOS | MSX2 | Generic MSX2 running the free C-BIOS; the ROMs ship in the repository. | 128 KB mapper, RTC |
+| MSX - C-BIOS | MSX1 | US keyboard and character set, 60 Hz. Starts cartridges only. | 64 KB RAM |
+| MSX - C-BIOS Disk | MSX1 | US keyboard and character set, 60 Hz. Boots MSX-DOS from a disk. | 64 KB RAM, WD2793 disk drive |
+| MSX - C-BIOS EU | MSX1 | US keyboard and character set, 50 Hz. Starts cartridges only. | 64 KB RAM |
+| MSX - C-BIOS EU Disk | MSX1 | US keyboard and character set, 50 Hz. Boots MSX-DOS from a disk. | 64 KB RAM, WD2793 disk drive |
+| MSX - C-BIOS JP | MSX1 | Japanese keyboard (kana 50-on) and character set, 60 Hz. Starts cartridges only. | 64 KB RAM |
+| MSX - C-BIOS JP Disk | MSX1 | Japanese keyboard (kana 50-on) and character set, 60 Hz. Boots MSX-DOS from a disk. | 64 KB RAM, WD2793 disk drive |
+| MSX - C-BIOS BR | MSX1 | US keyboard, Brazilian character set, 60 Hz. Starts cartridges only. | 64 KB RAM |
+| MSX - C-BIOS BR Disk | MSX1 | US keyboard, Brazilian character set, 60 Hz. Boots MSX-DOS from a disk. | 64 KB RAM, WD2793 disk drive |
+| MSX2 - C-BIOS | MSX2 | US keyboard and character set, 60 Hz. Starts cartridges only. | 128 KB mapper, RTC |
+| MSX2 - C-BIOS Disk | MSX2 | US keyboard and character set, 60 Hz. Boots MSX-DOS from a disk. | 128 KB mapper, RTC, WD2793 disk drive |
+| MSX2 - C-BIOS EU | MSX2 | US keyboard and character set, 50 Hz. Starts cartridges only. | 128 KB mapper, RTC |
+| MSX2 - C-BIOS EU Disk | MSX2 | US keyboard and character set, 50 Hz. Boots MSX-DOS from a disk. | 128 KB mapper, RTC, WD2793 disk drive |
+| MSX2 - C-BIOS JP | MSX2 | Japanese keyboard (kana 50-on) and character set, 60 Hz. Starts cartridges only. | 128 KB mapper, RTC |
+| MSX2 - C-BIOS JP Disk | MSX2 | Japanese keyboard (kana 50-on) and character set, 60 Hz. Boots MSX-DOS from a disk. | 128 KB mapper, RTC, WD2793 disk drive |
+| MSX2 - C-BIOS BR | MSX2 | US keyboard, Brazilian character set, 60 Hz. Starts cartridges only. | 128 KB mapper, RTC |
+| MSX2 - C-BIOS BR Disk | MSX2 | US keyboard, Brazilian character set, 60 Hz. Boots MSX-DOS from a disk. | 128 KB mapper, RTC, WD2793 disk drive |
+| MSX2+ - C-BIOS | MSX2+ | US keyboard and character set, 60 Hz. Starts cartridges only. | V9958, 128 KB mapper, RTC, MSX-MUSIC |
+| MSX2+ - C-BIOS Disk | MSX2+ | US keyboard and character set, 60 Hz. Boots MSX-DOS from a disk. | V9958, 128 KB mapper, RTC, MSX-MUSIC, WD2793 disk drive |
+| MSX2+ - C-BIOS EU | MSX2+ | US keyboard and character set, 50 Hz. Starts cartridges only. | V9958, 128 KB mapper, RTC, MSX-MUSIC |
+| MSX2+ - C-BIOS EU Disk | MSX2+ | US keyboard and character set, 50 Hz. Boots MSX-DOS from a disk. | V9958, 128 KB mapper, RTC, MSX-MUSIC, WD2793 disk drive |
+| MSX2+ - C-BIOS JP | MSX2+ | Japanese keyboard (kana 50-on) and character set, 60 Hz. Starts cartridges only. | V9958, 128 KB mapper, RTC, MSX-MUSIC |
+| MSX2+ - C-BIOS JP Disk | MSX2+ | Japanese keyboard (kana 50-on) and character set, 60 Hz. Boots MSX-DOS from a disk. | V9958, 128 KB mapper, RTC, MSX-MUSIC, WD2793 disk drive |
+| MSX2+ - C-BIOS BR | MSX2+ | US keyboard, Brazilian character set, 60 Hz. Starts cartridges only. | V9958, 128 KB mapper, RTC, MSX-MUSIC |
+| MSX2+ - C-BIOS BR Disk | MSX2+ | US keyboard, Brazilian character set, 60 Hz. Boots MSX-DOS from a disk. | V9958, 128 KB mapper, RTC, MSX-MUSIC, WD2793 disk drive |
 
 ## CIEL (Brazil)
 | Model | Gen | Description | Key built-in hardware |

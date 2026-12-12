@@ -2,7 +2,7 @@
 # Keyboard tables from the machine pack into keyboard.sv (Verilator --timing), see kbd_upload_tb.sv.
 #   wsl.exe -- bash rtl/tb/run_kbd_upload.sh <Philips_NMS_8245.msx> <CART_FW_EN.msx> <pack without a table>
 #   packs: cd tools/CreateMSXpack; python createComp.py ...; python createDev.py
-#   pack without a character table: C-BIOS or 1chipMSX
+#   pack without a character table: 1chipMSX
 #   OLD=<git rev> or OLDDIR=<dir with rtl/ of an older core>: the packs on a core without the
 #   character mode (compatibility of new packs with released cores)
 #   DUT=<file>: memory_upload.sv under test (a mutant must fail)
