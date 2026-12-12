@@ -1,7 +1,7 @@
 // Undocumented flags of msx_cpu / TV80 against openMSX CPUCore.cc:
 //   +memptr: MEMPTR (WZ) of the Z80, z80_memptr.asm (BIT 0,(HL) after each tested instruction:
 //            flags Y / X = bits 13 / 11 of MEMPTR; expected high bytes in the program);
-//   default: INI / IND / OUTI / OUTD flags and BIT flags, Z80 or R800 (+r800=1).
+//   default: INI / IND / OUTI / OUTD flags, BIT flags and DD / FD CB d op, Z80 or R800 (+r800=1).
 // Run: wsl.exe -- bash rtl/tb/run_z80_undoc.sh
 module z80_undoc_tb;
 
@@ -103,6 +103,62 @@ function automatic logic [7:0] exp_bit(input bit_t t);
     return f;
 endfunction
 
+// ---- DD / FD CB d op, all 256 op (openMSX issue #2378, measured on FS-A1GT / FS-A1ST):
+// A=77h F=01h BC=1122h DE=3344h HL=5566h, d=05h, (IX+d) = 21h / FFh (RES) / 00h (SET).
+// Real R800: op[2:0] != 6 does nothing; 36h (SLL) does not write, F = (F & XY) | A[7].
+localparam int XCB_N = 512;                         // DD 00-FF, FD 00-FF
+localparam logic [15:0] XCB_IX = 16'hA000, XCB_RES = 16'hD000;     // program ends below A000h
+localparam logic [7:0] XCB_D = 8'h05;
+// expected after the instruction: {A, F, B, C, D, E, H, L} and (IX+d)
+typedef struct { logic [7:0] r [8]; logic [7:0] m; } xcb_t;
+
+function automatic logic [7:0] xcb_mem(input logic [7:0] op);
+    return op[7:6] == 2'b10 ? 8'hFF : op[7:6] == 2'b11 ? 8'h00 : 8'h21;
+endfunction
+
+function automatic xcb_t exp_xcb(input logic [7:0] op, input logic [15:0] ea);
+    xcb_t e;
+    logic [7:0] m = xcb_mem(op), q, f;
+    logic [8:0] cq;                                 // {carry, result}
+    logic [2:0] y = op[5:3];
+    int ri;
+    e.r = '{8'h77, 8'h01, 8'h11, 8'h22, 8'h33, 8'h44, 8'h55, 8'h66};
+    e.m = m;
+    if (r800 && op[2:0] != 3'b110) return e;
+    if (r800 && op == 8'h36) begin e.r[1] = (e.r[1] & (X | Y)) | {7'd0, e.r[0][7]}; return e; end
+    case (op[7:6])
+        2'b00: begin
+            case (y)
+                3'd0: cq = {m[7], m[6:0], m[7]};
+                3'd1: cq = {m[0], m[0], m[7:1]};
+                3'd2: cq = {m[7], m[6:0], e.r[1][0]};
+                3'd3: cq = {m[0], e.r[1][0], m[7:1]};
+                3'd4: cq = {m[7], m[6:0], 1'b0};
+                3'd5: cq = {m[0], m[7], m[7:1]};
+                3'd6: cq = {m[7], m[6:0], 1'b1};
+                default: cq = {m[0], 1'b0, m[7:1]};
+            endcase
+            q = cq[7:0];
+            f = (q & (S | Y | X)) | (q == 0 ? Z : 8'h00) | (~^q ? P : 8'h00) | {7'd0, cq[8]};
+            e.r[1] = f;
+        end
+        2'b01: begin                                // BIT: no write
+            bit_t t;
+            t.kind = 2; t.n = y; t.v = m; t.f = e.r[1];
+            f = exp_bit(t);
+            if (!r800) f = (f & ~(X | Y)) | (ea[15:8] & (X | Y));
+            e.r[1] = f;
+            return e;
+        end
+        2'b10: q = m & ~(8'h01 << y);
+        default: q = m | (8'h01 << y);
+    endcase
+    e.m = q;
+    ri = op[2:0] == 3'd7 ? 0 : op[2:0] == 3'd6 ? -1 : op[2:0] + 2;
+    if (ri >= 0) e.r[ri] = q;
+    return e;
+endfunction
+
 initial begin
     int t;
     bit memptr;
@@ -156,7 +212,24 @@ initial begin
             endcase
             save_f(16'hC800 + 16'(j));
         end
+        // data above: 2830h-2850h, 4000h-41FFh; DD / FD CB code from 4200h
+        if (pc > 16'h2800) begin errors++; $display("FAIL program %04hh overlaps data at 2830h", pc); end
+        emit(8'hC3); emit16(16'h4200); pc = 16'h4200;                   // JP 4200h
+        for (int j = 0; j < XCB_N; j++) begin
+            logic [7:0] pfx = j < 256 ? 8'hDD : 8'hFD, op = 8'(j);
+            logic [15:0] ix = XCB_IX + 16'(j * 16), res = XCB_RES + 16'(j * 16);
+            emit(pfx); emit(8'h21); emit16(ix);                         // LD IX/IY,ix
+            emit(8'h21); emit16(ix + 16'(XCB_D)); emit(8'h36); emit(xcb_mem(op));   // (IX+d) = m
+            emit(8'h11); emit(8'h01); emit(8'h77); emit(8'hD5); emit(8'hF1);       // AF = 7701h
+            emit(8'h01); emit16(16'h1122); emit(8'h11); emit16(16'h3344); emit(8'h21); emit16(16'h5566);
+            emit(pfx); emit(8'hCB); emit(XCB_D); emit(op);
+            emit(8'h31); emit16(res + 16'd10);                          // LD SP,res+10
+            emit(8'hF5); emit(8'hC5); emit(8'hD5); emit(8'hE5);         // PUSH AF, BC, DE, HL
+            emit(pfx); emit(8'hE5);                                     // PUSH IX/IY
+            emit(8'h31); emit16(16'hF000);                              // LD SP,F000h
+        end
         emit(8'hD3); emit(8'h34);                                       // OUT (34h),A
+        if (pc > 16'(XCB_IX)) begin errors++; $display("FAIL program end %04hh overlaps data", pc); end
         emit(8'h76);                                                    // HALT
     end
 
@@ -196,6 +269,25 @@ initial begin
                          bits[j].kind == 0 ? "B" : bits[j].kind == 1 ? "(HL)" : "(IX+d)", bits[j].v, bits[j].f, f, e);
             end
         end
+        for (int j = 0; j < XCB_N; j++) begin
+            logic [7:0] op = 8'(j);
+            logic [15:0] ix = XCB_IX + 16'(j * 16), res = XCB_RES + 16'(j * 16);
+            xcb_t e = exp_xcb(op, ix + 16'(XCB_D));
+            // pushed: IX L H, L H, E D, C B, F A
+            logic [7:0] g [8] = '{mem[res + 9], mem[res + 8], mem[res + 7], mem[res + 6],
+                                  mem[res + 5], mem[res + 4], mem[res + 3], mem[res + 2]};
+            logic [15:0] gix = {mem[res + 1], mem[res]};
+            logic bad = gix !== ix || mem[ix + 16'(XCB_D)] !== e.m;
+            for (int k = 0; k < 16; k++) if (k != XCB_D && mem[ix + 16'(k)] !== 8'h00) bad = 1;
+            foreach (g[k]) if (g[k] !== e.r[k]) bad = 1;
+            if (bad) begin
+                errors++;
+                $display("FAIL %s CB %02h %02h: AF BC DE HL %02h%02h %02h%02h %02h%02h %02h%02h (IX+d)=%02h, expected %02h%02h %02h%02h %02h%02h %02h%02h %02h%s",
+                         j < 256 ? "DD" : "FD", XCB_D, op, g[0], g[1], g[2], g[3], g[4], g[5], g[6], g[7],
+                         mem[ix + 16'(XCB_D)], e.r[0], e.r[1], e.r[2], e.r[3], e.r[4], e.r[5], e.r[6], e.r[7], e.m,
+                         gix !== ix ? " (IX/IY changed)" : "");
+            end
+        end
     end
     if (errors == 0) $display("PASS z80_undoc_tb %s r800=%0d", memptr ? "memptr" : "flags", r800);
     else             $display("FAILED z80_undoc_tb %s r800=%0d: %0d errors", memptr ? "memptr" : "flags", r800, errors);
@@ -204,7 +296,7 @@ end
 
 initial begin
     #20_000_000;
-    $display("FAILED z80_undoc_tb: timeout");
+    $display("FAILED z80_undoc_tb: timeout (PC area %04hh, program end %04hh)", addr, pc);
     $finish;
 end
 

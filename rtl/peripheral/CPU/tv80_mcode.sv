@@ -65,6 +65,7 @@
 //  +k05 : Version alignment by KdL 2023.05.15
 //
 //  +m01 : Revrite to systemVerilog by Molekula 2025.01.26, original: https://github.com/gnogni/ocm-pld-dev.git 95aa5e2179f28c0d8028e17203909804ce6ff66b
+//  +m05 : R800: DD / FD CB d op with a register copy is a no-op, SLL (IX+d) does not write (I_SLL2)
 
 module TV80_MCode #(
     parameter		    Mode      = 0,
@@ -129,6 +130,7 @@ module TV80_MCode #(
     output              I_EXSP,                                             // EX (SP),HL last cycle: HL <= WZ
     output              I_MULUB,
     output              I_MULU,
+    output              I_SLL2,                                             // R800 SLL (IX+d): F as openMSX sll2
     output              SetDI,
     output              SetEI,
     output        [1:0] IMode,
@@ -238,6 +240,7 @@ module TV80_MCode #(
         I_EXSP      = '0;
         I_MULUB     = '0;
         I_MULU      = '0;
+        I_SLL2      = '0;
         SetDI       = '0;
         SetEI       = '0;
         IMode       = 2'b11;
@@ -2101,6 +2104,22 @@ module TV80_MCode #(
                 ;
             end else begin
                 TStates = 3'd4;
+            end
+        end
+
+        // R800 (measured on FS-A1GT / FS-A1ST, openMSX issue #2378): DD / FD CB d op with a register
+        // copy (op[2:0] != 6) changes nothing, SLL (IX+d) only sets F. (IX+d) is read as by BIT.
+        if (R800_mode && ISet == 2'b01 && XY_State != 2'b00 && (IR[2:0] != 3'b110 || IR == 8'h36)) begin
+            MCycles     = 3'd2;
+            ALU_Op      = 4'b1000;                      // not BIT: F stays
+            Read_To_Reg = '0;
+            Save_ALU    = '0;
+            Write       = '0;
+            XYbit_undoc = '0;
+            if (MCycle == 3'd2) begin
+                Set_Addr_To = aNone;
+                TStates     = 3'd4;
+                I_SLL2      = IR == 8'h36;
             end
         end
 
