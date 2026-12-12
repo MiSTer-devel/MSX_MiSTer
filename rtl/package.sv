@@ -19,8 +19,8 @@ typedef enum logic [3:0] {DEVICE_NONE, DEVICE_ROM } device_typ_t;
 typedef enum logic {CAS_AUDIO_FILE,CAS_AUDIO_ADC} cas_audio_src_t;
 typedef enum logic [1:0] {Z80, R800, UNKN1, UNKN2} cpu_t;
 
-typedef enum logic [3:0] {CART_TYP_SCC, CART_TYP_SCC2, CART_TYP_FM_PAC, CART_TYP_MFRSD, CART_TYP_GM2, CART_TYP_FDC, CART_MEGASCC1, CART_MEGASCC2, CART_MEGA_ASCII_8, CART_MEGA_ASCII_16, CART_TYP_UNUSED10, CART_TYP_ROM, CART_TYP_EMPTY, CART_TYP_MOONSOUND, CART_TYP_MSX_MIDI } cart_typ_t;
-typedef enum logic [4:0] {DEV_NONE, DEV_OPLL, DEV_SCC, DEV_WD2793, DEV_MSX2_RAM, DEV_LATCH_PORT, DEV_KANJI, DEV_OCM_BOOT, DEV_VDP_TMS, DEV_VDP_V99xx, DEV_RTC, DEV_PSG, DEV_PPI, DEV_RESET_STATUS, DEV_TC8566AF, DEV_OPM, DEV_YM2148, DEV_DAC, DEV_SYSTIMER, DEV_S1990, DEV_TURBOR_PCM, DEV_TURBOR_PAUSE, DEV_OPL4, DEV_MSX_MIDI, DEV_MATSUSHITA, DEV_CIEL_TURBO, DEV_S1985, DEV_KANJI12, DEV_RENSHA_TURBO } device_t;
+typedef enum logic [3:0] {CART_TYP_SCC, CART_TYP_SCC2, CART_TYP_FM_PAC, CART_TYP_MFRSD, CART_TYP_GM2, CART_TYP_FDC, CART_MEGASCC1, CART_MEGASCC2, CART_MEGA_ASCII_8, CART_MEGA_ASCII_16, CART_TYP_SMXWIFI, CART_TYP_ROM, CART_TYP_EMPTY, CART_TYP_MOONSOUND, CART_TYP_MSX_MIDI } cart_typ_t;
+typedef enum logic [4:0] {DEV_NONE, DEV_OPLL, DEV_SCC, DEV_WD2793, DEV_MSX2_RAM, DEV_LATCH_PORT, DEV_KANJI, DEV_OCM_BOOT, DEV_VDP_TMS, DEV_VDP_V99xx, DEV_RTC, DEV_PSG, DEV_PPI, DEV_RESET_STATUS, DEV_TC8566AF, DEV_OPM, DEV_YM2148, DEV_DAC, DEV_SYSTIMER, DEV_S1990, DEV_TURBOR_PCM, DEV_TURBOR_PAUSE, DEV_OPL4, DEV_MSX_MIDI, DEV_MATSUSHITA, DEV_CIEL_TURBO, DEV_S1985, DEV_KANJI12, DEV_RENSHA_TURBO, DEV_SMXWIFI = 5'd30 } device_t;
 typedef enum logic [5:0] {MAPPER_NONE, MAPPER_OFFSET, MAPPER_ASCII16, MAPPER_RTYPE, MAPPER_ASCII8, MAPPER_KOEI, MAPPER_WIZARDY, MAPPER_KONAMI, 
                           MAPPER_FMPAC, MAPPER_GM2, VY0010, MAPPER_KONAMI_SCC, MAPPER_MSX2, MAPPER_GENERIC16KB, MAPPER_CROSS_BLAIM, MAPPER_GENERIC8KB, 
                           MAPPER_HARRY_FOX, MAPPER_ZEMINA_80, MAPPER_ZEMINA_90, MAPPER_KONAMI_SCC_PLUS, 
@@ -373,6 +373,18 @@ interface wave_bus_if;
     );
 endinterface
 
+// Bytes exchanged by the SM-X ports and the host mailbox.
+interface smxwifi_stream_if;
+    logic reset, clear_rx;
+    logic [7:0] tx_data, rx_data;
+    logic tx_valid, tx_pop, rx_ready, rx_push;
+
+    modport device(output reset, clear_rx, tx_data, tx_valid, rx_ready,
+                   input tx_pop, rx_data, rx_push);
+    modport mailbox(input reset, clear_rx, tx_data, tx_valid, rx_ready,
+                    output tx_pop, rx_data, rx_push);
+endinterface
+
 package MSX;
 
     // One-directional bundles (driver -> readers) between slots, mappers and devices.
@@ -537,7 +549,7 @@ package MSX;
         CART_SRC_DB,            // ROM found in the mapper DB
         CART_SRC_PLAIN,         // ROM not in the DB (or no DB): plain ROM, fw 20 / 21 / 22
         CART_SRC_NO_ROM,        // ROM chosen, no ROM file loaded
-        CART_SRC_LEFT_OUT,      // FDC cartridge left out, the machine has its own FDC
+        CART_SRC_LEFT_OUT,      // cartridge left out because its device is already present
         CART_SRC_FAIL           // ROM refused (see the error)
     } cart_src_t;
 

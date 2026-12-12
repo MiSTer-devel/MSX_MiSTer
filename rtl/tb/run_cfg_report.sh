@@ -3,6 +3,7 @@
 # Usage: wsl.exe -- bash rtl/tb/run_cfg_report.sh <Philips_VG_8020-00.msx> <CART_FW_EN.msx>
 #   EXTRA="+busy": DDR3 randomly busy
 #   EXTRA="+fdcpack=<Philips_NMS_8245.msx>": FDC cartridge in a machine with its own FDC
+#   EXTRA="+smxwifi": the SM-X device and the Nextor storage slot
 set -e
 PACK=$(realpath "$1"); FW=$(realpath "$2")
 cd "$(dirname "$0")"

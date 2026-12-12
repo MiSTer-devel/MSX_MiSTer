@@ -45,6 +45,7 @@ module msx #(parameter sysCLK)
    input              [7:0] uart_rx_data,
    input                    uart_rx,
    output                   uart_tx,
+   smxwifi_stream_if          smxwifi_stream,
    //Cassete
    output                   tape_motor_on,
    input                    tape_in,
@@ -271,6 +272,7 @@ devices #(.sysCLK(sysCLK)) devices
    .uart_rx(uart_rx),
    .uart_tx(uart_tx),
    .uart_rx_data(uart_rx_data),
+   .smxwifi_stream(smxwifi_stream),
    .joy(joy),
    .tape_in(tape_in),
    .tape_motor_on(tape_motor_on),

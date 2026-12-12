@@ -81,7 +81,8 @@ class CreateDevNamesTest(unittest.TestCase):
         self.assertEqual(mappers[43], 'MSXDOS2')
         self.assertEqual(devices[3], 'WD2793')
         self.assertEqual(fws[21], '0x4000')
-        self.assertEqual(fws[10], '')           # free FW ID
+        self.assertEqual(fws[10], 'SMXWIFI')
+        self.assertEqual(fws[15], '')           # free FW ID
 
     def test_core_part_unchanged(self):
         """What the core reads (header 0-7, table, configurations, ROMs) stays as before."""

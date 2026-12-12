@@ -294,4 +294,11 @@
       </block>
     </secondary>
   </fw>
+  <fw name="SMXWIFI">
+    <block start="1" count="1">
+      <filename>ESPUNAPI_IO.rom</filename>
+      <SHA1>8ef4c1777db8a913fa4694204228c4af44077ffe</SHA1>
+      <device port="0x06" mask="0xFE" memory="block">SMXWIFI</device>
+    </block>
+  </fw>
 </fwConfig>

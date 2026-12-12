@@ -24,7 +24,7 @@
 
 // 8-bit version
 
-module ddram (
+module ddram #(parameter bit WORD_PORT = 0) (
     input         reset,
 	input         DDRAM_CLK,
 
@@ -44,10 +44,18 @@ module ddram (
 	input         we,          // cpu requests write
 	input         rd,          // cpu requests read
 	output        ready,       // dout is valid. Ready to accept new read/write.
-	output [63:0] dout64
+	output [63:0] dout64,
+
+    // Uncached, aligned 32-bit HPS mailbox access (low half of each DDR word).
+    input               word_req,
+    input               word_we,
+    input        [28:0] word_addr,
+    input        [31:0] word_din,
+    output logic [31:0] word_dout,
+    output logic        word_done = 0
 );
 
-typedef enum logic [1:0] {INIT, IDLE, READ} state_t;
+typedef enum logic [2:0] {INIT, IDLE, READ, WORD_READ, WORD_WRITE} state_t;
 
 // A request is latched when it arrives and issued once DDRAM_BUSY (Avalon waitrequest)
 // is low: a request during BUSY used to be lost while ready stayed 1.
@@ -79,6 +87,13 @@ begin
 	old_reset <= reset;
 	old_rd <= rd;
 	old_we <= we;
+    word_done <= 0;
+
+    if (WORD_PORT && state == WORD_READ && DDRAM_DOUT_READY) begin
+        word_dout <= DDRAM_DOUT[31:0];
+        word_done <= 1;
+        state <= IDLE;
+    end
 
 	// latch requests: a read hit is served at once, a miss or a write waits for the bus
 	if(wr_rq) begin
@@ -130,13 +145,27 @@ begin
 					DDRAM_ADDR     <= {4'b0011, ram_address[27:3]}; // RAM at 0x30000000
 					state          <= READ;
 				end
+                else if (WORD_PORT && word_req && !word_done && !wr_rq && !rd_rq) begin
+                    DDRAM_ADDR     <= word_addr;
+                    DDRAM_BURSTCNT <= 1;
+                    DDRAM_BE       <= word_we ? 8'h0F : 8'hFF;
+                    DDRAM_DIN      <= {32'b0, word_din};
+                    DDRAM_WE       <= word_we;
+                    DDRAM_RD       <= !word_we;
+                    state          <= word_we ? WORD_WRITE : WORD_READ;
+                end
+
 			end
+            WORD_WRITE: begin
+                word_done <= 1;
+                state <= IDLE;
+            end
 			default: ;
 		endcase
 	end
 
 	if(old_reset && ~reset) begin
-		state   <= INIT;
+        if (!WORD_PORT || !((state == WORD_READ || state == WORD_WRITE))) state <= INIT;
 		cached  <= 0;
 		rd_pend <= 0;
 		wr_pend <= 0;

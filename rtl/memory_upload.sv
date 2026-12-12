@@ -750,6 +750,9 @@ module memory_upload
                             if (fdc_cart_off && !conf[3][0]) begin
                                 $display("BLOCK CART 0 LEFT OUT: the machine has its own FDC");
                                 cart_report[0].src <= MSX::CART_SRC_LEFT_OUT;
+                            end else if (cart_conf[conf[3][0]].typ == CART_TYP_SMXWIFI &&
+                                         io_device[DEV_SMXWIFI][0].enable) begin
+                                cart_report[conf[3][0]].src <= MSX::CART_SRC_LEFT_OUT;
                             end else if (cart_conf[conf[3][0]].typ == CART_TYP_ROM) begin
                                 // a ROM is refused until the DB or the plain ROM gives a configuration
                                 cart_report[conf[3][0]].src <= conf_rom_size > '0 ? MSX::CART_SRC_FAIL : MSX::CART_SRC_NO_ROM;
