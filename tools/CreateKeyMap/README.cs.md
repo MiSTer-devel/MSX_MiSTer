@@ -127,8 +127,8 @@ klávesnici tedy na každém stroji napíše `2`, AltGr+V napíše `@` a mrtvá 
 písmeno s diakritikou, pokud ho stroj má. Klávesy, které nejsou znaky (kurzory, funkční klávesy,
 Enter, Ctrl, Caps Lock, ...), zůstávají poziční. Levý Alt je GRAPH a F10 je CODE v obou režimech;
 dokud se některý z nich drží, jsou znakové klávesy poziční, takže grafické a národní znaky stroje
-zůstávají dosažitelné. Stejně tak, dokud je zapnutá kana (LED KANA stroje): kana se píše pozičně. Pravý Alt je AltGr u rozložení, která ho mají, u ostatních GRAPH. Stroj bez
-tabulky stroje (C-BIOS, 1chipMSX) zůstává poziční.
+zůstávají dosažitelné. Stejně tak, dokud je zapnutá kana (LED KANA stroje): kana se píše pozičně. Pravý Alt je AltGr u rozložení, která ho mají, u ostatních GRAPH. 1chipMSX
+tabulku stroje nemá (jeho BIOS je na SD kartě) a zůstává poziční.
 
 ### Složky
 
@@ -146,11 +146,14 @@ Formáty tabulek jsou popsané na začátku `core/kbd_tables.py`.
 
 ```
 cd tools/CreateKeyMap
-python bios/bios_keys.py --openmsx <openmsx.exe> --roms <složka systémových ROM>
+python bios/bios_keys.py --openmsx <openmsx.exe> --roms <složka systémových ROM> --roms <C-BIOS>/roms --machines <C-BIOS>/configs/openMSX
 python bios/key_unicode.py --charsets <openMSX share/unicodemaps/character_set_mappings>
 python pc/pc_layouts.py --cldr <složka> --fetch --xkb <složka xkb> --keysymdef <keysymdef.h>
 python core/kbd_tables.py --xml ../CreateMSXpack/Computer
 ```
+
+`<C-BIOS>` je rozbalené vydání C-BIOSu; stroje C-BIOS se čtou s jeho konfiguracemi openMSX a ROM.
+`--roms` i `--machines` lze opakovat.
 
 Po změně poziční tabulky nebo XML stroje stačí poslední krok; první tři jsou potřeba jen při
 přidání strojů nebo rozložení PC. `kbd_tables.py` své tabulky čte zpět stejnými vyhledáními, jaká

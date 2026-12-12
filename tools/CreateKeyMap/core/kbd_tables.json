@@ -27,6 +27,15 @@
    "machines": 10,
    "words": 496
   },
+  "20c698c8": {
+   "alias": {
+    "U+005C": "U+00A5"
+   },
+   "characters": 96,
+   "dead_keys": 0,
+   "machines": 6,
+   "words": 208
+  },
   "23b8ca22": {
    "alias": {
     "U+20A9": "U+005C"
@@ -98,7 +107,7 @@
    },
    "characters": 97,
    "dead_keys": 0,
-   "machines": 1,
+   "machines": 19,
    "words": 210
   },
   "a4ebacdc": {
@@ -747,6 +756,174 @@
    "has_keypad": false,
    "has_yesno_keys": false,
    "image": "f42785d8"
+  },
+  "MSX - C-BIOS": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "97b28f29"
+  },
+  "MSX - C-BIOS BR": {
+   "charset": "BR",
+   "code_locks": 0,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "97b28f29"
+  },
+  "MSX - C-BIOS BR Disk": {
+   "charset": "BR",
+   "code_locks": 0,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "97b28f29"
+  },
+  "MSX - C-BIOS Disk": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "97b28f29"
+  },
+  "MSX - C-BIOS EU": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "97b28f29"
+  },
+  "MSX - C-BIOS EU Disk": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "97b28f29"
+  },
+  "MSX - C-BIOS JP": {
+   "charset": "JP",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "20c698c8"
+  },
+  "MSX - C-BIOS JP Disk": {
+   "charset": "JP",
+   "code_locks": 0,
+   "has_keypad": false,
+   "has_yesno_keys": false,
+   "image": "20c698c8"
+  },
+  "MSX2 - C-BIOS": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "97b28f29"
+  },
+  "MSX2 - C-BIOS BR": {
+   "charset": "BR",
+   "code_locks": 0,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "97b28f29"
+  },
+  "MSX2 - C-BIOS BR Disk": {
+   "charset": "BR",
+   "code_locks": 0,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "97b28f29"
+  },
+  "MSX2 - C-BIOS Disk": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "97b28f29"
+  },
+  "MSX2 - C-BIOS EU": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "97b28f29"
+  },
+  "MSX2 - C-BIOS EU Disk": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "97b28f29"
+  },
+  "MSX2 - C-BIOS JP": {
+   "charset": "JP",
+   "code_locks": 0,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "20c698c8"
+  },
+  "MSX2 - C-BIOS JP Disk": {
+   "charset": "JP",
+   "code_locks": 0,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "20c698c8"
+  },
+  "MSX2+ - C-BIOS": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "97b28f29"
+  },
+  "MSX2+ - C-BIOS BR": {
+   "charset": "BR",
+   "code_locks": 0,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "97b28f29"
+  },
+  "MSX2+ - C-BIOS BR Disk": {
+   "charset": "BR",
+   "code_locks": 0,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "97b28f29"
+  },
+  "MSX2+ - C-BIOS Disk": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "97b28f29"
+  },
+  "MSX2+ - C-BIOS EU": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "97b28f29"
+  },
+  "MSX2+ - C-BIOS EU Disk": {
+   "charset": "INT",
+   "code_locks": 0,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "97b28f29"
+  },
+  "MSX2+ - C-BIOS JP": {
+   "charset": "JP",
+   "code_locks": 0,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "20c698c8"
+  },
+  "MSX2+ - C-BIOS JP Disk": {
+   "charset": "JP",
+   "code_locks": 0,
+   "has_keypad": true,
+   "has_yesno_keys": false,
+   "image": "20c698c8"
   },
   "Mitsubishi_ML-8000": {
    "charset": "JP",

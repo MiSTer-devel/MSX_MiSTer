@@ -1,2 +1,4 @@
 *
 !.gitignore
+!C-BIOS/
+!C-BIOS/*.msx

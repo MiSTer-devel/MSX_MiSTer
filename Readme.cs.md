@@ -21,13 +21,13 @@ Pro plnou funkci jádro potřebuje také **konfiguraci rozšiřujících modulů
 Třetím konfiguračním souborem je **databáze ROM podle CRC32** (*DB MAPPERS*), která známým kontrolním součtům přiřazuje správný typ mapperu. Jádro tak pro každý načtený obraz ROM samo vybere vhodný mapper.
 
 ## Podporované modely MSX
-**[Podporované modely MSX](ComputersModel.cs.md)** – 234 definic strojů od 37 výrobců:
+**[Podporované modely MSX](ComputersModel.cs.md)** – 256 definic strojů od 37 výrobců:
 
 | Generace | Strojů |
 |---|---|
-| MSX1 | 135 (124 s VDP TMS99xx, 11 s V9938 a BIOSem MSX1) |
-| MSX2 | 86 |
-| MSX2+ | 9 |
+| MSX1 | 142 (131 s VDP TMS99xx, 11 s V9938 a BIOSem MSX1) |
+| MSX2 | 93 |
+| MSX2+ | 17 |
 | MSX turbo R | 3 (Panasonic FS-A1ST, FS-A1GT, Aucnet NIA-2001) |
 | 1chipMSX / OCM (třída MSX2+) | 1 |
 
@@ -38,7 +38,7 @@ Jádro potřebuje **alespoň balíček stroje** (ROM PACK). Zbytek závisí na t
 
 | Soubor | Potřeba? | Poznámky |
 |---|---|---|
-| Balíček stroje `<model>.msx` | **Ano** | Bez něj nic neběží. Vytvoří ho update_msx_packs z ROM stroje (`createComp.py`). Stroje C-BIOS (MSX, MSX2) a 1chipMSX lze vytvořit bez komerčních ROM, jejich ROM jsou součástí repozitáře. |
+| Balíček stroje `<model>.msx` | **Ano** | Bez něj nic neběží. Vytvoří ho update_msx_packs z ROM stroje (`createComp.py`). Stroje C-BIOS (MSX, MSX2, MSX2+) a 1chipMSX lze vytvořit bez komerčních ROM, jejich ROM jsou součástí repozitáře; hotové balíčky jsou v `tools/CreateMSXpack/MSX/C-BIOS/`. |
 | FW balíček `CART_FW_EN.msx` nebo `CART_FW_JP.msx` | Pro **jakoukoli cartridge** | Potřeba pro každý typ cartridge, **včetně obyčejné ROM**. Obsahuje ROM cartridge (BIOS FM-PAC, `GM2.ROM`, `VY0010.ROM`, `mfrsd.ROM`, `yrw801.rom`, ...). Vytvoří ho update_msx_packs (`createDev.py`). Balíčky EN a JP se liší jen ROM FM-PAC. Cartridge, jejíž ROM v balíčku chybí, se do něj nezahrne. |
 | Databáze mapperů `vampier.db` | Volitelná | Potřeba pro ROM větší než 64 KB a pro ROM se speciálním mapperem. ROM do 64 KB běží bez ní jako obyčejná ROM. Vytvoří ji update_msx_packs z aktuální databáze ROM; hotový soubor: `tools/CreateCRC/vampier.db`. |
 | Obrazy ROM `.ROM`, disků `.DSK`, pásek `.CAS` | Volitelné | `.DSK` musí být surový obraz 720K, 640K, 360K nebo 320K. |
@@ -72,7 +72,7 @@ Stručně: nainstalujte **Python 3**, ROM dejte do adresáře `ROM` v `tools/Cre
 Jádro běží i **bez přídavné desky SDRAM**, ale jen v menších sestavách. Uvnitř FPGA má 256 KB paměti. Tam se ukládá nejdřív vše, co stroj potřebuje: jeho ROM, jeho RAM a pak cartridge ve slotech A a B. Teprve to, co se nevejde, jde do SDRAM.
 
 **Bez SDRAM funguje:**
-- **191 z 234 strojů**: téměř všechny MSX1 a většina MSX2 s 64 nebo 128 KB RAM (např. Philips VG 8020, NMS 8245/8250, VG 8235, Sony HB-F1, HB-F9P).
+- **213 z 256 strojů**: téměř všechny MSX1 a většina MSX2 s 64 nebo 128 KB RAM (např. Philips VG 8020, NMS 8245/8250, VG 8235, Sony HB-F1, HB-F9P).
 - Cartridge, pokud se vejdou do zbytku z 256 KB. Zbývá asi **160 KB** u běžného MSX1 (64 KB RAM) a asi **64 KB** u běžného MSX2 (128 KB RAM). Cartridge zabere velikost své ROM a k tomu svou SRAM nebo RAM: FM-PAC 72 KB, Game Master 2 136 KB, SCC+ 128 KB.
 
 **Potřebuje SDRAM:**
@@ -108,7 +108,7 @@ Se SDRAM stačí modul 32 MB. Největší stroj (1chipMSX) potřebuje asi 8 MB, 
 | Mouse | None (výchozí) / Port 2 / Port 1: joystickový port, ve kterém je myš PS/2, jako by v něm byla zapojená; joystick tohoto portu se nepoužije. S None jsou oba porty joysticky. |
 | Joysticks Swap | No (výchozí) / Yes: první joystick MiSTeru jde do portu 2 MSX, druhý do portu 1 (pro hry, které čtou joystick jen v portu 2). Myš zůstává v portu zvoleném v Mouse. |
 | Ren-Sha Turbo | Off (výchozí) / 1–7: automatická střelba mezerníkem a tlačítkem A obou joystickových portů, asi 15 až 63 stisků za sekundu. Jen u strojů, které tento přepínač mají: Panasonic FS-A1FX, FS-A1WX, FS-A1WSX, FS-A1ST, FS-A1GT, Sanyo PHC-35J, PHC-70FD, Sony HB-F1II, HB-F1XD, HB-F1XDmk2, HB-F1XDJ, HB-F1XV. |
-| Keyboard | Positional (výchozí): klávesa PC je klávesa MSX na stejném místě klávesnice. US / UK / German / French / Spanish / Czech / Czech QWERTY / Japanese: nastavte rozložení své klávesnice PC a klávesa píše znak, který je na ní natištěný, na každém stroji a včetně Shiftu, AltGr a mrtvých kláves, pokud stroj ten znak má. Levý Alt je GRAPH a F10 je CODE; dokud se některý z nich drží, jsou klávesy poziční, takže grafické a národní znaky stroje zůstávají dosažitelné. Stroje s C-BIOSem jsou vždy poziční. Japonské klávesy a kana: viz [Klávesnice japonských strojů](#klávesnice-japonských-strojů). Na 1chipMSX se nezobrazuje. |
+| Keyboard | Positional (výchozí): klávesa PC je klávesa MSX na stejném místě klávesnice. US / UK / German / French / Spanish / Czech / Czech QWERTY / Japanese: nastavte rozložení své klávesnice PC a klávesa píše znak, který je na ní natištěný, na každém stroji a včetně Shiftu, AltGr a mrtvých kláves, pokud stroj ten znak má. Levý Alt je GRAPH a F10 je CODE; dokud se některý z nich drží, jsou klávesy poziční, takže grafické a národní znaky stroje zůstávají dosažitelné. Japonské klávesy a kana: viz [Klávesnice japonských strojů](#klávesnice-japonských-strojů). Na 1chipMSX se nezobrazuje. |
 | Kana layout | Machine (výchozí) / JIS / 50on: rozložení kany japonských strojů, viz [Klávesnice japonských strojů](#klávesnice-japonských-strojů). Machine je rozložení skutečné klávesnice; JIS píše kanu podle popisků japonské klávesnice PC na každém japonském stroji. Na 1chipMSX se nezobrazuje. |
 | MIDI | **User Port**: MT32-pi (výchozí; [MT32-pi](https://github.com/dwhinham/mt32-pi) nebo jen MIDI OUT na pinu 1), MIDI In/Out (adaptér MIDI: OUT na pinu 1, IN na pinu 0), Off. Jakmile se MT32-pi najde, objeví se jeho volby: Use MT32-pi, Show Info (No / Yes: zpráva při změně jeho režimu / LCD-On / LCD-Auto: jeho displej v levém horním rohu obrazu, stále nebo 3 s po změně), výchozí Synth (Munt, FluidSynth), Munt ROM, SoundFont a Reset Hanging Notes. |
 | Video | Poměr stran, scandoubler (None, HQ2x, CRT 25/50/75 %), Vertical Crop, Scale (Normal, V-Integer, Narrower/Wider HV-Integer, HV-Integer), Border (platí pro VDP TMS i V99xx), Status LEDs (Off, On, Auto: popisky FDD, CAPS, KANA, PAUSE, TURBO a R800 dole v obraze, dokud LED svítí, v Auto jen 3 sekundy po změně některé LED). |

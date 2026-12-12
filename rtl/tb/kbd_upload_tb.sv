@@ -1,7 +1,7 @@
 // Keyboard tables from the machine pack: memory_upload loads the positional table and the
 // character table (KEYBOARD_LAYOUT records of kind 0 and 1) into the memories of keyboard.sv.
 //   - pack with a character table: both memories hold the tables, chars_valid is set
-//   - pack without one (C-BIOS, 1chipMSX) loaded after it: chars_valid is cleared, no error
+//   - pack without one (1chipMSX) loaded after it: chars_valid is cleared, no error
 //   - the first pack again: the table is back
 //   - a table of an unknown kind is skipped, the tables stay
 //   - a pack of a higher format level (header byte 5) is refused with NOT SUPPORTED CONF

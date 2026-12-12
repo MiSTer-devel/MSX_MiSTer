@@ -4,19 +4,19 @@
 
 Zpět na [Readme](Readme.cs.md).
 
-Jádro není svázáno s jedním počítačem: každý stroj níže je definice (soubor XML v `tools/CreateMSXpack/Computer/`), která se převede na ROM PACK (`.msx`). Je zde **234 definic** od 37 výrobců:
+Jádro není svázáno s jedním počítačem: každý stroj níže je definice (soubor XML v `tools/CreateMSXpack/Computer/`), která se převede na ROM PACK (`.msx`). Je zde **256 definic** od 37 výrobců:
 
 | Generace | Počet |
 |---|---|
-| MSX1 | 135 (124 s VDP TMS99xx, 11 s V9938 a BIOSem MSX1) |
-| MSX2 | 86 |
-| MSX2+ | 9 |
+| MSX1 | 142 (131 s VDP TMS99xx, 11 s V9938 a BIOSem MSX1) |
+| MSX2 | 93 |
+| MSX2+ | 17 |
 | MSX turbo R | 3 |
 | 1chipMSX / OCM (třída MSX2+) | 1 |
 
 166 z nich vzniklo v listopadu a prosinci 2026 převodem popisů strojů z openMSX (`share/machines`).
 
-**Obrazy ROM nejsou součástí.** ROM si dodáte sami a balíčky si sestavíte nástrojem [CreateMSXpack](tools/CreateMSXpack/README.cs.md) (viz též [Nástroje](tools/README.cs.md)). Bez vlastních ROM lze sestavit jen oba stroje C-BIOS a 1chipMSX. **1chipMSX** navíc potřebuje `OCM-BIOS.DAT` jako první soubor v obrazu SD karty (VHD) s FAT16.
+**Obrazy ROM nejsou součástí.** ROM si dodáte sami a balíčky si sestavíte nástrojem [CreateMSXpack](tools/CreateMSXpack/README.cs.md) (viz též [Nástroje](tools/README.cs.md)). Bez vlastních ROM lze sestavit jen stroje C-BIOS a 1chipMSX; balíčky C-BIOS jsou hotové v `tools/CreateMSXpack/MSX/C-BIOS/`. **1chipMSX** navíc potřebuje `OCM-BIOS.DAT` jako první soubor v obrazu SD karty (VHD) s FAT16.
 
 Poznámky k tabulkám:
 - Modely jsou odkazovány na [msx.org](https://www.msx.org/). Odkaz označený **†** vede na stránku, která model pokrývá jako variantu (stránka celé rodiny). Modely bez odkazu stránku na msx.org nemají (stroje s C-BIOS, Expert Turbo a PHC-SPC).
@@ -46,10 +46,34 @@ Poznámky k tabulkám:
 | [Perfect MSX1](https://www.msx.org/wiki/Bawareth_Perfect_MSX1) | MSX1 | Arabský MSX1 odvozený od Daewoo CPC-200. | 64 KB RAM |
 
 ## C-BIOS (open-source firmware, ne skutečný výrobek)
+Obecné stroje se svobodným [C-BIOSem](https://cbios.github.io/) 0.34; ROM jsou v repozitáři. Varianty Disk mají navíc disketovou ROM C-BIOSu, která spustí MSX-DOS 1.
+
 | Model | Gen. | Popis | Klíčový vestavěný hardware |
 |---|---|---|---|
-| MSX - C-BIOS | MSX1 | Obecný MSX1 se svobodným C-BIOSem; ROM jsou v repozitáři. | 64 KB RAM |
-| MSX2 - C-BIOS | MSX2 | Obecný MSX2 se svobodným C-BIOSem; ROM jsou v repozitáři. | mapper 128 KB, RTC |
+| MSX - C-BIOS | MSX1 | Klávesnice a znaková sada US, 60 Hz. Spouští jen cartridge. | 64 KB RAM |
+| MSX - C-BIOS Disk | MSX1 | Klávesnice a znaková sada US, 60 Hz. Spustí MSX-DOS z diskety. | 64 KB RAM, disketová mechanika WD2793 |
+| MSX - C-BIOS EU | MSX1 | Klávesnice a znaková sada US, 50 Hz. Spouští jen cartridge. | 64 KB RAM |
+| MSX - C-BIOS EU Disk | MSX1 | Klávesnice a znaková sada US, 50 Hz. Spustí MSX-DOS z diskety. | 64 KB RAM, disketová mechanika WD2793 |
+| MSX - C-BIOS JP | MSX1 | Japonská klávesnice (kana 50-on) a znaková sada, 60 Hz. Spouští jen cartridge. | 64 KB RAM |
+| MSX - C-BIOS JP Disk | MSX1 | Japonská klávesnice (kana 50-on) a znaková sada, 60 Hz. Spustí MSX-DOS z diskety. | 64 KB RAM, disketová mechanika WD2793 |
+| MSX - C-BIOS BR | MSX1 | Klávesnice US, brazilská znaková sada, 60 Hz. Spouští jen cartridge. | 64 KB RAM |
+| MSX - C-BIOS BR Disk | MSX1 | Klávesnice US, brazilská znaková sada, 60 Hz. Spustí MSX-DOS z diskety. | 64 KB RAM, disketová mechanika WD2793 |
+| MSX2 - C-BIOS | MSX2 | Klávesnice a znaková sada US, 60 Hz. Spouští jen cartridge. | mapper 128 KB, RTC |
+| MSX2 - C-BIOS Disk | MSX2 | Klávesnice a znaková sada US, 60 Hz. Spustí MSX-DOS z diskety. | mapper 128 KB, RTC, disketová mechanika WD2793 |
+| MSX2 - C-BIOS EU | MSX2 | Klávesnice a znaková sada US, 50 Hz. Spouští jen cartridge. | mapper 128 KB, RTC |
+| MSX2 - C-BIOS EU Disk | MSX2 | Klávesnice a znaková sada US, 50 Hz. Spustí MSX-DOS z diskety. | mapper 128 KB, RTC, disketová mechanika WD2793 |
+| MSX2 - C-BIOS JP | MSX2 | Japonská klávesnice (kana 50-on) a znaková sada, 60 Hz. Spouští jen cartridge. | mapper 128 KB, RTC |
+| MSX2 - C-BIOS JP Disk | MSX2 | Japonská klávesnice (kana 50-on) a znaková sada, 60 Hz. Spustí MSX-DOS z diskety. | mapper 128 KB, RTC, disketová mechanika WD2793 |
+| MSX2 - C-BIOS BR | MSX2 | Klávesnice US, brazilská znaková sada, 60 Hz. Spouští jen cartridge. | mapper 128 KB, RTC |
+| MSX2 - C-BIOS BR Disk | MSX2 | Klávesnice US, brazilská znaková sada, 60 Hz. Spustí MSX-DOS z diskety. | mapper 128 KB, RTC, disketová mechanika WD2793 |
+| MSX2+ - C-BIOS | MSX2+ | Klávesnice a znaková sada US, 60 Hz. Spouští jen cartridge. | V9958, mapper 128 KB, RTC, MSX-MUSIC |
+| MSX2+ - C-BIOS Disk | MSX2+ | Klávesnice a znaková sada US, 60 Hz. Spustí MSX-DOS z diskety. | V9958, mapper 128 KB, RTC, MSX-MUSIC, disketová mechanika WD2793 |
+| MSX2+ - C-BIOS EU | MSX2+ | Klávesnice a znaková sada US, 50 Hz. Spouští jen cartridge. | V9958, mapper 128 KB, RTC, MSX-MUSIC |
+| MSX2+ - C-BIOS EU Disk | MSX2+ | Klávesnice a znaková sada US, 50 Hz. Spustí MSX-DOS z diskety. | V9958, mapper 128 KB, RTC, MSX-MUSIC, disketová mechanika WD2793 |
+| MSX2+ - C-BIOS JP | MSX2+ | Japonská klávesnice (kana 50-on) a znaková sada, 60 Hz. Spouští jen cartridge. | V9958, mapper 128 KB, RTC, MSX-MUSIC |
+| MSX2+ - C-BIOS JP Disk | MSX2+ | Japonská klávesnice (kana 50-on) a znaková sada, 60 Hz. Spustí MSX-DOS z diskety. | V9958, mapper 128 KB, RTC, MSX-MUSIC, disketová mechanika WD2793 |
+| MSX2+ - C-BIOS BR | MSX2+ | Klávesnice US, brazilská znaková sada, 60 Hz. Spouští jen cartridge. | V9958, mapper 128 KB, RTC, MSX-MUSIC |
+| MSX2+ - C-BIOS BR Disk | MSX2+ | Klávesnice US, brazilská znaková sada, 60 Hz. Spustí MSX-DOS z diskety. | V9958, mapper 128 KB, RTC, MSX-MUSIC, disketová mechanika WD2793 |
 
 ## CIEL (Brazílie)
 | Model | Gen. | Popis | Klíčový vestavěný hardware |

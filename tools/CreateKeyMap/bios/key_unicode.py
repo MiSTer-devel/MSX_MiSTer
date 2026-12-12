@@ -34,9 +34,13 @@ FONTS = {
     '99bdca4d': 'MSXVIDBH.TXT',     # Brazilian, Sharp HotBit 1.1
     'b9a46c62': 'MSXVIDDK.TXT',     # Danish
     'c16514ac': 'MSXVIDPL.TXT',     # Polish
+    '293feecd': 'MSXVID.TXT',       # C-BIOS international and EU
+    '67b26b26': 'MSXVIDBR.TXT',     # C-BIOS BR
+    'e83b3220': 'MSXVIDJP.TXT',     # C-BIOS JP
 }
 # (font hash, code) -> Unicode or None (no such glyph): where the font differs from the mapping file
 FIX = {('8880a2f4', c): None for c in list(range(0x01, 0x10)) + [0x1E, 0x1F]}     # Nikko PC-70100: no kanji glyphs
+FIX[('67b26b26', 0x9E)] = '\u20a7'                       # C-BIOS BR: peseta as in the international font, not cruzeiro
 ASCII_REF = 'e2127084'
 
 MOD_ORDER = ['', 'SHIFT', 'CODE', 'SHIFT+CODE', 'GRAPH', 'SHIFT+GRAPH']
