@@ -84,7 +84,7 @@ assign msx_user_config.cas_audio_src         = cas_audio_src_t'(HPS_status[40]);
 assign msx_user_config.border                = HPS_status[41];
 assign msx_user_config.tape_monitor          = ~HPS_status[42];   // 0 = On (default)
 assign msx_user_config.joy_swap              = HPS_status[13];
-assign msx_user_config.mouse_mode            = HPS_status[92:91];
+assign msx_user_config.mouse_mode            = HPS_status[96:95];
 assign msx_user_config.kbd_layout            = HPS_status[90:87];
 assign msx_user_config.kana_layout           = HPS_status[94:93];
 assign msx_user_config.volume                = HPS_status[83:57];  // OSD Audio page

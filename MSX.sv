@@ -99,9 +99,10 @@ reset_sync rst_sync_sdram (.clk(clk_sdram), .arst(~locked_sdram),          .rst(
 //           tape, 3 bit each (MSX::volume_t)
 //  [86:84]  Ren-Sha Turbo: off / speed 1-7
 //  [90:87]  keyboard: positional / PC layout (numbers of tools/CreateKeyMap/core/kbd_tables.py)
-//  [92:91]  mouse: port 2 / port 1 / none (the port always holds the mouse)
+//  [92:91]  free (was mouse port 2 / port 1 / none until 2026-12)
 //  [94:93]  kana layout: machine / JIS / 50on (PSG port A bit 6)
-// Free: [14], [37:35], [39], [127:95]
+//  [96:95]  mouse: none / port 2 / port 1 (the port always holds the mouse)
+// Free: [14], [37:35], [39], [92:91], [127:97]
 // status_menumask: [12:0] msx_system, [13] MT32-pi found, [14] toggles on its mode report,
 // [15] msx_system (Ren-Sha Turbo)
 // (the OSD is redrawn when the mask changes)
@@ -149,7 +150,7 @@ localparam CONF_STR = {
    "HBF5,CAS,Cas File,31700000;",
    "HBT9,Tape Rewind;",
    "-;",
-   "O[92:91],Mouse,Port 2,Port 1,None;",
+   "O[96:95],Mouse,None,Port 2,Port 1;",
    "O[13],Joysticks Swap,No,Yes;",
    "hFO[86:84],Ren-Sha Turbo,Off,1,2,3,4,5,6,7;",
    "H3O[90:87],Keyboard,Positional,US,UK,German,French,Spanish,Czech,Czech QWERTY,Japanese;",

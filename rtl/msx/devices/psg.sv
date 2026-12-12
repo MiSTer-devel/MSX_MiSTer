@@ -26,7 +26,7 @@ module dev_psg (
     input                  joy_swap,        // OSD Joysticks Swap: MiSTer joystick 1 to port 2, 2 to port 1
     input            [1:0] kana_layout,     // OSD Kana layout: 0 (3) machine, 1 JIS, 2 50on
     input         [24:0]   ps2_mouse,
-    input            [1:0] mouse_mode,      // OSD Mouse: 0 port 2, 1 port 1, 2 none
+    input            [1:0] mouse_mode,      // OSD Mouse: 0 none, 1 port 2, 2 port 1
     input                  tape_in,
     input                  rensha,          // Ren-Sha Turbo: trigger A reads as released
     input                  psg_echo,        // Yamanooto ECHO: a cartridge PSG also on A0h-A1h
@@ -45,8 +45,8 @@ module dev_psg (
     // and over a joystick there), as a mouse plugged in; the other port is the joystick. Fixed,
     // so the device a game detects at its start stays (no switching on mouse / joystick use).
     // Pin 8 is the mouse strobe.
-    wire       mouse_on   = mouse_mode == 2'd0 || mouse_mode == 2'd1;
-    wire       mouse_port = mouse_mode == 2'd0;        // 1 = port 2
+    wire       mouse_on   = mouse_mode == 2'd1 || mouse_mode == 2'd2;
+    wire       mouse_port = mouse_mode == 2'd1;        // 1 = port 2
     wire [5:0] mouse_data;
     ps2mouse mouse (
         .clk(cpu_bus.clk),
