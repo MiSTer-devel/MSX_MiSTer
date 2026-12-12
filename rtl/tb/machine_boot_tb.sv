@@ -39,7 +39,8 @@
 // +osd_ms=<ms>: the OSD opens at that time with "Pause when OSD open" off (the machine runs),
 // 200 ms later the option goes on (paused), 400 ms later the OSD closes (runs again).
 // Paused (CPU held, also the turbo R hardware pause) = msx_system `pause` (HDMI freeze) on.
-// +mouse_ms=<ms>: the PS/2 mouse moves at that time; 100 ms later port 1 of the PSG must be the mouse.
+// +mouse_ms=<ms>: at that time the mouse must be off (OSD Mouse None by default); then OSD Mouse
+// = Port 1 (status[96:95] = 2) and the PS/2 mouse moves; 100 ms later PSG port 1 must hold the mouse.
 // Always: HS and VS on the video output must not stop (CRT sync), also while the pack loads.
 // +reset_ms=<ms>: Reset from the OSD (status[21], 1 ms) at that time; +expect counts only once the
 // screen has been without it after the reset.
@@ -1309,11 +1310,14 @@ initial begin
             if (ms == osd_ms + 800) check_running("OSD closed", m1_paused, errors);
         end
         if (mouse_ms >= 0 && ms == mouse_ms) begin
+            if (!sys.MSX.devices.dev_psg.mouse_on) $display("ok   mouse off by default (OSD Mouse None)");
+            else begin $display("FAIL mouse on by default"); errors++; end
+            status[96:95] = 2'd2;
             ps2_mouse = {~ps2_mouse[24], 8'd0, 8'd4, 8'h00};
-            $display("%0t %0d ms: mouse moves", $time, ms);
+            $display("%0t %0d ms: OSD Mouse Port 1, mouse moves", $time, ms);
         end
         if (mouse_ms >= 0 && ms == mouse_ms + 100) begin
-            if (sys.MSX.devices.dev_psg.use_mouse) $display("ok   mouse on PSG port 1");
+            if (sys.MSX.devices.dev_psg.mouse_on && !sys.MSX.devices.dev_psg.mouse_port) $display("ok   mouse on PSG port 1");
             else begin $display("FAIL mouse ignored, PSG port 1 stays joystick"); errors++; end
         end
         if (ms == reset_ms) begin
