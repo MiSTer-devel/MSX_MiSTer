@@ -1,5 +1,5 @@
-// dev_psg joystick ports with the PS/2 mouse. OSD Mouse (mouse_mode): Port 2 (0, default),
-// Port 1 (1), None (2). The chosen port always holds the mouse (nibbles strobed by register 15
+// dev_psg joystick ports with the PS/2 mouse. OSD Mouse (mouse_mode): None (0, default),
+// Port 2 (1), Port 1 (2). The chosen port always holds the mouse (nibbles strobed by register 15
 // bit 4 / 5, pin 8), also without a mouse moving and while a joystick on that port is used;
 // the other port is the joystick. None: both ports are joysticks, the mouse is ignored.
 // Joysticks Swap (joy_swap): MiSTer joystick 1 to port 2 and 2 to port 1; the mouse keeps its port.
@@ -93,7 +93,14 @@ initial begin
     repeat (4) @(negedge clk); reset = 0;
     io_write(8'hA0, 8'd7); io_write(8'hA1, 8'h80);      // port A input, port B output
 
-    // ---- Port 2 (default): port 1 joystick, port 2 mouse
+    // ---- None (default): both ports joysticks, the mouse is ignored
+    move(10, 10);
+    expect_joy("default none: port 1 joystick after a mouse move", 1, 6'b111111);
+    read_mouse("default none: port 1 read as a mouse gives F F F F", 1, 8'hFF, 8'hFF);
+    read_mouse("default none: port 2 read as a mouse gives F F F F", 2, 8'hFF, 8'hFF);
+
+    // ---- Port 2: port 1 joystick, port 2 mouse
+    mouse_mode = 2'd1;
     joy[0] = 6'b011000;                                  // up + fire 1 (MiSTer bits 3, 4)
     expect_joy("port 2 mode: joystick 1", 1, 6'b101110);
     joy[0] = '0;
@@ -107,7 +114,7 @@ initial begin
     read_mouse("port 1 read as a mouse: joystick, F F F F", 1, 8'hFF, 8'hFF);
 
     // ---- Port 1: port 1 mouse (also while joystick 1 is used), port 2 joystick
-    mouse_mode = 2'd1;
+    mouse_mode = 2'd2;
     read_mouse("port 1 mode: mouse at rest", 1, 8'h00, 8'h00);
     joy[0] = 6'b000001;
     move(4, -2);
@@ -118,7 +125,7 @@ initial begin
     joy[1] = '0;
 
     // ---- None: both ports joysticks, the mouse is ignored
-    mouse_mode = 2'd2;
+    mouse_mode = 2'd0;
     move(10, 10);
     expect_joy("none: port 1 joystick after a mouse move", 1, 6'b111111);
     expect_joy("none: port 2 joystick", 2, 6'b111111);
@@ -134,10 +141,10 @@ initial begin
     joy[1] = 6'b001000;                                  // MiSTer 2: up
     expect_joy("swap, none: port 1 = MiSTer joystick 2", 1, 6'b111110);
     expect_joy("swap, none: port 2 = MiSTer joystick 1", 2, 6'b111011);
-    mouse_mode = 2'd0;
+    mouse_mode = 2'd1;
     expect_joy("swap, mouse port 2: port 1 = MiSTer joystick 2", 1, 6'b111110);
     read_mouse("swap, mouse port 2: mouse stays in port 2", 2, 8'h00, 8'h00);
-    mouse_mode = 2'd1;
+    mouse_mode = 2'd2;
     expect_joy("swap, mouse port 1: port 2 = MiSTer joystick 1", 2, 6'b111011);
     read_mouse("swap, mouse port 1: mouse stays in port 1", 1, 8'h00, 8'h00);
     joy[0] = '0; joy[1] = '0;
