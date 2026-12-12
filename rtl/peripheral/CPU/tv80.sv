@@ -72,6 +72,7 @@
 //  +m04 : HINT output for the R800 pacing in msx_cpu; TRIM: machine cycles without idle T states
 //  +m03 : CMOS input (Z80 inside a Toshiba MSX-Engine): OUT (C),0 writes FFh, SCF / CCF keep Y;
 //         SCF / CCF take X (Y) from F | A, the R800 keeps X, Y (and H for CCF), as openMSX
+//  +m05 : R800 DD / FD CB d op as the real chip (no-op forms, SLL (IX+d) flags), see TV80_MCode
 
 module TV80#( parameter Mode      = 0,
                         R800_MULU = 1,
@@ -257,6 +258,7 @@ module TV80#( parameter Mode      = 0,
     wire               I_EXSP;
     wire               I_MULUB;
     wire               I_MULU;
+    wire               I_SLL2;
     wire               SetDI;
     wire               SetEI;
     wire         [1:0] IMode;
@@ -326,6 +328,7 @@ module TV80#( parameter Mode      = 0,
         .I_EXSP(I_EXSP),
         .I_MULUB(I_MULUB),
         .I_MULU(I_MULU),
+        .I_SLL2(I_SLL2),
         .SetDI(SetDI),
         .SetEI(SetEI),
         .IMode(IMode),
@@ -660,6 +663,9 @@ module TV80#( parameter Mode      = 0,
                     F[Flag_Z] <= MULU_W ? MULU_Prod32 == '0 : MULU_Prod32[31:16] == '0;
                     F[Flag_C] <= MULU_W ? MULU_Prod32[31:16] != '0 : MULU_Prod32[31:24] != '0;
                 end
+
+                if (T_Res && I_SLL2)                                            // openMSX sll2: X, Y kept, C = A[7]
+                    F <= (F & 8'h28) | {7'd0, ACC[7]};
 
                 if (TState == 3'd1 && ~Auto_Wait_t1) begin
                     DO <= BusB;
