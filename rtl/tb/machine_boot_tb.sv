@@ -102,11 +102,18 @@ memory_bus_if   sd_ch1(), sd_ch2(), sd_ch3();
 wave_bus_if     sd_ch4();
 wire            cpu_phase;
 
+// +rtc=<hex>: time from the HPS as Main sends it (MSM6242B BCD: 40 wday year mon mday hour min sec)
+logic [64:0] rtc_hps = '0;
+initial begin
+    logic [63:0] v;
+    if ($value$plusargs("rtc=%h", v)) rtc_hps = {1'b1, v};
+end
+
 msx_system sys (
     .clock_bus(clock_bus), .rst_core_async(rst_core_async), .reset(reset),
     .status(status), .status_menumask(status_menumask), .info_req(info_req), .info(info),
     .ps2_key(ps2_key), .ps2_mouse(ps2_mouse), .joy(joy), .ioctl_download(ioctl_download), .ioctl_index(ioctl_index),
-    .ioctl_addr(ioctl_addr), .rtc(65'd0), .sdram_sz(16'h8002), .uart_speed(32'd115200),
+    .ioctl_addr(ioctl_addr), .rtc(rtc_hps), .sdram_sz(16'h8002), .uart_speed(32'd115200),
     .img_readonly(1'b0), .img_size(64'd0), .sd_img_mounted(1'b0),
     .block_device_FDD(block_device_FDD), .msx_config(msx_config),
     .block_device_NV(block_device_NV), .hps_ext_din(ext_din), .hps_ext_strobe(ext_strobe), .hps_ext_enable(ext_enable),
@@ -839,6 +846,33 @@ always @(posedge clk_core)
         $display("%0t %0d ms since the start: write %04h = %02h", $time, abs_clk / CLK_PER_MS, watchw, sys.MSX.cpu_bus.data);
         watchw_n++;
     end
+
+// +rtclog: CPU writes to the RTC, its time after every reset and then every second (month-day)
+wire rl_on = $test$plusargs("rtclog") && sync_on;
+logic rl_req_q = 0, rl_rst_q = 1;
+longint unsigned rl_next = 0;
+task automatic rtc_show(input string why);
+    $display("%0t %0d ms RTC %s: year 1980+%1h%1h, %1h%1h-%1h%1h %1h%1h:%1h%1h:%1h%1h wday %0d mode %h 12/24 %b",
+        $time, abs_clk / CLK_PER_MS, why,
+        sys.MSX.devices.dev_rtc.rtc_i.reg_yea_h, sys.MSX.devices.dev_rtc.rtc_i.reg_yea_l,
+        sys.MSX.devices.dev_rtc.rtc_i.reg_mon_h, sys.MSX.devices.dev_rtc.rtc_i.reg_mon_l,
+        sys.MSX.devices.dev_rtc.rtc_i.reg_day_h, sys.MSX.devices.dev_rtc.rtc_i.reg_day_l,
+        sys.MSX.devices.dev_rtc.rtc_i.reg_hou_h, sys.MSX.devices.dev_rtc.rtc_i.reg_hou_l,
+        sys.MSX.devices.dev_rtc.rtc_i.reg_min_h, sys.MSX.devices.dev_rtc.rtc_i.reg_min_l,
+        sys.MSX.devices.dev_rtc.rtc_i.reg_sec_h, sys.MSX.devices.dev_rtc.rtc_i.reg_sec_l,
+        sys.MSX.devices.dev_rtc.rtc_i.reg_wee, sys.MSX.devices.dev_rtc.rtc_i.reg_mode,
+        sys.MSX.devices.dev_rtc.rtc_i.reg_1224);
+endtask
+always @(posedge clk_core) if (rl_on) begin
+    rl_req_q <= sys.MSX.devices.dev_rtc.rtc_i.req;
+    rl_rst_q <= sys.MSX.devices.dev_rtc.rtc_i.setup;
+    if (sys.MSX.devices.dev_rtc.rtc_i.req && !rl_req_q && sys.MSX.devices.dev_rtc.rtc_i.wrt)
+        $display("%0t %0d ms RTC write port %02h = %02h (block %0d, reg %0d)", $time, abs_clk / CLK_PER_MS,
+            sys.MSX.cpu_bus.addr[7:0], sys.MSX.cpu_bus.data,
+            sys.MSX.devices.dev_rtc.rtc_i.reg_mode[1:0], sys.MSX.devices.dev_rtc.rtc_i.reg_ptr);
+    if (rl_rst_q && !sys.MSX.devices.dev_rtc.rtc_i.setup) rtc_show("after reset");
+    if (abs_clk / CLK_PER_MS >= rl_next) begin rl_next = abs_clk / CLK_PER_MS + 1000; rtc_show("time"); end
+end
 
 // +fddlog[=<ms>]: from that MSX time, events of drive 0: WD2793 commands and INTRQ, head steps,
 // track buffer loads and flushes, write stream (gate, marks, sector written / broken)
