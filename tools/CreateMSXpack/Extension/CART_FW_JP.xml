@@ -264,6 +264,13 @@
       <device port="0xE8" mask="0xF8">MSX_MIDI</device>
     </block>
   </fw>
+  <fw name="RS232">                   <!-- Spectravideo SVI-757, 8251 + 8253 at 80h-87h -->
+    <block start="1" count="1">
+      <filename>RS232SVI.ROM</filename>
+      <SHA1>3d965b1e023b338922ec3ef0d0ade2c79c3a720a</SHA1>
+      <device port="0x80" mask="0xF8" param="1">RS232</device>
+    </block>
+  </fw>
   <fw name="MEGA_FLASH_ROM">
     <secondary slot="0">
       <block start="0" count="4">

@@ -39,6 +39,8 @@ module devices  #(parameter sysCLK)
     input             [7:0] uart_rx_data,
     input                   uart_rx,
     output                  uart_tx,                                // MIDI out (YM2148, MSX-MIDI)
+    input MSX::rs232_in_t    rs232_in,
+    output MSX::rs232_out_t  rs232_out,
     output    signed [15:0] sound_L,                                // Mixed and clipped audio (sound_mix)
     output    signed [15:0] sound_R,
     output            [7:0] data,                                   // Combined data output
@@ -80,7 +82,7 @@ module devices  #(parameter sysCLK)
     vram_bus_if             vram_bus_v99();
 
     // Výstupy kombinující jednotlivé zařízení
-    assign data = scc_data & fdc_data & msx2_ram_data & tms_data & v99_data & rtc_data & psg_data & ppi_data & ocm_data & reset_status_data & opm_data & ym2148_data & msx_midi_data & systimer_data & s1990_data & turbor_pcm_data & turbor_pause_data & opl4_data & matsushita_data & ciel_turbo_data & s1985_data & kanji12_data;
+    assign data = scc_data & fdc_data & msx2_ram_data & tms_data & v99_data & rtc_data & psg_data & ppi_data & ocm_data & reset_status_data & opm_data & ym2148_data & msx_midi_data & rs232_data & systimer_data & s1990_data & turbor_pcm_data & turbor_pause_data & opl4_data & matsushita_data & ciel_turbo_data & s1985_data & kanji12_data;
     assign data_oe_rq = fdc_data_oe_rq;// | TC8566AF_data_oe_rq;
     assign data_to_mapper = msx2_ram_data_to_mapper & latch_port_data_to_mapper;
 
@@ -94,7 +96,7 @@ module devices  #(parameter sysCLK)
     assign memory_bus.rnw     = '1;
 
     // VIDEO interfaces
-    assign cpu_interrupt     = tms_interrupt | v99_interrupt | opm_irq | ym2148_irq | msx_midi_irq | opl4_irq;
+    assign cpu_interrupt     = tms_interrupt | v99_interrupt | opm_irq | ym2148_irq | msx_midi_irq | rs232_irq | opl4_irq;
 
     // only the enabled VDP drives; without one (pack loading, load error, reset) idle sync for a CRT
     video_idle video_idle (
@@ -185,6 +187,17 @@ module devices  #(parameter sysCLK)
         .tx(msx_midi_tx)
     );
     assign uart_tx = ym2148_tx & msx_midi_tx;             // both idle high
+
+    wire [7:0] rs232_data;
+    wire       rs232_irq;
+    dev_rs232 rs232 (
+        .cpu_bus(cpu_bus),
+        .io_device(io_device[DEV_RS232][0]),
+        .serial_in(rs232_in),
+        .serial_out(rs232_out),
+        .data(rs232_data),
+        .irq(rs232_irq)
+    );
 
     wire [7:0] scc_data;
     MSX::sound_t scc_sound;

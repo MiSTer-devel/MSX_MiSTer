@@ -21,7 +21,6 @@ module emu
 );
 
 ///////// Default values for ports not used in this core /////////
-assign {UART_RTS, UART_DTR} = 0;
 
 assign VGA_SCALER  = 0;
 assign VGA_DISABLE = 0;
@@ -109,7 +108,7 @@ reset_sync rst_sync_sdram (.clk(clk_sdram), .arst(~locked_sdram),          .rst(
 `include "build_id.v"
 `define VOL_STEPS ",0dB,-3dB,-6dB,-9dB,-12dB,Off,+6dB,+3dB;"
 localparam CONF_STR = {
-   "MSX;UART115200,MIDI;",
+   "MSX;UART115200:57600:38400:19200:9600,MIDI;",
    "-;",
    // load addresses = MSX::DDR3_* (package.sv)
    "FC1,MSX,Load ROM PACK,30000000;",
@@ -314,6 +313,16 @@ MSX::leds_t      leds;
 wire      [15:0] core_audio_l, core_audio_r;
 wire             midi_tx, midi_rx;
 wire      [31:0] midi_rx_speed;
+wire             midi_hps_tx;
+wire             rs232_hps = uart_mode == 8'd1 || uart_mode == 8'd2 ||
+                             uart_mode == 8'd4 || uart_mode == 8'd5;
+MSX::rs232_in_t  rs232_in;
+MSX::rs232_out_t rs232_out;
+// The HPS modem-control pins are active low; the i8251 exposes asserted flags.
+assign rs232_in = '{rs232_hps, UART_RXD, ~UART_CTS, ~UART_DSR, uart_speed};
+assign UART_TXD = rs232_hps ? rs232_out.tx : midi_hps_tx;
+assign UART_RTS = rs232_hps && !rs232_out.rts;
+assign UART_DTR = rs232_hps && !rs232_out.dtr;
 ext_sd_card_if   ext_SD_card_bus();
 memory_bus_if    memory_bus_sdram_ch1();
 memory_bus_if    memory_bus_sdram_ch2();
@@ -372,6 +381,8 @@ msx_system msx_system
    .pause(pause),
    .uart_rxd(midi_rx),
    .uart_txd(midi_tx),
+   .rs232_in(rs232_in),
+   .rs232_out(rs232_out),
    .tape_adc(tape_in),
    .ext_SD_card_bus(ext_SD_card_bus),
    .memory_bus_sdram_ch1(memory_bus_sdram_ch1),
@@ -411,8 +422,8 @@ midi_port midi_port
    .info(mt32_info),
    .uart_mode(uart_mode),
    .uart_speed(uart_speed),
-   .UART_RXD(UART_RXD),
-   .UART_TXD(UART_TXD),
+   .UART_RXD(rs232_hps ? 1'b1 : UART_RXD),
+   .UART_TXD(midi_hps_tx),
    .USER_IN(USER_IN),
    .USER_OUT(USER_OUT),
    .midi_tx(midi_tx),
