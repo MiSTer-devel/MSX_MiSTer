@@ -188,6 +188,7 @@ Jádro obsahuje tyto hardwarové moduly:
 - `OPL4` – [Yamaha YMF278B](https://www.msx.org/wiki/MoonSound) (MoonSound: FM OPL3 a 24kanálová vlnová syntéza)
 - `DAC` – 8bitový DAC Konami Synthesizer a Konami Ultimate Collection
 - `YM2148` – rozhraní MIDI modulů Yamaha SFG, MIDI IN i MIDI OUT přes UART MiSTeru nebo uživatelský port
+- `RS232` – RS-232C počítače SVI-738 (i8251 a časovač na portech 80h–87h, sériový BIOS v ROM PACKu počítače).
 - `MSX_MIDI` – [MSX-MIDI](https://www.msx.org/wiki/MSX-MIDI) (UART i8251 + časovač i8254, I/O porty E8h–EFh), MIDI IN i MIDI OUT přes UART MiSTeru nebo uživatelský port
 - `SFG01` – [Yamaha SFG-01](https://www.msx.org/wiki/Yamaha_SFG-01)
 - `SFG05` – [Yamaha SFG-05](https://www.msx.org/wiki/Yamaha_SFG-05)
@@ -200,7 +201,7 @@ Jádro obsahuje tyto hardwarové moduly:
 - turbo R: řadič systému `S1990` (přepínání Z80/R800 a ROM/DRAM, přepínač firmware), PCM, klávesa Pause s LED, systémový časovač; viz [MSX turbo R](https://www.msx.org/wiki/MSX_turbo_R)
 - [1chipMSX](https://www.msx.org/wiki/1chipMSX): IPL ROM, přepínané I/O porty 40-4F s hlasitostmi PSG / SCC / OPLL / master, ESE-RAM, MegaSD s SD kartou (VHD), turbo 3,58 / 5,37 / 10,74 MHz
 
-Neimplementováno: MSX-AUDIO, V9990 / GFX9000, tiskárna, pádla, světelná pistole, RS-232.
+Neimplementováno: MSX-AUDIO, V9990 / GFX9000, tiskárna, pádla a světelná pistole.
 
 ## Podporované ROM mappery
 ROM cartridge se k mapperu přiřazují podle databáze CRC32 (`vampier.db`, vytvořená nástrojem [tools/CreateCRC](tools/CreateCRC/README.cs.md) z dumpu [romdb.vampier.net](https://romdb.vampier.net/)). ROM, které v databázi nejsou a mají do 64 KB, se umístí jako obyčejná ROM (první řádky tabulky).
@@ -255,6 +256,7 @@ OSD nabízí v **Slot1** a **Slot2** tyto typy:
 | Game Master 2 | jen 1 | [Konami Game Master 2](https://www.msx.org/wiki/Konami_Game_Master_2); potřebuje `GM2.ROM` v FW balíčku; 8 KB SRAM, ukládá se |
 | MoonSound | 1, 2 | [MoonSound](https://www.msx.org/wiki/MoonSound) (OPL4); potřebuje `yrw801.rom` v FW balíčku; jen jeden MoonSound najednou; 4 MB SDRAM; na 1chipMSX není k dispozici |
 | MSX-MIDI | 1, 2 | Rozhraní MSX-MIDI bez ROM (jako MIDI Interface 3), I/O porty E8h–EFh; slot sám zůstává prázdný; jen jedno najednou; na 1chipMSX není k dispozici |
+| RS-232C | 1, 2 | Spectravideo SVI-757 na portech 80h–87h. Vyžaduje `RS232SVI.ROM` ve FW balíčku. Lze použít jedno rozhraní RS-232C, přednost má vestavěný port. Pro Retroterm (`RT-232.COM`) nastavte UART Mode na Modem, Link na TCP a rychlost na 19 200 Bd. |
 
 1chipMSX má vlastní volby Slot1 (Empty, MegaSCC+ 2MB) a Slot2 (Empty, MegaSCC+ 2MB, MegaRAM 1MB / 2MB) a do slotů nelze načítat ROM. Jako v OCM-PLD 3.9.2 si software může zapnout rozšířené čtení MegaROM (smart příkaz 89): MegaRAM ve Slot2 pak čte až 2 MB (ASCII-8K) nebo 4 MB (ASCII-16K), horní 2 MB jsou paměť Slot1.
 
