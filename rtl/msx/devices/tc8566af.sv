@@ -141,7 +141,7 @@ module dev_TC8566AF #(parameter sysCLK)
       .td2(1'b1),
       .td3(1'b1),
       .hmssft(hmssft),
-      .busy(),
+      .busy(FDD_bus.BUSY),
       .mfm(core_mfm),
       .sclk(cpu_bus.clk),
       .fclk(cpu_bus.clk),

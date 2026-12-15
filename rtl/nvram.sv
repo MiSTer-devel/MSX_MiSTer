@@ -45,6 +45,7 @@ module nvram #(parameter int CLK_HZ = 21_477_270)
     // requests
     input                       save_all,           // OSD button
     input                       save_dirty,         // autosave
+    input                       disk_busy,          // a floppy controller runs a command: save after it
     input                 [3:0] sram_wr,            // CPU writes, per lookup_SRAM entry
     input                       dev_wr,             // write into an NVRAM of a machine device
     input MSX::flash_area_t     flash_area[4],      // flash chip memory, [{cartridge, k}]
@@ -80,6 +81,7 @@ module nvram #(parameter int CLK_HZ = 21_477_270)
 
     localparam int          T_ACK_I = CLK_HZ * 2;  // the HPS mounts within this, or no load
     localparam logic [26:0] T_ACK   = T_ACK_I[26:0];
+    localparam logic [26:0] T_DISK  = CLK_HZ[26:0];     // longest wait for disk_busy to end
 
     // ---------------- owners ----------------
     wire [15:0] kb[3];
@@ -190,6 +192,9 @@ module nvram #(parameter int CLK_HZ = 21_477_270)
     logic  [2:0] img_ok = '0;
     logic [31:0] img_bytes[3] = '{default: 32'd0};
     logic        req_all = 1'b0, req_dirty = 1'b0;
+    // The save stops the CPU for longer than a byte of a disk transfer takes (32 us)
+    logic [26:0] disk_t = T_DISK;
+    wire         disk_ok = !disk_busy || disk_t == 27'd0;
     logic        load_q = 1'b0, all_q = 1'b0, dirty_q = 1'b0;
 
     wire  [15:0] kb_o     = kb[o];
@@ -274,7 +279,14 @@ module nvram #(parameter int CLK_HZ = 21_477_270)
                     dirty[1 + n / 2]         <= 1'b1;
                 end
 
-        if (upload_busy) valid <= 1'b0;
+        if (!req_all && !req_dirty) disk_t <= T_DISK;
+        else if (disk_t != 27'd0)   disk_t <= disk_t - 27'd1;
+
+        if (upload_busy) begin
+            valid     <= 1'b0;
+            req_all   <= 1'b0;                      // saved before the upload, or nothing to save
+            req_dirty <= 1'b0;
+        end
 
         ram_req <= 1'b0;
         dev_we  <= 1'b0;
@@ -292,10 +304,10 @@ module nvram #(parameter int CLK_HZ = 21_477_270)
                     if (|present && main_seen) st <= S_WAIT_ACK;
                 end else if (upload_pending && |flush) begin
                     job_save <= 1'b1; job_all <= 1'b0; wrote <= 1'b0; todo <= flush; st <= S_OWNER;
-                end else if (req_all) begin
+                end else if (req_all && disk_ok) begin
                     req_all <= 1'b0;
                     job_save <= 1'b1; job_all <= 1'b1; wrote <= 1'b0; todo <= can_save; st <= S_OWNER;
-                end else if (req_dirty) begin
+                end else if (req_dirty && disk_ok) begin
                     req_dirty <= 1'b0;
                     job_save <= 1'b1; job_all <= 1'b0; wrote <= 1'b0; todo <= flush; st <= S_OWNER;
                 end

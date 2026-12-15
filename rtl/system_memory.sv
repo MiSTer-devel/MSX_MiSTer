@@ -35,8 +35,8 @@ module system_memory #(parameter BRAM_WIDTH = 18) (
     wave_bus_if.device_mp   wave_bus_sdram_ch4,     // ack = ch4_done (level)
     input logic             upload,
     input logic             cpu_held,               // SRAM save: the CPU is to stop (/WAIT)
-    input logic             cpu_phase,              // clk in which the CPU may start a bus access
-    output logic            cpu_wait                // /WAIT for that, to the CPU
+    output logic            cpu_wait,               // /WAIT for that, to the CPU
+    output logic            cpu_phase_next = 1'b0   // its SDRAM request comes back in the next clk (sdram.sv)
 );
 
     function automatic logic in_bram(input logic [26:0] a);
@@ -71,20 +71,21 @@ module system_memory #(parameter BRAM_WIDTH = 18) (
     // The SRAM save stops the CPU by /WAIT, mostly in the middle of an SDRAM read, and reads
     // the SRAM over ch3, which sdram.sv starts only while ch1 is free. Once the CPU surely
     // stands in its wait state, its SDRAM request is withdrawn. When the hold ends it comes
-    // back (a new read) in a cpu_phase clk, as sdram.sv expects of ch1, and /WAIT stays
-    // HOLD_TAIL clk longer, until the data is there again.
+    // back (a new read), announced one clk ahead as sdram.sv expects of ch1, and /WAIT stays
+    // HOLD_TAIL clk longer, until the data is there again. The announcement is made here: the
+    // waiting R800 (single phase bus) gives no bus phase.
     localparam logic [5:0] HOLD_IN   = 6'd32;      // longer than the rest of an access past /WAIT
     localparam logic [4:0] HOLD_TAIL = 5'd16;
     logic [5:0] held_clk = '0;
     logic [4:0] tail = '0;
     logic       yielded = 1'b0;
-    wire        give_back = !cpu_held && cpu_phase;
-    wire        yield = yielded && !give_back && !upload;
+    wire        yield = yielded && !upload;
 
     always_ff @(posedge clk) begin
         held_clk <= !cpu_held ? 6'd0 : held_clk == HOLD_IN ? held_clk : held_clk + 6'd1;
+        cpu_phase_next <= yielded && !cpu_held && !cpu_phase_next;
         if (cpu_held && held_clk == HOLD_IN && !upload) yielded <= 1'b1;
-        else if (give_back || upload)                    yielded <= 1'b0;
+        else if (cpu_phase_next || upload)               yielded <= 1'b0;
         tail     <= yield ? HOLD_TAIL : tail == 5'd0 ? tail : tail - 5'd1;
     end
     assign cpu_wait = cpu_held || yielded || tail != 5'd0;

@@ -7,6 +7,7 @@ cd "$(dirname "$0")"
 SYSMEM=${ALT:-..}/system_memory.sv
 DEFS=""; grep -q 'cpu_held' "$SYSMEM" || DEFS="+define+OLD"
 grep -q 'cpu_phase' "$SYSMEM" || DEFS="$DEFS +define+NO_PHASE"
+grep -q 'input logic *cpu_phase,' "$SYSMEM" && DEFS="$DEFS +define+PHASE_IN"
 OUT=$(mktemp -d)
 # Verilator workarounds on a copy of sdram.sv, as run_sdram.sh
 sed -e 's/inout  reg \[15:0\] SDRAM_DQ,/input [15:0] SDRAM_DQ, output reg [15:0] SDRAM_DQ_drv,/' \

@@ -6,9 +6,12 @@
 // that samples /WAIT in the middle of T2 / Tw and the read data half a T state later.
 // Checked: every backup read is served, its data and the data of every CPU read are right, the
 // CPU stands still while held, CPU writes held over the save land once with the right value,
-// every ch1 request begins in a cpu_phase clk (sdram.sv starts other work only outside them).
+// every ch1 request begins in a clk announced by cpu_phase_next of the CPU or of system_memory
+// (sdram.sv starts other work only outside them).
 // ALT dir without the cpu_held port: /WAIT = the save pause (wiring before the fix).
 // Without the cpu_phase port (NO_PHASE): first version of the fix, request given back at once.
+// With it as an input (PHASE_IN): second version, given back in a bus phase of the CPU.
+// The real CPU is in sram_save_cpu_tb.
 // Run: wsl.exe -- bash rtl/tb/run_sram_save_wait.sh
 `timescale 1ns/1ps
 module sram_save_wait_tb;
@@ -23,7 +26,7 @@ memory_bus_if bus_msx(), bus_upload(), bus_flash(), bus_backup();
 memory_bus_if sd_ch1(), sd_ch2(), sd_ch3();
 wave_bus_if   wave(), sd_ch4();
 logic upload = 1, init = 1, cpu_held = 0;
-wire  cpu_wait;
+wire  cpu_wait, mem_next;
 
 `ifdef OLD
 system_memory #(.BRAM_WIDTH(18)) smem (.clk(clk_core), .memory_bus_msx(bus_msx), .memory_bus_upload(bus_upload),
@@ -37,9 +40,15 @@ system_memory #(.BRAM_WIDTH(18)) smem (.clk(clk_core), .memory_bus_msx(bus_msx),
     .memory_bus_sdram_ch1(sd_ch1), .memory_bus_sdram_ch2(sd_ch2), .memory_bus_sdram_ch3(sd_ch3),
 `ifdef NO_PHASE
     .wave_bus(wave), .wave_bus_sdram_ch4(sd_ch4), .upload, .cpu_held, .cpu_wait);
-`else
+`elsif PHASE_IN
     .wave_bus(wave), .wave_bus_sdram_ch4(sd_ch4), .upload, .cpu_held, .cpu_phase, .cpu_wait);
+`else
+    .wave_bus(wave), .wave_bus_sdram_ch4(sd_ch4), .upload, .cpu_held, .cpu_wait, .cpu_phase_next(mem_next));
+`define MEM_NEXT
 `endif
+`endif
+`ifndef MEM_NEXT
+assign mem_next = 1'b0;
 `endif
 
 assign bus_flash.ram_cs = 1'b0;  assign bus_flash.rnw = 1'b1;  assign bus_flash.addr = '0;
@@ -49,10 +58,11 @@ assign wave.req = 1'b0;          assign wave.we = 1'b0;         assign wave.addr
 // CPU (Z80 bus): T states of tlen clk_core, cpu_phase_next one clk before each T state
 int tlen = 6, tcnt = 0;
 wire cpu_phase_next = tcnt == tlen - 1;
-logic cpu_phase = 0;
+logic cpu_phase = 0, mem_phase = 0;
 always @(posedge clk_core) begin
     tcnt      <= tcnt >= tlen - 1 ? 0 : tcnt + 1;
     cpu_phase <= cpu_phase_next;
+    mem_phase <= mem_next;
 end
 
 // sdram.sv: a ch1 access begins only in a cpu_phase clk (nothing else runs then)
@@ -60,7 +70,7 @@ logic ch1_q = 0;
 int   off_phase = 0;
 always @(posedge clk_core) begin
     ch1_q <= sd_ch1.ram_cs;
-    if (!upload && sd_ch1.ram_cs && !ch1_q && !cpu_phase) begin
+    if (!upload && sd_ch1.ram_cs && !ch1_q && !cpu_phase && !mem_phase) begin
         off_phase++;
         if (off_phase < 4) $display("FAIL ch1 request outside cpu_phase at %0t (T = %0d clk)", $time, tlen);
     end
@@ -82,7 +92,7 @@ sdram dut (
     .ch3_ready(sd_ch3.sdram_ready), .ch3_done(sd_ch3.sdram_done),
     .ch4_addr(sd_ch4.addr), .ch4_dout(sd_ch4.rdata), .ch4_din(sd_ch4.wdata), .ch4_req(sd_ch4.req), .ch4_rnw(~sd_ch4.we),
     .ch4_done(sd_ch4.ack),
-    .cpu_phase_next(cpu_phase_next), .ch1_new(1'b0), .ch1_free(1'b0)
+    .cpu_phase_next(cpu_phase_next | mem_next), .ch1_new(1'b0), .ch1_free(1'b0)
 );
 
 // SDRAM chip (commands on posedge SDRAM_CLK = negedge clk), CL 2, as sdram_tb

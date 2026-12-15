@@ -5,7 +5,8 @@ set -e
 [ -n "$DUT" ] && DUT=$(realpath "$DUT")
 cd "$(dirname "$0")"
 OUT=$(mktemp -d)
-verilator --binary --timing -Wno-fatal -Wno-lint -Wno-style --top-module nvram_tb -Mdir "$OUT" \
+DEFS=""; grep -q disk_busy "${DUT:-../nvram.sv}" || DEFS="+define+NO_BUSY"
+verilator --binary --timing -Wno-fatal -Wno-lint -Wno-style $DEFS --top-module nvram_tb -Mdir "$OUT" \
     ../package.sv dpram_stub.sv "${DUT:-../nvram.sv}" nvram_tb.sv > "$OUT/build.log" 2>&1 \
     || { grep -E '%Error' "$OUT/build.log" | head -20; exit 1; }
 for a in "" "+sdram" "+nomain"; do

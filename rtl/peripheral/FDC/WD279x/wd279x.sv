@@ -28,6 +28,7 @@ module wd279x #(parameter WD279_57=1, parameter sysCLK)
 	output logic  [7:0] DOUT,  		// i/o data out
 	output logic        DRQ,  		// DMA request
 	output logic        INTRQ,
+	output logic        BUSY,        // a command runs (status bit 0)
 
 	output logic 		STEPn,
 	output logic 		SDIRn,
@@ -55,6 +56,7 @@ module wd279x #(parameter WD279_57=1, parameter sysCLK)
 	logic       INTRQ_ACK;
 
 	assign busy = command_start | status[0];
+	assign BUSY = busy;
 	assign INTRQ = INTRQ_I | INTRQ_II | INTRQ_III | INTRQ_IV;
 	assign status = status_command_type_I | status_command_type_II | status_command_type_III | status_command_type_IV;
 

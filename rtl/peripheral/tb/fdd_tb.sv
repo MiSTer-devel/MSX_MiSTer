@@ -334,6 +334,8 @@ task automatic read_slow(input int trk, input int sec, output logic [7:0] st);
     mem_wr(16'h7FF9, 8'(trk));
     mem_wr(16'h7FFA, 8'(sec));
     mem_wr(16'h7FF8, 8'h80);
+    repeat (4) @(negedge clk);
+    if (FDD_bus.BUSY !== 1'b1) fail("BUSY off during a read");     // the SRAM save waits for it
     forever begin
         repeat (40 * (SYS / 1_000_000)) @(negedge clk);
         mem_rd(16'h7FFF, s);
@@ -342,6 +344,7 @@ task automatic read_slow(input int trk, input int sec, output logic [7:0] st);
         if (cyc > t_end) begin fail($sformatf("slow read T%0d S%0d: timeout", trk, sec)); break; end
     end
     mem_rd(16'h7FF8, st);
+    if (FDD_bus.BUSY !== 1'b0) fail("BUSY on after a read");
 endtask
 
 // Write sector(s): A0h (B0h multi, ended by D0h at the DRQ for the sector after the last one;
