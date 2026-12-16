@@ -47,6 +47,8 @@
 // +nvtest=<machine ID>: SRAM save with a HPS that supports it (pack with ID records and an RTC):
 // the RTC memory comes from the image, the OSD button saves it, the next upload loads it again.
 // +nvs1985: the machine has an S1985, its backup RAM is the sector after the RTC.
+// +nvkeep (with +nvtest): only that HPS, the machine runs on; +osd_ms then also starts an autosave
+// (the machine image gets written, the CPU must go on after it).
 // +nvflash (with +nvtest, +fw, +db, +rom): the ROM in slot A is a flash cartridge whose INIT
 // programs 5Ah at chip address 10005h; SRAM Save writes its image (flash header, block 1), the
 // next upload brings the byte back into the fresh flash.
@@ -396,6 +398,12 @@ task automatic nv_poll();
     nv_gen_seen = g; nv_have = 1; nv_acks++;
     $display("%0t HPS: SRAM gen %0d mounted: '%s' '%s' '%s'", $time, g, path[0], path[1], path[2]);
 endtask
+
+int nv_stop = 0, nv_stop_max = 0;                       // clk the save holds the CPU
+always @(posedge clk_core) begin
+    nv_stop <= sys.nv_wait ? nv_stop + 1 : 0;
+    if (nv_stop > nv_stop_max) nv_stop_max = nv_stop;
+end
 
 initial forever begin                                   // Main: msx_poll
     repeat (20000) @(posedge clk_core);
@@ -1262,7 +1270,7 @@ initial begin
         $finish;
     end else if (sys.error != ERR_NONE) begin $display("FAILED machine_boot_tb: pack error"); $finish; end
     turbor_pause = sys.io_device[DEV_TURBOR_PAUSE][0].enable;
-    if (nv_main) begin
+    if (nv_main && !$test$plusargs("nvkeep")) begin
         wait (!reset);
         if (nv_flash) nv_flash_scenario(errors);
         else nv_scenario(nv_id, nv_s1985, errors);
@@ -1336,7 +1344,15 @@ initial begin
         end
         if (osd_ms >= 0) begin
             if (ms == osd_ms) begin osd_status = 1; m1_paused = m1_all; $display("%0t %0d ms: OSD open, pause option off", $time, ms); end
-            if (ms == osd_ms + 100) check_running("OSD open, option off", m1_paused, errors);
+            if (ms == osd_ms + 100) begin
+                check_running("OSD open, option off", m1_paused, errors);
+                if (nv_main) begin
+                    $display("%0t autosave: %0d sectors written, R800 %0d, longest stop of the CPU %0d us", $time,
+                             nv_writes[0], sys.MSX.cpu.r800_active, nv_stop_max / (MSX::CLK_CORE_HZ / 1_000_000));
+                    if (nv_writes[0] == 0)             begin errors++; $display("FAIL autosave: nothing written"); end
+                    if (sys.nv_wait || m1_all - m1_paused < 1000) begin errors++; $display("FAIL autosave: the CPU stands"); end
+                end
+            end
             if (ms == osd_ms + 200) begin status[27] = 1; $display("%0t %0d ms: pause option on", $time, ms); end
             if (ms == osd_ms + 300) begin m1_paused = m1_all; pause_sound = 0; pause_window = 1; end
             if (ms == osd_ms + 500) begin pause_window = 0; check_paused("OSD open, option on", m1_paused, errors); end

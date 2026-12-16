@@ -198,6 +198,7 @@ wd279x #(.WD279_57(0),.sysCLK(sysCLK)) wd2793_i
    .DOUT(d_from_wd17),
    .DRQ(drq),
    .INTRQ(intrq),
+   .BUSY(FDD_bus.BUSY),
    
    //FDD
    .STEPn(FDD_bus.STEPn),

@@ -440,6 +440,32 @@ initial begin
     read_data("T5 H0 S1-3", 5, 0, 1, 3, 90, r);
     read_data("T5 H1 S9", 5, 1, 9, 9, 107, r);
 
+`ifndef PREV_CORE
+    // --- the SRAM save stops the CPU: in the middle of a sector the bytes are lost (OR), so it
+    // waits for BUSY = 0; BUSY is on from the first command byte to the last result byte
+    begin
+        logic [7:0] s, v;
+        int n = 0, gaps = 0;
+        if (FDD_bus.BUSY !== 1'b0) fail("BUSY before a command");
+        command("read T5 S1, CPU held", '{8'h46, 8'h00, 8'h05, 8'h00, 8'h01, 8'h02, 8'h01, 8'h2A, 8'hFF});
+        while (n < 512) begin
+            if (FDD_bus.BUSY !== 1'b1) gaps++;
+            mem_rd(r_msr, s);
+            if (!s[7]) continue;
+            if (!s[5]) break;
+            mem_rd(r_dat, v);
+            n++;
+            if (n == 100) repeat (2 * MS) @(negedge clk);
+        end
+        result("read T5 S1, CPU held", 7, r);
+        repeat (10) @(negedge clk);
+        $display("CPU held 2 ms in a sector: %0d bytes, ST0 %02h ST1 %02h", n, r[0], r[1]);
+        if (r[0][7:6] != 2'b01 || !r[1][4]) fail($sformatf("CPU held in a sector: ST0 %02h ST1 %02h (expected OR)", r[0], r[1]));
+        if (gaps != 0)                fail($sformatf("BUSY off %0d times during a read", gaps));
+        if (FDD_bus.BUSY !== 1'b0)    fail("BUSY after the result phase");
+    end
+`endif
+
     // --- EOT without TC: the read ends after the EOT sector with IC 01 and EN, C H R kept
     // (uPD765; PC88_MiSTer 2620836, f2d6a8f). It used to look for R = EOT + 1 two turns (ND).
     begin

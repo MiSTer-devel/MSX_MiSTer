@@ -17,7 +17,7 @@ module nvram_tb;
     logic        rtc_en = 1, matsu_en = 1, s1985_en = 1;
     logic        upload_busy = 0, upload_pending = 0, load_sram = 0;
     wire         upload_ok, hold, pause, saved;
-    logic        save_all = 0, save_dirty = 0, dev_wr = 0;
+    logic        save_all = 0, save_dirty = 0, dev_wr = 0, disk_busy = 0;
     logic  [3:0] sram_wr = 0;
     MSX::flash_area_t flash_area[4];
     logic        fl_we = 0;
@@ -42,6 +42,9 @@ module nvram_tb;
     block_device_if nv[3]();
 
     nvram #(.CLK_HZ(CLK_HZ)) dut (
+`ifndef NO_BUSY
+        .disk_busy,
+`endif
         .clk, .lookup_SRAM, .rtc_en, .matsu_en, .s1985_en, .upload_busy, .upload_pending, .upload_ok,
         .load_sram, .hold, .pause, .saved, .save_all, .save_dirty, .sram_wr, .dev_wr, .gen, .present,
         .sectors, .ack_wr, .ack_gen, .hello, .hps_ok, .flash_area, .fl_we, .fl_addr, .nv_dev(nv), .ram_addr, .ram_req, .ram_rnw, .ram_ready,
@@ -301,6 +304,31 @@ module nvram_tb;
             check($sformatf("save all: writes %0d %0d %0d, 'saved' %0d (autosave none)", wr_cnt[0], wr_cnt[1], wr_cnt[2], saved_cnt),
                   wr_cnt[0] == 78 && wr_cnt[1] == 16 && wr_cnt[2] == 8 && saved_cnt == 1);
 
+            // 3b: a save waits for the end of a disk command, 1 s (CLK_HZ) at most
+            fill_mem(BBASE, 2048, 5); pulse(2);
+            wa = wr_cnt[2];
+            disk_busy <= 1; pause_seen = 0;
+            pulse(5); repeat (CLK_HZ / 2) @(posedge clk);
+            saw_pause = pause_seen;
+            disk_busy <= 0; repeat (3) @(posedge clk); wait_idle();
+            check($sformatf("disk command: CPU held during it %0d, B saved after it %0d sectors", saw_pause, wr_cnt[2] - wa),
+                  !saw_pause && wr_cnt[2] - wa == 4 && img_bad(2, 0, 2048, 5) == 0);
+            fill_mem(BBASE, 2048, 3); pulse(2);
+            wa = wr_cnt[2];
+            disk_busy <= 1; pause_seen = 0;
+            pulse(6);
+            clks = 0;
+            while (!pause && clks < 3 * CLK_HZ) begin @(posedge clk); clks++; end
+            wait_idle();
+            check($sformatf("disk command without an end: save after %0d clk, B %0d sectors", clks, wr_cnt[2] - wa),
+                  clks > CLK_HZ - 100 && clks < CLK_HZ + 100 && wr_cnt[2] - wa == 4 && img_bad(2, 0, 2048, 3) == 0);
+            pulse(2); upload_pending <= 1; pause_seen = 0;
+            repeat (5) @(posedge clk);
+            check("disk command: the save before an upload does not wait", pause_seen);
+            while (!upload_ok) @(posedge clk);
+            upload_pending <= 0; disk_busy <= 0;
+            repeat (5) @(posedge clk);
+
             // 4: new upload wipes everything, the load brings it back
             fill_mem(MBASE, 16384, -1); fill_mem(ABASE, 8192, -1); fill_mem(BBASE, 2048, -1);
             for (int k = 0; k < 64; k++) rtc[k] = 8'h55;
@@ -327,7 +355,7 @@ module nvram_tb;
             clks = 0;
             while (!upload_ok && clks < 400000) begin @(posedge clk); #1; clks++; end
             check($sformatf("flush: upload_ok after %0d clk, B written %0d sectors, %0d bad", clks, wr_cnt[2] - wa, img_bad(2, 0, 2048, 6)),
-                  upload_ok && wr_cnt[2] - wa == 4 && img_bad(2, 0, 2048, 6) == 0 && wr_cnt[1] == 16);
+                  upload_ok && wr_cnt[2] - wa == 4 && img_bad(2, 0, 2048, 6) == 0 && wr_cnt[1] == 32);
             @(posedge clk); upload_pending <= 0;
 
             // 6: the machine changed (no RTC): its image header does not match, it is not loaded

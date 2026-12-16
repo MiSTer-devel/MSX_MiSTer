@@ -27,7 +27,7 @@ wave_bus_if wave(), sd_ch4();
 system_memory #(.BRAM_WIDTH(18)) dut (.clk, .memory_bus_msx(bus_msx), .memory_bus_upload(bus_upload),
     .memory_bus_flash(bus_flash), .memory_bus_backup(bus_backup),
     .memory_bus_sdram_ch1(sd_ch1), .memory_bus_sdram_ch2(sd_ch2), .memory_bus_sdram_ch3(sd_ch3),
-    .wave_bus(wave), .wave_bus_sdram_ch4(sd_ch4), .upload, .cpu_held(1'b0), .cpu_phase(1'b1), .cpu_wait());
+    .wave_bus(wave), .wave_bus_sdram_ch4(sd_ch4), .upload, .cpu_held(1'b0), .cpu_wait(), .cpu_phase_next());
 `endif
 `endif
 

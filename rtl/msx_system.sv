@@ -131,6 +131,7 @@ wire  [15:0] nv_sectors[3];
 wire   [7:0] nv_gen, nv_ack_gen;
 wire         nv_ack_wr, nv_hello, nv_hps_ok, nv_upload_ok, nv_hold, nv_pause, nv_saved;
 wire         nv_wait;                    // nv_pause as /WAIT for the CPU (system_memory)
+wire         cpu_bus_phase, cpu_bus_phase_next, mem_phase_next;
 wire  [10:0] nv_dev_addr;
 wire   [1:0] nv_dev_sel;
 wire         nv_dev_we;
@@ -198,8 +199,8 @@ msx #(.sysCLK(sysCLK)) MSX
    .flash_bus(flash_bus),
    .memory_bus(memory_bus_msx),
    .wave_bus(wave_bus),
-   .cpu_phase(cpu_phase),
-   .cpu_phase_next(cpu_phase_next),
+   .cpu_phase(cpu_bus_phase),
+   .cpu_phase_next(cpu_bus_phase_next),
    .cpu_acc_start(cpu_acc_start),
    .cpu_mem_free(cpu_mem_free),
    .audio_L(audio_L),
@@ -370,9 +371,15 @@ system_memory #(.BRAM_WIDTH(MSX::BRAM_WIDTH)) system_memory(
    .wave_bus_sdram_ch4(wave_bus_sdram_ch4),
    .upload(upload),
    .cpu_held(nv_pause),
-   .cpu_phase(cpu_phase),
-   .cpu_wait(nv_wait)
+   .cpu_wait(nv_wait),
+   .cpu_phase_next(mem_phase_next)
 );
+
+// SDRAM ch1 requests begin in a bus phase of the CPU or when a held request comes back
+logic mem_phase = 1'b0;
+always_ff @(posedge clock_bus.clk) mem_phase <= mem_phase_next;
+assign cpu_phase      = cpu_bus_phase || mem_phase;
+assign cpu_phase_next = cpu_bus_phase_next || mem_phase_next;
 
 // VDP video RAM
 spram #(.addr_width(16),.mem_name("VRA2")) vram_lo
@@ -426,6 +433,8 @@ assign nv_id[2]   = nv_kind[2] == 2'd3 ? cart_id(cart_conf[1].typ) : 256'd0;
 logic [1:0] osd_q = '0;
 always_ff @(posedge clock_bus.clk) osd_q <= {osd_q[0], osd_status};
 
+wire [MSX::N_FDC-1:0] fdc_busy;                    // a floppy controller runs a command
+
 nvram #(.CLK_HZ(sysCLK)) nvram
 (
    .clk(clock_bus.clk),
@@ -442,6 +451,7 @@ nvram #(.CLK_HZ(sysCLK)) nvram
    .saved(nv_saved),
    .save_all(status[38]),
    .save_dirty(!status[28] && osd_q[1]),          // autosave (status[28] 0 = on) when the OSD opens
+   .disk_busy(|fdc_busy),
    .sram_wr(sram_wr),
    .dev_wr(nvram_wr),
    .flash_area(flash_area),
@@ -540,6 +550,7 @@ generate
                                         : io_device[DEV_WD2793][fi].param;
       wire [2:0] fdc_style  = tc_enable ? 3'd0 : {fdc_param[6], fdc_param[1:0]};
       wire       fdc_enable = tc_enable || io_device[DEV_WD2793][fi].enable;
+      assign fdc_busy[fi] = fdc_enable && FDD_bus[fi].BUSY;
       fdd #(.sysCLK(sysCLK), .ID(fi == 0 ? "FDD0" : "FDD1")) fdd_i (
          .clk(clock_bus.clk),
          .reset(reset),

@@ -100,6 +100,7 @@ module fdc_if_idle (FDD_if.FDC_mp FDC_bus);
    assign FDC_bus.WRITE_DATAn = 1'b1;
    assign FDC_bus.MFM        = 1'b1;
    assign FDC_bus.DSKCHG_ACK = 2'b00;
+   assign FDC_bus.BUSY       = 1'b0;
 endmodule
 
 // Two controllers on one FDD unit: sel picks the one driving it, both see the drive signals
@@ -118,6 +119,7 @@ module fdd_if_mux (
    assign fdd.WRITE_DATAn = sel ? fdc1.WRITE_DATAn : fdc0.WRITE_DATAn;
    assign fdd.MFM        = sel ? fdc1.MFM        : fdc0.MFM;
    assign fdd.DSKCHG_ACK = sel ? fdc1.DSKCHG_ACK : fdc0.DSKCHG_ACK;
+   assign fdd.BUSY       = sel ? fdc1.BUSY       : fdc0.BUSY;
 
    assign fdc0.READYn     = fdd.READYn;
    assign fdc0.INDEXn     = fdd.INDEXn;

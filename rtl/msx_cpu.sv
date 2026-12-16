@@ -405,12 +405,16 @@ module r800_pace #(parameter logic signed [11:0] DEBT = 12'sd255, parameter REFR
     localparam logic signed [11:0] CREDIT_MIN = -DEBT, CREDIT_MAX = 12'sd1500;
     wire        [11:0] add12 = {6'd0, add};
     wire signed [11:0] gain  = $signed(add12 + add12 + add12);         // 3 clk per cycle
-    wire signed [11:0] next  = credit + gain - (hold ? 12'sd0 : 12'sd1);
+    // registered: hold is long logic and stall_last goes to the SDRAM; held T1 is no bus phase
+    // (the SRAM save needs the memory then)
+    logic              hold_q = 1'b0;
+    always_ff @(posedge clk) hold_q <= hold;
+    wire signed [11:0] next  = credit + gain - (hold_q ? 12'sd0 : 12'sd1);
 
     // more than 1 left = still ahead at the next edge. T1 of the next M1 waits, with the bus
     // idle: the strobes of the access before it keep their length.
     assign stall      = en && m1_t1 && credit > 12'sd1;
-    assign stall_last = stall && credit == 12'sd2;
+    assign stall_last = stall && credit == 12'sd2 && ~hold_q;
 
     always_ff @(posedge clk) begin
         if (~en) begin

@@ -157,6 +157,7 @@ interface FDD_if();
                              // regenerates the track from sectors (WD279x DDEN, TC8566AF MF bit)
     wire [1:0] DSKCHGn;     // per drive: 0 = disk changed since DSKCHG_ACK (turbo R FDCHG1/2)
     wire [1:0] DSKCHG_ACK;  // per drive: the controller has read the change (openMSX: read clears)
+    wire       BUSY;         // the controller runs a command (the SRAM save waits for its end)
 
     modport FDD_mp (
         input   USEL,
@@ -173,7 +174,8 @@ interface FDD_if();
         input   WRITE_DATAn,
         input   MFM,
         output  DSKCHGn,
-        input   DSKCHG_ACK
+        input   DSKCHG_ACK,
+        input   BUSY
     );
 
     modport FDC_mp (
@@ -191,7 +193,8 @@ interface FDD_if();
         output  WRITE_DATAn,
         output  MFM,
         input   DSKCHGn,
-        output  DSKCHG_ACK
+        output  DSKCHG_ACK,
+        output  BUSY
     );
 
 endinterface
