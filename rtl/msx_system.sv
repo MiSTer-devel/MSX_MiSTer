@@ -60,6 +60,8 @@ module msx_system (
     output                      pause,                  // CPU held by a pause: freeze the HDMI picture
     input                       uart_rxd,
     output                      uart_txd,
+    input MSX::rs232_in_t    rs232_in,
+    output MSX::rs232_out_t  rs232_out,
     input                       tape_adc,               // tape input from ADC
     ext_sd_card_if.device_mp    ext_SD_card_bus,
 
@@ -209,6 +211,8 @@ msx #(.sysCLK(sysCLK)) MSX
    .ps2_mouse(ps2_mouse),
    .joy(joy),
    .uart_rx_data(uart_rx_data),
+   .rs232_in(rs232_in),
+   .rs232_out(rs232_out),
    .uart_rx(uart_rx),
    .uart_tx(uart_txd),
    .tape_motor_on(motor),

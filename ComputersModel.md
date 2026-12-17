@@ -357,11 +357,11 @@ Generic machines running the free [C-BIOS](https://cbios.github.io/) 0.34; the R
 | [SVI-728 (DK)](https://www.msx.org/wiki/Spectravideo_SVI-728) † | MSX1 | Danish version of the SVI-728. | 64 KB RAM |
 | [SVI-728 (ES)](https://www.msx.org/wiki/Spectravideo_SVI-728) † | MSX1 | Spanish version of the SVI-728. | 64 KB RAM |
 | [SVI-728 (SE)](https://www.msx.org/wiki/Spectravideo_SVI-728) † | MSX1 | Swedish version of the SVI-728. | 64 KB RAM |
-| [SVI-738 X'PRESS](https://www.msx.org/wiki/Spectravideo_SVI-738) | MSX1 (V9938) | Complete MSX1 with a V9938, RS-232C and a single-sided drive. | V9938 (16 KB VRAM), 64 KB RAM, FDC + 1 single-sided drive, one cartridge slot, not emulated: RS-232C |
-| [SVI-738 X'PRESS (DE)](https://www.msx.org/wiki/Spectravideo_SVI-738) † | MSX1 (V9938) | SVI-738 for the German market. | V9938 (16 KB VRAM), 64 KB RAM, FDC + 1 single-sided drive, one cartridge slot, not emulated: RS-232C |
-| [SVI-738 X'PRESS (DK)](https://www.msx.org/wiki/Spectravideo_SVI-738) † | MSX1 (V9938) | SVI-738 for the Danish and Norwegian market. | V9938 (16 KB VRAM), 64 KB RAM, FDC + 1 single-sided drive, one cartridge slot, not emulated: RS-232C |
-| [SVI-738 X'PRESS (PL)](https://www.msx.org/wiki/Spectravideo_SVI-738) † | MSX1 (V9938) | SVI-738 for the Polish market. | V9938 (16 KB VRAM), 64 KB RAM, FDC + 1 single-sided drive, one cartridge slot, not emulated: RS-232C |
-| [SVI-738 X'PRESS (SE)](https://www.msx.org/wiki/Spectravideo_SVI-738) † | MSX1 (V9938) | SVI-738 for the Swedish and Finnish market. | V9938 (16 KB VRAM), 64 KB RAM, FDC + 1 single-sided drive, one cartridge slot, not emulated: RS-232C |
+| [SVI-738 X'PRESS](https://www.msx.org/wiki/Spectravideo_SVI-738) | MSX1 (V9938) | Complete MSX1 with a V9938, RS-232C and a single-sided drive. | V9938 (16 KB VRAM), 64 KB RAM, FDC + 1 single-sided drive, one cartridge slot, RS-232C |
+| [SVI-738 X'PRESS (DE)](https://www.msx.org/wiki/Spectravideo_SVI-738) † | MSX1 (V9938) | SVI-738 for the German market. | V9938 (16 KB VRAM), 64 KB RAM, FDC + 1 single-sided drive, one cartridge slot, RS-232C |
+| [SVI-738 X'PRESS (DK)](https://www.msx.org/wiki/Spectravideo_SVI-738) † | MSX1 (V9938) | SVI-738 for the Danish and Norwegian market. | V9938 (16 KB VRAM), 64 KB RAM, FDC + 1 single-sided drive, one cartridge slot, RS-232C |
+| [SVI-738 X'PRESS (PL)](https://www.msx.org/wiki/Spectravideo_SVI-738) † | MSX1 (V9938) | SVI-738 for the Polish market. | V9938 (16 KB VRAM), 64 KB RAM, FDC + 1 single-sided drive, one cartridge slot, RS-232C |
+| [SVI-738 X'PRESS (SE)](https://www.msx.org/wiki/Spectravideo_SVI-738) † | MSX1 (V9938) | SVI-738 for the Swedish and Finnish market. | V9938 (16 KB VRAM), 64 KB RAM, FDC + 1 single-sided drive, one cartridge slot, RS-232C |
 
 ## Talent
 | Model | Gen | Description | Key built-in hardware |

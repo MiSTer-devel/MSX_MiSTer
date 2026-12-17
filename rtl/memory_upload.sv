@@ -156,6 +156,10 @@ module memory_upload
     // again with cartridge A left out (fdc_cart_off, until the next load request).
     logic   fdc_cart_off  = 1'b0;
     logic   fdc_cart_used = 1'b0;   // the FDC of this load came from the cartridge
+    // The RS-232C BIOS and hardware share global I/O ports. Prefer the internal
+    // interface even when the pack describes an external slot first.
+    logic   rs232_carts_off = 1'b0;
+    logic   rs232_cart_used = 1'b0;
     state_t next_state = STATE_IDLE;
     logic [26:0] ram_addr;
 
@@ -383,6 +387,7 @@ module memory_upload
                     block_num           <= '0;
                     ddr3_request        <= restart;
                     fdc_cart_used       <= '0;
+                    rs232_cart_used     <= '0;
                     ref_add             <= '0;
                     ref_sram_add        <= '0;
                     ref_sram            <= '0;
@@ -607,6 +612,10 @@ module memory_upload
                             read_cnt   <= CONF_SIZE;
                             state      <= STATE_READ_CONF;
                             next_state <= STATE_LOAD_CONF;
+                            if (fw_space && cart_conf[cart_id].typ == CART_TYP_RS232 && !rs232_cart_used) begin
+                                error <= ERR_NOT_FW_CONF;
+                                state <= STATE_STOP;
+                            end
                         end
                     default: begin
                         error <= ERR_NOT_SUPPORTED_CONF;
@@ -750,6 +759,10 @@ module memory_upload
                             if (fdc_cart_off && !conf[3][0]) begin
                                 $display("BLOCK CART 0 LEFT OUT: the machine has its own FDC");
                                 cart_report[0].src <= MSX::CART_SRC_LEFT_OUT;
+                            end else if (cart_conf[conf[3][0]].typ == CART_TYP_RS232 &&
+                                         (rs232_carts_off || io_device[DEV_RS232][0].enable)) begin
+                                $display("BLOCK CART %d LEFT OUT: RS-232C already present", conf[3][0]);
+                                cart_report[conf[3][0]].src <= MSX::CART_SRC_LEFT_OUT;
                             end else if (cart_conf[conf[3][0]].typ == CART_TYP_ROM) begin
                                 // a ROM is refused until the DB or the plain ROM gives a configuration
                                 cart_report[conf[3][0]].src <= conf_rom_size > '0 ? MSX::CART_SRC_FAIL : MSX::CART_SRC_NO_ROM;
@@ -839,6 +852,17 @@ module memory_upload
                                     if (fw_space) fdc_cart_used <= 1'b1;
                                     $display("BLOCK IO_DEVICE[%x][%x] FDC enable: 1 param:%x reference %d", device_t'(conf[3]), fdc_pos, conf[4], current_io_ref_mapper == '0 ? io_ref_mapper : current_io_ref_mapper);
                                 end
+                            end else if (device_t'(conf[3]) == DEV_RS232 && !fw_space && rs232_cart_used) begin
+                                restart         <= 1'b1;
+                                state           <= STATE_IDLE;
+                                rs232_carts_off  <= 1'b1;
+                                device         <= DEV_NONE;
+                                last_device    <= DEV_NONE;
+                            end else if (device_t'(conf[3]) == DEV_RS232 && fw_space && !fw_mem) begin
+                                error          <= ERR_NOT_FW_CONF;
+                                state          <= STATE_STOP;
+                                device         <= DEV_NONE;
+                                last_device    <= DEV_NONE;
                             end else if (dev_slot_free) begin                       // first free synthesized copy
                                 dev_wk                = dev_free[0] ? 2'd0 : dev_free[1] ? 2'd1 : 2'd2;
                                 dev_we_en             = 1'b1;
@@ -848,6 +872,7 @@ module memory_upload
                                 io_ref_mapper         <= current_io_ref_mapper == '0 ? io_ref_mapper + 3'd1 : io_ref_mapper;
                                 current_io_ref_mapper <= current_io_ref_mapper == '0 ? io_ref_mapper : current_io_ref_mapper;
                                 last_device_num       <= dev_wk;
+                                if (device_t'(conf[3]) == DEV_RS232 && fw_space) rs232_cart_used <= 1'b1;
                                 $display("BLOCK IO_DEVICE[%x][%x] enable: 1 param:%x reference: %d", device_t'(conf[3]), dev_wk, conf[4], current_io_ref_mapper == '0 ? io_ref_mapper : current_io_ref_mapper);
                                 if (conf[5][0] && ~fw_mem) begin            // its ROM is not in the FW pack (MoonSound: yrw801.rom)
                                     dev_we_en   = 1'b0;
@@ -1133,6 +1158,7 @@ module memory_upload
             restart      <= 1'b1;
             state        <= STATE_IDLE;
             fdc_cart_off <= 1'b0;
+            rs232_carts_off <= 1'b0;
         end
 
         // CRC32 of the ROM just loaded, for the report of its slot

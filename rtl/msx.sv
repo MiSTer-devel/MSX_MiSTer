@@ -45,6 +45,8 @@ module msx #(parameter sysCLK)
    input              [7:0] uart_rx_data,
    input                    uart_rx,
    output                   uart_tx,
+   input MSX::rs232_in_t    rs232_in,
+   output MSX::rs232_out_t  rs232_out,
    //Cassete
    output                   tape_motor_on,
    input                    tape_in,
@@ -271,6 +273,8 @@ devices #(.sysCLK(sysCLK)) devices
    .uart_rx(uart_rx),
    .uart_tx(uart_tx),
    .uart_rx_data(uart_rx_data),
+   .rs232_in(rs232_in),
+   .rs232_out(rs232_out),
    .joy(joy),
    .tape_in(tape_in),
    .tape_motor_on(tape_motor_on),

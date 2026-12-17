@@ -16,7 +16,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 //
 
-module uart_rx #(parameter sysCLK)
+module uart_rx #(parameter sysCLK, parameter bit SERIAL_RATES = 0)
 (
     input              clk,
     input              reset,
@@ -28,12 +28,30 @@ module uart_rx #(parameter sysCLK)
 );
 
 
+localparam int COUNTER_BITS = SERIAL_RATES ? $clog2(sysCLK / 110 + 1) : 14;
+
 // Bit period = baudrate cycles (counter runs 1..baudrate), so no "- 1".
 // Only speeds offered by CONF_STR; anything else falls back to 115200.
-function automatic [13:0] baud_calc(input [31:0] spd);
+function automatic [COUNTER_BITS-1:0] baud_calc(input [31:0] spd);
+    if (SERIAL_RATES) begin
+        case (spd)
+            32'd110:   return COUNTER_BITS'(sysCLK / 110);
+            32'd300:   return COUNTER_BITS'(sysCLK / 300);
+            32'd600:   return COUNTER_BITS'(sysCLK / 600);
+            32'd1200:  return COUNTER_BITS'(sysCLK / 1200);
+            32'd2400:  return COUNTER_BITS'(sysCLK / 2400);
+            32'd4800:  return COUNTER_BITS'(sysCLK / 4800);
+            32'd9600:  return COUNTER_BITS'(sysCLK / 9600);
+            32'd14400: return COUNTER_BITS'(sysCLK / 14400);
+            32'd19200: return COUNTER_BITS'(sysCLK / 19200);
+            32'd38400: return COUNTER_BITS'(sysCLK / 38400);
+            32'd57600: return COUNTER_BITS'(sysCLK / 57600);
+            default:;
+        endcase
+    end
     unique case (spd[15:0])
-      16'd31250 : baud_calc = 14'(sysCLK / 31250);
-      default   : baud_calc = 14'(sysCLK / 115200);
+      16'd31250 : baud_calc = COUNTER_BITS'(sysCLK / 31250);
+      default   : baud_calc = COUNTER_BITS'(sysCLK / 115200);
     endcase
 endfunction
 
@@ -45,7 +63,7 @@ logic        clk_rx;
 logic  [3:0] rx_reg;
 logic  [2:0] data_count;
 logic  [7:0] tmp_data;
-logic [13:0] counter, baudrate_q;
+logic [COUNTER_BITS-1:0] counter, baudrate_q;
 uart_state_t state;
 
 always_ff @(posedge clk) begin
@@ -70,22 +88,22 @@ end
 always_ff @(posedge clk) begin
     if (reset) begin
         clk_rx  <= 1'b0;
-        counter <= 14'd1;
+        counter <= COUNTER_BITS'(1);
     end else begin
         if (state == UART_IDLE && old_rx_s && ~rx_s)
-            counter <= {1'b0, baudrate_q[13:1]};
+            counter <= {1'b0, baudrate_q[COUNTER_BITS-1:1]};
 
         if (clk_en) begin
             if (counter == baudrate_q) begin
                 clk_rx  <= 1'b1;
-                counter <= 14'd1;
+                counter <= COUNTER_BITS'(1);
             end else begin
                 clk_rx  <= 1'b0;
-                counter <= counter + 14'd1;
+                counter <= counter + COUNTER_BITS'(1);
             end
         end else begin
             clk_rx  <= 1'b0;
-            counter <= {1'b0, baudrate_q[13:1]};
+            counter <= {1'b0, baudrate_q[COUNTER_BITS-1:1]};
         end
     end
 end

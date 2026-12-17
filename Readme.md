@@ -188,6 +188,7 @@ The core includes the following hardware modules:
 - `OPL4` – [Yamaha YMF278B](https://www.msx.org/wiki/MoonSound) (MoonSound: OPL3 FM and 24 channel wave table synthesis)
 - `DAC` – 8-bit DAC of the Konami Synthesizer and of the Konami Ultimate Collection
 - `YM2148` – MIDI interface of the Yamaha SFG modules, MIDI IN and MIDI OUT via the MiSTer UART or the user port
+- `RS232` – SVI-738 RS-232C (i8251 and timer at 80h–87h, with the serial BIOS in the machine ROM pack).
 - `MSX_MIDI` – [MSX-MIDI](https://www.msx.org/wiki/MSX-MIDI) (i8251 UART + i8254 timer, I/O ports E8h–EFh), MIDI IN and MIDI OUT via the MiSTer UART or the user port
 - `SFG01` – [Yamaha SFG-01](https://www.msx.org/wiki/Yamaha_SFG-01)
 - `SFG05` – [Yamaha SFG-05](https://www.msx.org/wiki/Yamaha_SFG-05)
@@ -200,7 +201,7 @@ The core includes the following hardware modules:
 - turbo R: `S1990` system controller (Z80/R800 and ROM/DRAM switch, firmware switch), PCM, Pause key with LEDs, system timer; see [MSX turbo R](https://www.msx.org/wiki/MSX_turbo_R)
 - [1chipMSX](https://www.msx.org/wiki/1chipMSX): IPL ROM, switched I/O ports 40-4F with the PSG / SCC / OPLL / master volumes, ESE-RAM, MegaSD with SD card (VHD), turbo 3.58 / 5.37 / 10.74 MHz
 
-Not implemented: MSX-AUDIO, V9990 / GFX9000, printer, paddles, light gun, RS-232.
+Not implemented: MSX-AUDIO, V9990 / GFX9000, printer, paddles and light gun.
 
 ## Supported ROM Mappers
 Cartridge ROMs are assigned to a mapper by the CRC32 database (`vampier.db`, built by [tools/CreateCRC](tools/CreateCRC/README.md) from the [romdb.vampier.net](https://romdb.vampier.net/) dump). ROMs not in the database and up to 64 KB are placed as plain ROM (see the first rows).
@@ -255,6 +256,7 @@ The OSD offers the following types in **Slot1** and **Slot2**:
 | Game Master 2 | 1 only | [Konami Game Master 2](https://www.msx.org/wiki/Konami_Game_Master_2); needs `GM2.ROM` in the FW pack; 8 KB SRAM, saved |
 | MoonSound | 1, 2 | [MoonSound](https://www.msx.org/wiki/MoonSound) (OPL4); needs `yrw801.rom` in the FW pack; only one MoonSound at a time; 4 MB SDRAM; not available on the 1chipMSX |
 | MSX-MIDI | 1, 2 | MSX-MIDI interface without a ROM (like the MIDI Interface 3), I/O ports E8h–EFh; the slot itself stays empty; only one at a time; not available on the 1chipMSX |
+| RS-232C | 1, 2 | Spectravideo SVI-757 at I/O ports 80h–87h. Needs `RS232SVI.ROM` in the FW pack. Only one RS-232C interface is installed, with priority given to the built-in port. For Retroterm (`RT-232.COM`), set UART Mode to Modem, Link to TCP and baud rate to 19 200. |
 
 The 1chipMSX has its own Slot1 (Empty, MegaSCC+ 2MB) and Slot2 (Empty, MegaSCC+ 2MB, MegaRAM 1MB / 2MB) options and cannot load ROMs into the slots. As in OCM-PLD 3.9.2, software can switch on the Extended MegaROM Reading (smart command 89): the Slot2 MegaRAM then reads up to 2 MB (ASCII-8K) or 4 MB (ASCII-16K), the upper 2 MB being the Slot1 memory.
 
@@ -269,6 +271,8 @@ The core integrates with MiSTerFPGA and supports the following features provided
   - user port: a [MT32-pi](https://github.com/dwhinham/mt32-pi) (MIDI OUT; its sound is mixed into the audio output and its display can be shown over the picture) or a MIDI adapter (MIDI OUT on pin 1, MIDI IN on pin 0)
 
   MIDI IN is taken from the user port when it is set to MIDI In/Out, from the UART otherwise. MIDI OUT goes to both; only while a MT32-pi plays and the UART is in MIDI mode, MidiLink gets nothing, so the music does not sound twice
+- `RS-232C` – the SVI-738 machine packs generated from these definitions include the serial BIOS. For a terminal session, select **Modem / TCP** in MiSTer's UART menu and use the same baud rate in the terminal (for example 9600 Bd, 8N1). The receive path uses the HPS baud rate and supports 8N1. The HPS modem-control signals provide CTS and DSR, with DSR also used for carrier sense.
+
 - `Video` – native MSX timing, PAL/NTSC per machine definition (TMS) or software (V99xx), scaling and scandoubler options
 - `LEDs` – SD/VHD activity, pause (machine paused or turbo R pause LED), turbo LED (R800 of the turbo R, turbo of the Panasonic MSX2+ and of the CIEL Expert Turbo); in the picture as an option (Video > Status LEDs), like the LEDs of openMSX
 - `SDRAM support` – optional; needed for the bigger machines and cartridges, see [Without the SDRAM module](#without-the-sdram-module)
