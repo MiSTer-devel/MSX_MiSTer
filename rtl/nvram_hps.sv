@@ -21,6 +21,7 @@
 //               the ID (low byte first)
 //   0x71 write: generation the HPS has mounted
 //   0x72:       hello, the HPS mounts the images (sent before it loads the first file)
+//   0x73 read:  SM-X DDR3 mailbox protocol v1 (0x534D)
 module nvram_hps #(parameter logic [7:0] VD_BASE = 8'd3)
 (
     input               clk,
@@ -44,6 +45,7 @@ module nvram_hps #(parameter logic [7:0] VD_BASE = 8'd3)
     localparam logic [15:0] CMD_INFO = 16'h70;
     localparam logic [15:0] CMD_ACK  = 16'h71;
     localparam logic [15:0] CMD_HELLO = 16'h72;
+    localparam logic [15:0] CMD_SMX = 16'h73;
 
     logic  [7:0] byte_cnt = '0;
     logic [15:0] cmd;
@@ -77,12 +79,14 @@ module nvram_hps #(parameter logic [7:0] VD_BASE = 8'd3)
             if (~&byte_cnt) byte_cnt <= byte_cnt + 8'd1;
             if (byte_cnt == 8'd0) begin
                 cmd     <= io_din;
-                dout_en <= io_din == CMD_INFO || io_din == CMD_ACK;
+                dout_en <= io_din == CMD_INFO || io_din == CMD_ACK || io_din == CMD_SMX;
                 io_dout <= 16'h0000;
                 hello   <= io_din == CMD_HELLO;
             end else if (cmd == CMD_INFO) begin
                 // the HPS gets this word in the same transfer (as hps_io): word n answers info(n - 1)
                 io_dout <= info(byte_cnt - 8'd1);
+            end else if (cmd == CMD_SMX && byte_cnt == 8'd1) begin
+                io_dout <= 16'h534D;
             end else if (cmd == CMD_ACK && byte_cnt == 8'd1) begin
                 ack_gen <= io_din[7:0];
                 ack_wr  <= 1'b1;

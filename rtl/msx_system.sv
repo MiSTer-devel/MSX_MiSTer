@@ -60,6 +60,8 @@ module msx_system (
     output                      pause,                  // CPU held by a pause: freeze the HDMI picture
     input                       uart_rxd,
     output                      uart_txd,
+    smxwifi_stream_if          smxwifi_stream,
+    output                   smxwifi_active,
     input                       tape_adc,               // tape input from ADC
     ext_sd_card_if.device_mp    ext_SD_card_bus,
 
@@ -100,6 +102,7 @@ MSX::lookup_RAM_t        active_RAM, main_RAM;
 MSX::lookup_SRAM_t       lookup_SRAM[4];
 MSX::main_ram_t          main_ram;
 MSX::io_device_t         io_device[32][3];
+assign smxwifi_active = io_device[DEV_SMXWIFI][0].enable;
 MSX::io_device_mem_ref_t io_memory[8];
 MSX::slot_expander_t     slot_expander[4];
 MSX::kb_memory_t         kb_upload_memory;
@@ -209,6 +212,7 @@ msx #(.sysCLK(sysCLK)) MSX
    .ps2_mouse(ps2_mouse),
    .joy(joy),
    .uart_rx_data(uart_rx_data),
+   .smxwifi_stream(smxwifi_stream),
    .uart_rx(uart_rx),
    .uart_tx(uart_txd),
    .tape_motor_on(motor),

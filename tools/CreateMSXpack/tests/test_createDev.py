@@ -81,7 +81,8 @@ class CreateDevNamesTest(unittest.TestCase):
         self.assertEqual(mappers[43], 'MSXDOS2')
         self.assertEqual(devices[3], 'WD2793')
         self.assertEqual(fws[21], '0x4000')
-        self.assertEqual(fws[10], '')           # free FW ID
+        self.assertEqual(fws[10], 'SMXWIFI')
+        self.assertEqual(fws[15], '')           # free FW ID
 
     def test_core_part_unchanged(self):
         """What the core reads (header 0-7, table, configurations, ROMs) stays as before."""
@@ -96,6 +97,26 @@ class CreateDevNamesTest(unittest.TestCase):
         self.assertEqual(pack[rom_addr:rom_addr + len(rom)], rom)
         self.assertEqual(struct.unpack_from('<I', pack, 8)[0], rom_addr + len(rom))
 
+
+
+    def test_short_rom_slice_preserves_next_rom_offset(self):
+        os.chdir(self.tmp)
+        prefix = b'm' * (16384 + 7)
+        next_rom = b's' * 16384
+        for filename, data in [('flash.rom', prefix), ('next.rom', next_rom)]:
+            with open(filename, 'wb') as file:
+                file.write(data)
+        config = {
+            'FLASH': [{'SHA1': 'flash', 'file_size': 3 * 16384, 'file_skip_bytes': 0}],
+            'NEXT': [{'SHA1': 'next', 'file_size': 0, 'file_skip_bytes': 0}],
+        }
+        roms = self.createDev.prepare_roms(config, {'flash': 'flash.rom', 'next': 'next.rom'})
+        next_offset = roms['0#0#next']['start']
+        with open('ROM.bin', 'rb') as file:
+            packed = file.read()
+        self.assertEqual(next_offset, 3 * 16384)
+        self.assertEqual(packed[:next_offset], prefix.ljust(next_offset, b'\xff'))
+        self.assertEqual(packed[next_offset:], next_rom)
 
 
 class CreateDevBlockTest(unittest.TestCase):

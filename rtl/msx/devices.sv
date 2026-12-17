@@ -39,6 +39,7 @@ module devices  #(parameter sysCLK)
     input             [7:0] uart_rx_data,
     input                   uart_rx,
     output                  uart_tx,                                // MIDI out (YM2148, MSX-MIDI)
+    smxwifi_stream_if          smxwifi_stream,
     output    signed [15:0] sound_L,                                // Mixed and clipped audio (sound_mix)
     output    signed [15:0] sound_R,
     output            [7:0] data,                                   // Combined data output
@@ -80,7 +81,7 @@ module devices  #(parameter sysCLK)
     vram_bus_if             vram_bus_v99();
 
     // Výstupy kombinující jednotlivé zařízení
-    assign data = scc_data & fdc_data & msx2_ram_data & tms_data & v99_data & rtc_data & psg_data & ppi_data & ocm_data & reset_status_data & opm_data & ym2148_data & msx_midi_data & systimer_data & s1990_data & turbor_pcm_data & turbor_pause_data & opl4_data & matsushita_data & ciel_turbo_data & s1985_data & kanji12_data;
+    assign data = scc_data & fdc_data & msx2_ram_data & tms_data & v99_data & rtc_data & psg_data & ppi_data & ocm_data & reset_status_data & opm_data & ym2148_data & msx_midi_data & smxwifi_data & systimer_data & s1990_data & turbor_pcm_data & turbor_pause_data & opl4_data & matsushita_data & ciel_turbo_data & s1985_data & kanji12_data;
     assign data_oe_rq = fdc_data_oe_rq;// | TC8566AF_data_oe_rq;
     assign data_to_mapper = msx2_ram_data_to_mapper & latch_port_data_to_mapper;
 
@@ -185,6 +186,14 @@ module devices  #(parameter sysCLK)
         .tx(msx_midi_tx)
     );
     assign uart_tx = ym2148_tx & msx_midi_tx;             // both idle high
+
+    wire [7:0] smxwifi_data;
+    dev_smxwifi smxwifi (
+        .cpu_bus(cpu_bus),
+        .io_device(io_device[DEV_SMXWIFI][0]),
+        .stream(smxwifi_stream),
+        .data(smxwifi_data)
+    );
 
     wire [7:0] scc_data;
     MSX::sound_t scc_sound;

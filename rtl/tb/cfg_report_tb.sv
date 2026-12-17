@@ -63,7 +63,7 @@ always_ff @(posedge clk) begin
     DDRAM_BUSY <= busy_en && $urandom_range(3) == 0;
     if (DDRAM_WE && !DDRAM_BUSY)
         for (int b = 0; b < 8; b++) if (DDRAM_BE[b]) begin
-            int unsigned a = {DDRAM_ADDR[24:0], 3'(b)};
+            automatic int unsigned a = {DDRAM_ADDR[24:0], 3'(b)};
             wmem[a] = DDRAM_DIN[8*b +: 8];
             if (a >= MSX::DDR3_INFO && a < MSX::DDR3_INFO + 4096) begin
                 wlog_off.push_back(int'(a - MSX::DDR3_INFO));
@@ -139,6 +139,7 @@ function automatic logic [31:0] crc_or_0(input byte unsigned d[$]);
 endfunction
 
 task automatic download(input int idx, input int unsigned size);
+    @(negedge clk);
     stamp_n++;
     case (idx)
         2: stamp_fw = stamp_n;
@@ -148,13 +149,13 @@ task automatic download(input int idx, input int unsigned size);
         default: ;
     endcase
     ioctl_index = 16'(idx); ioctl_download = 1;
-    @(posedge clk); ioctl_addr = 27'(size);
-    @(posedge clk); ioctl_download = 0; ioctl_addr = ioctl_addr + 1'd1;
+    @(negedge clk); ioctl_addr = 27'(size);
+    @(negedge clk); ioctl_download = 0; ioctl_addr = ioctl_addr + 1'd1;
     repeat (10) @(posedge clk);
 endtask
 
 task automatic pulse(ref logic s);
-    @(posedge clk); s = 1; @(posedge clk); s = 0;
+    @(negedge clk); s = 1; @(negedge clk); s = 0;
     repeat (10) @(posedge clk);
 endtask
 
@@ -304,6 +305,22 @@ initial begin
         cart_conf[0].typ = CART_TYP_FDC;
         download(1, pack.size());   wait_report();
         check("FDC cartridge left out (machine FDC)", ERR_NONE, MSX::CART_SRC_LEFT_OUT, -1, 0, MSX::CART_SRC_NO_ROM, -1, 0);
+    end
+
+    if ($test$plusargs("smxwifi")) begin
+        cart_conf[0].typ = CART_TYP_SMXWIFI;
+        cart_conf[1].typ = CART_TYP_SMXWIFI;
+        pulse(rom_eject);          wait_report();
+        check("SM-X WiFi deduplicated across both slots", ERR_NONE, MSX::CART_SRC_OSD, 10, 0,
+              MSX::CART_SRC_LEFT_OUT, -1, 0);
+        if (!io_device[DEV_SMXWIFI][0].enable || io_device[DEV_SMXWIFI][0].port != 8'h06 ||
+            io_device[DEV_SMXWIFI][0].mask != 8'hFE || io_device[DEV_SMXWIFI][1].enable)
+            begin errors++; $display("FAIL SM-X WiFi: invalid I/O device assignment"); end
+
+        cart_conf[0].typ = CART_TYP_MFRSD;
+        pulse(reload);             wait_report();
+        check("MegaFlashROM in slot A and SM-X WiFi in slot B", ERR_NONE, MSX::CART_SRC_OSD, 3, 0,
+              MSX::CART_SRC_OSD, 10, 0);
     end
 
     if (errors == 0) $display("PASS cfg_report_tb");

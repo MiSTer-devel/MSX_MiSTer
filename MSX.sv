@@ -314,6 +314,8 @@ MSX::leds_t      leds;
 wire      [15:0] core_audio_l, core_audio_r;
 wire             midi_tx, midi_rx;
 wire      [31:0] midi_rx_speed;
+smxwifi_stream_if smxwifi_stream();
+wire             smxwifi_active;
 ext_sd_card_if   ext_SD_card_bus();
 memory_bus_if    memory_bus_sdram_ch1();
 memory_bus_if    memory_bus_sdram_ch2();
@@ -372,6 +374,8 @@ msx_system msx_system
    .pause(pause),
    .uart_rxd(midi_rx),
    .uart_txd(midi_tx),
+   .smxwifi_active(smxwifi_active),
+   .smxwifi_stream(smxwifi_stream),
    .tape_adc(tape_in),
    .ext_SD_card_bus(ext_SD_card_bus),
    .memory_bus_sdram_ch1(memory_bus_sdram_ch1),
@@ -601,7 +605,17 @@ ltc2308_tape #(.ADC_RATE(120000), .CLK_RATE(MSX::CLK_CORE_HZ)) tape
 /////////////////   DDR3 (configuration packs, cassette images, configuration report)   /////////////////
 assign DDRAM_CLK = clock_bus.clk;
 
-ddram buffer
+wire        smx_ddr_req, smx_ddr_we, smx_ddr_done;
+wire [28:0] smx_ddr_addr;
+wire [31:0] smx_ddr_din, smx_ddr_dout;
+
+smxwifi_mailbox smx_mailbox (
+   .clk(DDRAM_CLK), .enabled(smxwifi_active), .stream(smxwifi_stream),
+   .request(smx_ddr_req), .write(smx_ddr_we), .address(smx_ddr_addr),
+   .write_data(smx_ddr_din), .read_data(smx_ddr_dout), .done(smx_ddr_done)
+);
+
+ddram #(.WORD_PORT(1)) buffer
 (
    .reset(reset),
    .DDRAM_CLK(DDRAM_CLK),
@@ -620,7 +634,9 @@ ddram buffer
    .we(ddr3_we),
    .rd(ddr3_rd),
    .ready(ddr3_ready),
-   .dout64()
+   .dout64(),
+   .word_req(smx_ddr_req), .word_we(smx_ddr_we), .word_addr(smx_ddr_addr),
+   .word_din(smx_ddr_din), .word_dout(smx_ddr_dout), .word_done(smx_ddr_done)
 );
 
 /////////////////   SDRAM   /////////////////
